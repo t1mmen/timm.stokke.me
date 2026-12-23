@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Comments from '../../components/Comments.astro';
 import Heading from '../../components/Heading.astro';
 import Link from '../../components/Link.astro';
-import { at, on } from '../../lib/axis';
+import { at } from '../../lib/axis';
 import { ago, longDate } from '../../lib/dates';
 
 export async function getStaticPaths() {
@@ -44,7 +44,7 @@ const structuredData = {
     set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')}
   />
   <article class="post">
-    <header class="dated" style={on(publishedAt)}>
+    <header>
       <h1>{title}</h1>
       <p class="byline">
         <time datetime={publishedAt.toISOString()}>{longDate(publishedAt)}</time> (

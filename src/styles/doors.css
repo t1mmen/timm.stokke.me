@@ -1,0 +1,56 @@
+/* The way in, the room and the way out. Eras restyle all three. */
+.door {
+  appearance: none;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: clip;
+}
+[data-room='page'] .stage {
+  pointer-events: none;
+}
+[data-room='page'] .stage > * {
+  pointer-events: auto;
+}
+html:not([data-room='page']) .stage {
+  color: #fff;
+  touch-action: none;
+}
+/* A world stands in front of the page until it has something to show. */
+html:not([data-room='page'], [data-room='world'][data-opening]) .stage {
+  background: #000;
+}
+[data-room='full'],
+[data-room='world'] {
+  overflow: hidden;
+}
+/* Covered, so not worth painting. */
+[data-room='world']:not([data-opening]) .page {
+  visibility: hidden;
+}
+.leave {
+  position: fixed;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+  z-index: 11;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid currentColor;
+  background: #000;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+[data-opening],
+[data-opening] .leave {
+  cursor: progress;
+}

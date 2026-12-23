@@ -2,30 +2,28 @@
 html[data-era='1998'] {
   color-scheme: dark;
   --mark: #f00;
-  background: #fff;
+  background: #000;
 
   body {
-    background: #fff;
+    background: #000;
     color: #fff;
     font:
       13px/16px Verdana,
       Geneva,
       sans-serif;
   }
-  /* The page was a black table, 80% wide, fading into the white of the browser. */
+  /* The page was a black table, 80% wide, on a white body. Here the black goes to the edges. */
   .page {
     position: relative;
-    width: 80%;
+    width: min(80%, 1180px);
     min-height: 100vh;
-    margin: 60px 2% 0 auto;
-    padding: 20px 60px 40px 24px;
-    background:
-      url('../assets/eras/1998/edge.jpg') right 0 top 0 / 40px 60px repeat-y,
-      #000;
+    margin-inline: auto;
+    padding: 20px 24px 40px;
     display: grid;
     grid-template-columns: minmax(150px, 28%) 1fr;
     grid-auto-rows: auto;
     column-gap: 32px;
+    place-content: start stretch;
     align-items: start;
   }
   .site,
@@ -57,6 +55,20 @@ html[data-era='1998'] {
     background: url('../assets/eras/1998/logo.jpg') center / contain no-repeat;
     text-indent: -999em;
     overflow: hidden;
+  }
+  /* In the space the logo leaves below it, so nothing else moves. */
+  .door {
+    grid-column: 2;
+    grid-row: 2;
+    place-self: end center;
+    margin-bottom: 8px;
+    padding: 6px 10px;
+    color: #a3a3a3;
+    font-size: 10px;
+    line-height: 13px;
+  }
+  .door:hover {
+    color: #fff;
   }
 
   /* Left column: orange headings, spaced out by hand back then */
@@ -337,11 +349,7 @@ html[data-era='1998'] {
     }
     .page {
       width: auto;
-      margin: 20px 0 0;
-      padding: 16px 40px 32px 16px;
-      background-size:
-        28px 60px,
-        auto;
+      padding: 16px 20px 32px;
       display: flex;
       flex-direction: column;
       align-items: stretch;
@@ -350,6 +358,13 @@ html[data-era='1998'] {
       order: -2;
       width: 100%;
       margin-bottom: 8px;
+    }
+    .door {
+      order: -2;
+      align-self: center;
+      margin-bottom: 0;
+      font-size: 13px;
+      line-height: 18px;
     }
     .tldr {
       order: -1;

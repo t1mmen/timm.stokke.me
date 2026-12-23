@@ -118,6 +118,58 @@ html[data-era='2000'] {
     text-align: center;
   }
 
+  /* One more link under the other three, with the 88 by 31 button everybody had. */
+  .door {
+    position: absolute;
+    top: 312px;
+    left: 0;
+    width: var(--band);
+    padding: 4px 0 6px;
+    color: #fff;
+    font: inherit;
+    line-height: 17px;
+    text-align: center;
+  }
+  .door::before {
+    content: '';
+    display: block;
+    box-sizing: border-box;
+    width: 88px;
+    height: 31px;
+    margin: 4px auto 5px;
+    border: 1px solid;
+    border-color: #ffe0a8 #5a2a16 #5a2a16 #ffe0a8;
+    /* The sun, two dunes and a tank, in that order. */
+    background:
+      linear-gradient(#2a1a1c, #2a1a1c) 57px 19px / 13px 3px no-repeat,
+      linear-gradient(#2a1a1c, #2a1a1c) 59px 16px / 7px 3px no-repeat,
+      radial-gradient(60px 14px at 74px 32px, #c9803c 98%, #0000),
+      radial-gradient(70px 13px at 12px 33px, #a4572c 98%, #0000),
+      radial-gradient(circle at 25px 17px, #fff3b8 5px, #ffb648 6px 7px, #0000 8px),
+      linear-gradient(#3b2f63, #b04a4c 45%, #ff9440 78%);
+    image-rendering: pixelated;
+  }
+  .door:hover::before {
+    border-color: #fff;
+  }
+  /* The buttons below move down for it. */
+  body[data-page='home'] .contact li:first-child {
+    margin-top: 82px;
+  }
+  .leave {
+    padding: 0 1.5rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--red);
+    font:
+      700 12px/1 Verdana,
+      Geneva,
+      sans-serif;
+  }
+  .leave:hover {
+    background: #b95656;
+  }
+
   .intro {
     grid-row: 2 / span 2;
   }
@@ -369,6 +421,23 @@ html[data-era='2000'] {
       padding: 0;
       align-self: center;
       margin-bottom: 28px;
+    }
+    .door {
+      position: static;
+      order: 1;
+      align-self: center;
+      width: 100px;
+      margin-bottom: 28px;
+      color: #00f;
+    }
+    body[data-page='home'] .menu {
+      margin-bottom: 8px;
+    }
+    body[data-page='home'] .contact li:first-child {
+      margin-top: 12px;
+    }
+    .leave {
+      padding: 0 1.1rem;
     }
     /* Off the blue, the ovals keep only themselves. */
     .menu a,

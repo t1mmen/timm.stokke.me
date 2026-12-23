@@ -29,7 +29,22 @@ const knots: [number, number][] = JSON.parse(plot.dataset.knots!);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const canCut = () => 'startViewTransition' in document && !calm.matches;
+
+/**
+ * Something that draws the eras itself, instead of the page. `seam` is how far
+ * across the screen `left` gives way to `right`. Between trips they are the same.
+ */
+export type Scenery = (left: string, right: string, seam: number) => void;
+let scenery: Scenery | undefined;
+export function setScenery(next?: Scenery) {
+  if (trip) arrive(current);
+  ride = undefined;
+  wish = { rest: current };
+  put(stops[current].at);
+  scenery = next;
+  scenery?.(stops[current].era, stops[current].era, 1);
+}
+const canCut = () => !calm.matches && (!!scenery || 'startViewTransition' in document);
 
 /** The stop whose era the document is in now, and where the marker is. */
 let current = Math.max(
@@ -44,6 +59,7 @@ function wear(index: number) {
   current = index;
   root.dataset.era = stops[index].era;
   root.toggleAttribute('data-travelled', true);
+  scenery?.(stops[index].era, stops[index].era, 1);
   speak();
   root.dispatchEvent(new Event('erachange'));
 }
@@ -71,8 +87,10 @@ function remember(asNewStep = false) {
   const url = new URL(location.href);
   if (current === last) url.searchParams.delete('era');
   else url.searchParams.set('era', era);
+  // Inside the world the years are one place, and Back is the way out of it.
+  const step = asNewStep && root.dataset.room !== 'world';
   if (url.href !== location.href)
-    history[asNewStep ? 'pushState' : 'replaceState'](history.state, '', url);
+    history[step ? 'pushState' : 'replaceState'](history.state, '', url);
   try {
     sessionStorage.setItem('era', era);
   } catch {}
@@ -116,7 +134,7 @@ interface Trip {
   from: number;
   seam: number;
   scroll: number;
-  transition: ViewTransition;
+  transition?: ViewTransition;
   cuts?: Animation[];
 }
 let trip: Trip | undefined;
@@ -132,6 +150,13 @@ const holdStill = (event: Event) => event.preventDefault();
 function depart(to: number) {
   const from = current;
   const scroll = scrollY;
+  if (scenery) {
+    const [older, newer] = [Math.min(from, to), Math.max(from, to)];
+    trip = { older, newer, from, seam: from > to ? 1 : 0, scroll, cuts: [] };
+    root.toggleAttribute('data-travelling', true);
+    change(to);
+    return slide(trip.seam);
+  }
   const transition = document.startViewTransition(() => change(to));
   const mine: Trip = (trip = {
     older: Math.min(from, to),
@@ -173,6 +198,7 @@ function depart(to: number) {
 function slide(seam: number) {
   trip!.seam = seam;
   for (const cut of trip!.cuts!) cut.currentTime = seam * CUT;
+  scenery?.(stops[trip!.newer].era, stops[trip!.older].era, seam);
   seamLine.style.transform = `translateX(${seam * innerWidth}px)`;
 }
 
@@ -183,7 +209,8 @@ function arrive(index: number) {
     wear(index);
     if (index === from) scrollTo(0, scroll);
   }
-  transition.skipTransition();
+  transition?.skipTransition();
+  scenery?.(stops[current].era, stops[current].era, 1);
   cuts?.forEach(cut => cut.cancel());
   root.removeAttribute('data-travelling');
   removeEventListener('wheel', holdStill);
@@ -482,6 +509,17 @@ links.forEach((link, index) =>
   })
 );
 
+// While pages change places a press lands on whatever is behind, also one on a year.
+addEventListener('click', event => {
+  if (event.target !== root && event.target !== document.body) return;
+  const { clientX: x, clientY: y } = event;
+  const index = links.findIndex(link => {
+    const { left, right, top, bottom } = link.getBoundingClientRect();
+    return x >= left && x <= right && y >= top && y <= bottom;
+  });
+  if (index >= 0) travel(index, { asNewStep: true });
+});
+
 // ── Swiping the page ───────────────────────────────────────────────────────
 
 /** The browser's own back gesture starts at the edge. */
@@ -562,7 +600,7 @@ function warm() {
   const visit = (rules: CSSRuleList, base: string) => {
     for (const rule of rules) {
       if (rule instanceof CSSStyleRule)
-        for (const [, url] of rule.style.cssText.matchAll(/url\("?([^")]+)"?\)/g))
+        for (const [, url] of rule.style.cssText.matchAll(/url\(["']?([^"')]+)["']?\)/g))
           if (!/^(data:|#)/.test(url)) urls.add(new URL(url, base).href);
       if ('cssRules' in rule) visit(rule.cssRules as CSSRuleList, base);
     }
@@ -586,7 +624,8 @@ function dressUp() {
 addEventListener('popstate', () => {
   const era = new URLSearchParams(location.search).get('era');
   const index = stops.findIndex(stop => stop.era === era);
-  travel(index < 0 ? last : index);
+  const to = index < 0 ? last : index;
+  if (to !== current || trip) travel(to);
 });
 // A page brought back whole is as it was left. Links from it should agree.
 addEventListener('pageshow', event => event.persisted && remember());
@@ -607,7 +646,7 @@ export function stopTeasing() {
   }
   if (known) return;
   known = true;
-  removeEventListener('scroll', stopTeasing);
+  removeEventListener('scroll', scrolledPast);
   try {
     sessionStorage.setItem('teased', '1');
   } catch {}
@@ -626,6 +665,10 @@ function leaveDemo() {
   put(stops[last].at);
   hush();
 }
+function scrolledPast() {
+  stopTeasing();
+  hush(0);
+}
 /** Once, say what the marker does, then show it: the page opens onto 2001 and closes again. */
 function tease() {
   let seen = true;
@@ -635,9 +678,9 @@ function tease() {
   if (seen || !canCut() || current !== last || document.body.dataset.page !== 'home') return;
   const to = stops.findIndex(stop => stop.era === '2001');
   const hint = matchMedia('(pointer: coarse)').matches
-    ? 'Swipe, or tap a letter, to go back in time'
+    ? 'Swipe to go back in time'
     : 'Drag me to see this site in 2001';
-  addEventListener('scroll', stopTeasing, { once: true });
+  addEventListener('scroll', scrolledPast, { once: true });
   teasing = window.setTimeout(() => {
     say(hint);
     teasing = window.setTimeout(() => {

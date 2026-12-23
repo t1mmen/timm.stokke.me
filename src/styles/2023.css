@@ -67,6 +67,53 @@ html[data-era='2023'] {
   .menu :is([aria-current], a:hover) {
     color: var(--strong);
   }
+  /* The third item in the menu, and the photo it belongs to. */
+  .site {
+    display: flex;
+    align-items: start;
+  }
+  .site .menu {
+    order: -1;
+  }
+  .door {
+    padding: 4px 8px;
+    color: var(--quiet);
+    letter-spacing: -0.025em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .door::before {
+    content: '🥒' / '';
+    display: inline-block;
+    margin-right: 6px;
+    animation: 7s 2s infinite ring-ring;
+  }
+  .door:hover {
+    color: var(--strong);
+  }
+  .door:hover::before {
+    animation-duration: 1.6s;
+    animation-delay: 0s;
+  }
+  .photos li:nth-child(3) figure {
+    cursor: pointer;
+  }
+  .photos li:nth-child(3) figure:hover {
+    animation: 1.6s infinite ring-ring;
+  }
+  &[data-room] :is(.door::before, .photos li:nth-child(3) figure) {
+    animation: none;
+  }
+  .leave {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 22px;
+    background: #dc2626;
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
 
   .lead {
     font-size: 18px;
@@ -331,7 +378,7 @@ html[data-era='2023'] {
     .menu {
       margin-bottom: 40px;
     }
-    .menu a {
+    :is(.menu a, .door) {
       padding-block: 10px;
     }
     .photos ul {
@@ -359,5 +406,31 @@ html[data-era='2023'] {
     .stops a {
       font-size: 13px;
     }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.door::before, .photos li:nth-child(3) figure) {
+      animation: none !important;
+    }
+  }
+}
+@keyframes ring-ring {
+  0%,
+  26%,
+  to {
+    rotate: 0deg;
+  }
+  2%,
+  6%,
+  10%,
+  16%,
+  20% {
+    rotate: -7deg;
+  }
+  4%,
+  8%,
+  12%,
+  18%,
+  22% {
+    rotate: 7deg;
   }
 }

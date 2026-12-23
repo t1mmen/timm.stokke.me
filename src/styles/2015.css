@@ -65,6 +65,47 @@ html[data-era='2015'] {
     color: #333;
   }
 
+  /* The ghost button every hero had. Point at it and it starts to come apart. */
+  .door {
+    align-self: center;
+    margin: 0;
+    padding: 6px 14px 7px;
+    border: 2px solid #1f8f8f;
+    border-radius: 4px;
+    background: #fff;
+    color: #1f7f7f;
+    font-size: 16px;
+    text-decoration: none;
+    transition:
+      translate 0.25s,
+      box-shadow 0.25s;
+  }
+  .door:is(:hover, :focus-visible) {
+    translate: -4px -4px;
+    box-shadow:
+      4px 4px 0 var(--teal),
+      8px 8px 0 var(--green),
+      12px 12px 0 #ffdc00;
+  }
+  .door:active {
+    translate: 0;
+    box-shadow: none;
+  }
+  .leave {
+    top: 92px;
+    right: var(--side);
+    padding: 0 16px;
+    border: 1px solid #222;
+    border-bottom-width: 3px;
+    border-radius: 4px;
+    background: #333;
+    color: #fff;
+    font: 700 16px/1 var(--head);
+  }
+  .leave:hover {
+    background: #222;
+  }
+
   main {
     display: flex;
     flex-direction: column;
@@ -493,6 +534,13 @@ html[data-era='2015'] {
     }
     .menu a {
       padding: 12px 14px;
+    }
+    .door {
+      padding: 3px 8px 4px;
+      font-size: 14px;
+    }
+    .leave {
+      top: 74px;
     }
     main > * {
       padding-block: 32px;

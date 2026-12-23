@@ -42,6 +42,122 @@ html[data-era='2001'] {
     overflow: hidden;
   }
 
+  /* The words are already in the picture. This makes them what they always said they were. */
+  .door {
+    position: absolute;
+    top: 335px;
+    left: 62px;
+    width: 482px;
+    height: 32px;
+    padding: 0;
+    font: 16px/20px var(--pixel);
+    text-align: left;
+    text-decoration: none;
+    text-indent: 20px;
+    overflow: hidden;
+    /* The label is in the photo; this one is for those who can't see it. */
+    color: #0000;
+  }
+  .door::before {
+    content: '>' / '';
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    color: #f00;
+    font: 8px/14px var(--pixel);
+    text-indent: 0;
+    animation: prompt 1.2s steps(2, jump-none) infinite;
+  }
+  .door::after {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 126px;
+    height: 1px;
+    background: #069;
+  }
+  :is(.door, .leave, .skip, .sound):focus-visible {
+    outline: 1px dotted #000;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #fff;
+  }
+  .door:hover::after {
+    width: 460px;
+    background: #f00;
+  }
+  /* At home "click to continue" means the picture. Elsewhere the picture still leads home. */
+  @media (min-width: 56.01rem) {
+    body[data-page='home'] .door {
+      top: 24px;
+      left: 0;
+      width: 573px;
+      height: 334px;
+    }
+    body[data-page='home'] .door::before {
+      top: 317px;
+      left: 70px;
+    }
+    body[data-page='home'] .door::after {
+      top: 331px;
+      left: 82px;
+    }
+  }
+  .leave,
+  .skip,
+  .sound {
+    min-height: 0;
+    padding: 9px 12px;
+    border: 1px solid #000;
+    background: #fff;
+    color: #000;
+    font: 16px/16px var(--pixel);
+    text-transform: uppercase;
+  }
+  /* A finger leaves its hover behind. */
+  @media (hover: hover) {
+    :is(.leave, .skip, .sound):hover {
+      background: #000;
+      color: #fff;
+    }
+  }
+  .leave::before {
+    content: '< ' / '';
+  }
+  /* On the left, where the photo has only paper: on a phone the button would cover his face. */
+  .leave {
+    right: auto;
+    left: max(12px, env(safe-area-inset-left));
+  }
+  /* The intro starts from the page and ends on it, so the page has to show until there is an intro. */
+  &[data-room='full'] > body > .stage {
+    background: none;
+  }
+  &[data-opening] .door::before {
+    animation-duration: 0.2s;
+  }
+  .stage canvas {
+    position: absolute;
+    inset: 0 auto auto 0;
+    transform-origin: top;
+  }
+  .stage canvas + canvas {
+    cursor: crosshair;
+  }
+  .skip,
+  .sound {
+    position: absolute;
+    /* The door knows how tall the time strip is today. */
+    bottom: calc(var(--strip, 108px) + 12px);
+    cursor: pointer;
+  }
+  .skip {
+    right: 12px;
+  }
+  .sound {
+    left: 12px;
+  }
+
   /* "> hovedsiden", top right, over the grid's edge */
   .menu {
     position: absolute;
@@ -288,6 +404,49 @@ html[data-era='2001'] {
     .page {
       padding-top: 12px;
     }
+    .door {
+      position: static;
+      width: auto;
+      height: auto;
+      padding: 8px 0;
+      color: #069;
+      line-height: 28px;
+      text-decoration: underline;
+      text-indent: 0;
+      overflow: visible;
+    }
+    .door::before {
+      position: static;
+      display: inline-block;
+      margin-right: 8px;
+      font-size: 16px;
+    }
+    .door::after {
+      content: none;
+    }
+    .leave,
+    .skip,
+    .sound {
+      min-height: 44px;
+    }
+    /* Here the photo is as wide as the screen, and the whole label would reach his pistol. */
+    .leave {
+      font-size: 0;
+    }
+    .leave::before {
+      content: '< back' / '';
+      font-size: 16px;
+    }
+    body[data-page='home'] .door::after {
+      content: '';
+      top: 12px;
+      left: 0;
+      width: 100%;
+      max-width: 573px;
+      height: auto;
+      aspect-ratio: 573 / 334;
+      background: none;
+    }
     .menu {
       position: static;
       display: flex;
@@ -348,5 +507,19 @@ html[data-era='2001'] {
       display: inline-block;
       padding-block: 6px;
     }
+  }
+}
+
+@keyframes prompt {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-era='2001'] .door::before {
+    animation: none;
   }
 }

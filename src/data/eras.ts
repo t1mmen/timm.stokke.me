@@ -20,7 +20,7 @@ export const NOW = '2026' satisfies EraId;
 type Words = Record<typeof NOW, string> & Partial<Record<EraId, string>>;
 
 /** The site's own labels, in the vocabulary of the time. */
-export const words: Record<'brand' | 'home' | 'blog' | 'note', Words> = {
+export const words: Record<'brand' | 'home' | 'blog' | 'note' | 'door', Words> = {
   brand: {
     '2000': "Timm's Homepage",
     '2001': 'timm.stokke.me',
@@ -46,6 +46,18 @@ export const words: Record<'brand' | 'home' | 'blog' | 'note', Words> = {
     '2003': 'weblog',
     '2015': 'Words',
     '2026': 'blog',
+  },
+  /** What the hidden way in calls itself. In 2026 the stylesheet draws these words, so change them there too. */
+  door: {
+    '1998': 'enter jungle1',
+    '2000': 'cs_desert',
+    '2001': 'click to continue',
+    '2002': 'do not shake',
+    '2003': 'where is tiny timm?',
+    '2015': 'more parallax',
+    '2018': '@todo all this',
+    '2023': 'my line is wide open',
+    '2026': 'step inside',
   },
   note: {
     '1998':

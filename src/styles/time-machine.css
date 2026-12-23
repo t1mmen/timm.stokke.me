@@ -35,11 +35,7 @@ body {
 }
 .grid,
 .area,
-.years,
-.windows,
-.letters,
-.threads,
-.thread {
+.years {
   display: none;
 }
 .published {

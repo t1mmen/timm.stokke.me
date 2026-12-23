@@ -52,6 +52,21 @@ html[data-era='2003'] {
     white-space: pre;
   }
 
+  /* The question sits where the text starts, on the menu's own line. */
+  .door {
+    display: block;
+    width: fit-content;
+    margin: -2px 0 -22px max(1rem, 50% - 450px);
+    padding: 4px 0;
+    line-height: 16px;
+    color: maroon;
+    text-decoration: underline dotted #000;
+    text-underline-offset: 3px;
+  }
+  .door:hover {
+    text-decoration: underline solid maroon;
+  }
+
   main {
     width: 900px;
     max-width: calc(100% - 2rem);
@@ -354,6 +369,208 @@ html[data-era='2003'] {
   main p a {
     text-decoration: underline;
   }
+  /* Tiny Timm is out. He is drawn on the page itself, in front of the graph. */
+  ::highlight(timm-took) {
+    color: transparent;
+  }
+  &[data-room='page'] {
+    .stage {
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: auto;
+    }
+    .timm {
+      position: absolute;
+      inset: 0 auto auto 0;
+      z-index: 12;
+      pointer-events: none;
+      outline: 0;
+    }
+    /* A children's puzzle in the flat years, one dot at a time. */
+    .sketch {
+      position: fixed;
+      z-index: 11;
+      transition: opacity 1s;
+      pointer-events: none;
+    }
+    .pad {
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .leave,
+    .mute {
+      position: fixed;
+      top: max(8px, env(safe-area-inset-top));
+      right: auto;
+      left: max(8px, env(safe-area-inset-left));
+      z-index: 13;
+      min-height: 24px;
+      padding: 0 8px;
+      border: 1px solid #000;
+      background: #fff;
+      color: maroon;
+      font:
+        11px/22px 'Trebuchet MS',
+        Tahoma,
+        sans-serif;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .leave:hover,
+    .mute:hover {
+      background: maroon;
+      color: #fff;
+    }
+    .mute {
+      left: calc(max(8px, env(safe-area-inset-left)) + 122px);
+    }
+    .bubble {
+      position: absolute;
+      inset: 0 auto auto 0;
+      z-index: 14;
+      width: max-content;
+      max-width: 15rem;
+      white-space: pre-line;
+      padding: 3px 7px 4px;
+      border: 1px solid #000;
+      background: #fff;
+      color: #000;
+      font:
+        11px/15px Tahoma,
+        Verdana,
+        sans-serif;
+      pointer-events: none;
+    }
+    .bubble::after {
+      content: '';
+      position: absolute;
+      left: var(--tail);
+      bottom: -5px;
+      width: 8px;
+      height: 8px;
+      border: solid #000;
+      border-width: 0 1px 1px 0;
+      background: #fff;
+      rotate: 45deg;
+    }
+    .bubble[data-beside]::after {
+      display: none;
+    }
+    .sunset,
+    .nightfall {
+      position: fixed;
+      inset: 0;
+      z-index: 7;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .sunset {
+      background: linear-gradient(#8a2434 0%, #d9552f 40%, #f93 70%, #ffd08a 95%);
+    }
+    .nightfall {
+      background: linear-gradient(
+        #060816 0%,
+        #0f1838 45%,
+        #2d2658 70%,
+        #7a3a5c 84%,
+        #d9703f 93%,
+        #ffb36b 96%
+      );
+    }
+    .fin {
+      position: fixed;
+      inset: 0;
+      z-index: 8;
+      color: #ffe9c8;
+      pointer-events: none;
+    }
+    .fin > * {
+      position: absolute;
+      font:
+        700 34px/40px 'Trebuchet MS',
+        Tahoma,
+        sans-serif;
+      animation: come-out 1.6s backwards;
+    }
+    .fin i {
+      font-size: 24px;
+      line-height: 28px;
+      translate: 0 calc(-100% + 6px);
+      transition: opacity 0.6s;
+    }
+    .fin i[data-under] {
+      translate: -50% 8px;
+    }
+    .fin[data-away] i {
+      opacity: 0;
+    }
+    .fin b {
+      inset: 36% auto auto max(1rem, 50% - 450px);
+    }
+    .strip::before {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 2.25rem;
+      background: #0b0a16;
+      opacity: 0;
+    }
+    .strip,
+    .strip::before,
+    .plot,
+    .area,
+    .trace,
+    .grid,
+    .stops a {
+      transition: 1.6s;
+      transition-property: background-color, border-color, color, fill, stroke, opacity;
+    }
+  }
+  /* The graph becomes the hills he is sitting on. */
+  &[data-night] {
+    .strip,
+    .strip::before,
+    .plot,
+    .area,
+    .trace,
+    .grid,
+    .stops a {
+      transition-duration: 3s;
+    }
+    .strip {
+      background: #0000;
+      border-color: #0000;
+      color: #8d86a8;
+    }
+    .strip::before {
+      opacity: 1;
+    }
+    .plot {
+      background: #0000;
+    }
+    .area {
+      fill: #0b0a16;
+    }
+    .trace {
+      stroke: #ffb36b;
+    }
+    .grid,
+    .sketch {
+      opacity: 0;
+    }
+    .stops a {
+      color: #d6a98f;
+    }
+    &[data-room='page'] :is(.leave, .mute):not(:hover) {
+      border-color: rgb(214 169 143 / 0.5);
+      background: rgb(6 8 22 / 0.6);
+      color: #ffe9c8;
+    }
+  }
   @media (prefers-contrast: more) {
     :is(h1, h2, .post h1) {
       color: #a34700;
@@ -381,6 +598,68 @@ html[data-era='2003'] {
     .menu a {
       display: inline-block;
       padding-block: 8px;
+    }
+    .door {
+      margin: 6px 0 -42px 1rem;
+      padding-block: 8px;
+      line-height: 20px;
+    }
+    /* Two small signs in the corner, each as large to the thumb as it should be. */
+    &[data-room='page'] :is(.leave, .mute) {
+      top: env(safe-area-inset-top);
+      left: env(safe-area-inset-left);
+      width: 44px;
+      min-height: 44px;
+      padding: 0;
+      border: 0;
+      background: none;
+      font-size: 0;
+    }
+    &[data-room='page'] .mute {
+      left: calc(env(safe-area-inset-left) + 34px);
+    }
+    /* A thumb leaves its hover behind. */
+    &[data-room='page'] :is(.leave, .mute):hover {
+      background: none;
+      color: maroon;
+    }
+    &[data-night][data-room='page'] :is(.leave, .mute):hover {
+      color: #ffe9c8;
+    }
+    &[data-room='page'] :is(.leave, .mute)::after {
+      content: '\d7' / '';
+      display: block;
+      width: 26px;
+      margin: auto;
+      border: 1px solid #000;
+      background: #fff;
+      font:
+        18px/24px Tahoma,
+        Verdana,
+        sans-serif;
+    }
+    &[data-room='page'] .mute::after {
+      content: '\266a' / '';
+      font-size: 14px;
+    }
+    &[data-room='page'] .mute[data-off]::after {
+      background: linear-gradient(to top right, #fff 47%, maroon 47% 53%, #fff 53%);
+    }
+    &[data-night][data-room='page'] :is(.leave, .mute):not(:hover) {
+      background: none;
+    }
+    &[data-night] :is(.leave, .mute)::after {
+      border-color: rgb(214 169 143 / 0.5);
+      background: rgb(6 8 22 / 0.6);
+    }
+    &[data-room='page'] .fin b {
+      inset: 66% 0 auto;
+      font-size: 24px;
+      text-align: center;
+    }
+    &[data-room='page'] .bubble {
+      font-size: 14px;
+      line-height: 19px;
     }
     main {
       margin-top: 20px;
@@ -433,5 +712,10 @@ html[data-era='2003'] {
     .stops {
       height: 2.25rem;
     }
+  }
+}
+@keyframes come-out {
+  from {
+    opacity: 0;
   }
 }

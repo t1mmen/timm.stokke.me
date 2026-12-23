@@ -6,6 +6,7 @@ import Word from '../components/Word.astro';
 import { eras, NOW } from '../data/eras';
 import '../styles/base.css';
 import '../styles/time-machine.css';
+import '../styles/doors.css';
 
 interface Props {
   title?: string;
@@ -94,6 +95,7 @@ const ids = eras.map(era => era.id);
     <noscript>
       <style is:inline>
         .cursor,
+        .door,
         .stops {
           display: none;
         }
@@ -114,6 +116,11 @@ const ids = eras.map(era => era.id);
         <a class="brand" href="/">
           <Word of="brand" />
         </a>
+        {page === 'home' && (
+          <button class="door" type="button">
+            <Word of="door" />
+          </button>
+        )}
         <nav class="menu" aria-label="Main">
           <a href="/" aria-current={here('/')}>
             <Word of="home" />

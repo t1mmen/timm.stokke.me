@@ -77,8 +77,9 @@ html[data-era='2018'] {
     border-radius: 50%;
     background: url('../assets/eras/2015/timm.jpg') center / cover;
   }
-  .brand::after {
-    content: '@todo all this';
+  /* On the front page these words can be touched, and are the door. */
+  .door,
+  body:not([data-page='home']) .brand::after {
     margin-top: 26px;
     padding: 0.2em 0.6em;
     background: hsl(0 0% 0% / 0.04);
@@ -89,6 +90,61 @@ html[data-era='2018'] {
       Menlo,
       Courier,
       monospace;
+    text-decoration: none;
+  }
+  body:not([data-page='home']) .brand::after {
+    content: '@todo all this';
+  }
+  .door {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    transition: background 0.15s;
+  }
+  /* A finger needs more room than the words do. */
+  .door::after {
+    content: '';
+    position: absolute;
+    inset: -10px -12px;
+  }
+  .door::before {
+    content: '';
+    width: 13px;
+    height: 13px;
+    border: 1.5px solid currentColor;
+    border-radius: 3px;
+    background: center / 10px no-repeat;
+  }
+  .door:hover {
+    background: hsl(0 0% 0% / 0.09);
+  }
+  .door:hover::before {
+    background-color: #fff;
+  }
+  .door[data-done] {
+    color: #777;
+    text-decoration: line-through;
+  }
+  .door[data-done]::before {
+    border-color: #333;
+    background-color: #333;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 5.5 4 8l4.5-6' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E");
+  }
+  .leave {
+    border: 0;
+    border-radius: 3px;
+    background: #f5f5f5;
+    color: #333;
+    font:
+      15px/1.45 'SFMono-Regular',
+      Consolas,
+      Menlo,
+      Courier,
+      monospace;
+  }
+  .leave:hover {
+    background: #e8e8e8;
   }
   body:not([data-page='home']) .brand {
     font-size: 24px;

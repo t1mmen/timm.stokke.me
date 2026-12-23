@@ -115,11 +115,11 @@ const skills = [
       </span>
       Hi, I'm <span class="name">Timm</span>
     </h1>
-    <p class="lead dated" style={on('1997-01-01')} data-year="1997">
+    <p class="lead">
       I've been passionately building apps, services and websites across desktop &amp; mobile
       devices since 1997.
     </p>
-    <p class="work dated" style={on('2016-01-01')} data-year="2016">
+    <p class="work">
       For the past {thisYear - 2016} years, I've been wearing a multitude of hats at{' '}
       <a href="https://www.timelyapp.com">
         <img src="/images/timely.svg" alt="" width="8" height="12" />
@@ -131,7 +131,7 @@ const skills = [
 
   <section class="photos">
     <h2>Several photos of me exist</h2>
-    <ul>
+    <ul data-line={photos.find(({ file }) => file === 'talk-on-the-fruit')!.caption}>
       {photos.map(({ src, alt, gif, shape, focus, taken, caption }) => (
         <li style={on(taken)}>
           <figure style={`--gif:url(${gif});--focus:${focus}`} data-shape={shape}>
@@ -139,8 +139,8 @@ const skills = [
               src={src}
               alt={alt}
               width={720}
-              widths={[240, 480, 720]}
-              sizes="(min-width: 56rem) 22vw, 40vw"
+              widths={[240, 480, 720, 1344]}
+              sizes={`(min-width: 43rem) 16rem, ${shape === 'tall' ? 44 : 58}vw`}
               format="avif"
             />
             <figcaption>
@@ -152,7 +152,7 @@ const skills = [
     </ul>
   </section>
 
-  <section class="skills dated" style={on('2001-01-01')} data-year="2001">
+  <section class="skills">
     <h2>I know some things</h2>
     <p class="intro-line">
       I've spent {thisYear - 2001}+ years in the business, and picked up a thing or two along the
@@ -173,7 +173,7 @@ const skills = [
     </ul>
   </section>
 
-  <section class="tldr" style={on('2001-01-01')}>
+  <section class="tldr">
     <p>
       <b>TLDR:</b> I've gone by many, many titles.{' '}
       <a href="https://merki.ca/blog/what-is-a-wildcard-person">Wildcard person</a> is my natural
@@ -185,11 +185,7 @@ const skills = [
     <h2>I wrote some words</h2>
     <ul>
       {posts.map(({ id, data }) => (
-        <li
-          class="dated"
-          style={on(data.publishedAt)}
-          data-year={data.publishedAt.getUTCFullYear()}
-        >
+        <li style={on(data.publishedAt)} data-year={data.publishedAt.getUTCFullYear()}>
           <h3>
             <a href={`/blog/${id}`}>{data.title}</a>
           </h3>
@@ -265,6 +261,8 @@ const skills = [
 </Base>
 
 <script>
-  import '../scripts/windows';
-  import '../scripts/threads';
+  import '../scripts/doors';
+  import '../scripts/photos';
+  import '../scripts/dates';
+  import '../scripts/bird';
 </script>

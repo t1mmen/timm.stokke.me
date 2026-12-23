@@ -18,11 +18,7 @@ const posts = (await getCollection('blog')).sort(
     <h1>I wrote some words</h1>
     <ul>
       {posts.map(({ id, data }) => (
-        <li
-          class="dated"
-          style={on(data.publishedAt)}
-          data-year={data.publishedAt.getUTCFullYear()}
-        >
+        <li style={on(data.publishedAt)} data-year={data.publishedAt.getUTCFullYear()}>
           <h2>
             <a href={`/blog/${id}`}>{data.title}</a>
           </h2>
@@ -33,3 +29,7 @@ const posts = (await getCollection('blog')).sort(
     </ul>
   </section>
 </Base>
+
+<script>
+  import '../../scripts/dates';
+</script>

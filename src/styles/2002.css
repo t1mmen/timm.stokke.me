@@ -61,6 +61,234 @@ html[data-era='2002'] {
     box-shadow: inset 0 0 0 2px #ff6522;
   }
 
+  /* The third tile. The row above the name was mostly empty, waiting for something. */
+  .door {
+    position: absolute;
+    top: 89px;
+    left: 107px;
+    width: 50px;
+    height: 50px;
+    padding: 0 2px 3px 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    border-radius: 5px;
+    color: #000;
+    font:
+      8px/8px Tahoma,
+      Verdana,
+      sans-serif;
+    letter-spacing: 0.8px;
+    text-align: right;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .door:hover {
+    box-shadow: inset 0 0 0 2px #ff6522;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .door {
+      animation: tile-twitch 9s 4s infinite;
+    }
+    .door:hover {
+      animation: tile-tremble 0.12s 5;
+    }
+  }
+
+  /* Everything has come off the page. */
+  &[data-room] {
+    overflow: hidden;
+  }
+  &[data-loose] {
+    .page {
+      visibility: hidden;
+    }
+    /* The letters lie on the line, so they have to show through behind it. */
+    .strip {
+      background: none;
+      transition: background 0.4s;
+      pointer-events: none;
+    }
+    .stops a {
+      pointer-events: auto;
+    }
+    /* Only its arrow, or its stem would be in the way of the pile. */
+    .marker {
+      pointer-events: none;
+    }
+    .marker::after {
+      pointer-events: auto;
+    }
+  }
+  &[data-rattle] .stops a {
+    animation: tile-tremble 0.09s 9;
+  }
+  /* They lie in the pile now. */
+  &[data-yearless] .stops a {
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* It jumped up to see who called. */
+  .stops a[data-out] {
+    opacity: 0;
+  }
+  &[data-tidying] .leave {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  &[data-yearless] .stops a:focus-visible,
+  &[data-tidying] .stops a {
+    opacity: 1;
+  }
+  /* The page is a tile as well. */
+  &[data-turning] .letters-loose {
+    outline: 3px solid #222;
+    border-radius: 10px;
+  }
+  &[data-tidying] .strip {
+    background: #757575;
+    transition: background 0.5s;
+  }
+  .letters-loose {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    outline: none;
+    cursor: grab;
+    touch-action: none;
+    transition: opacity 0.3s;
+  }
+  /* The picture that is on its way out. */
+  .letters-loose + .letters-loose {
+    pointer-events: none;
+  }
+  .letters-loose[data-over='page'] {
+    cursor: move;
+  }
+  .letters-loose[data-grip] {
+    cursor: grabbing;
+  }
+  .leave,
+  .toys button {
+    min-height: 0;
+    height: 24px;
+    padding: 0 9px 1px;
+    background: var(--tile);
+    border: 1.5px solid #222;
+    border-radius: 5px;
+    color: #000;
+    font:
+      700 11px/1 Verdana,
+      Arial,
+      sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .leave:hover,
+  .toys button:hover {
+    box-shadow: inset 0 0 0 2px #ff6522;
+  }
+  .leave {
+    --left: clamp(16px, 50vw - 382px, 150px);
+    top: 202px;
+    right: auto;
+    left: calc(var(--left) + 3px);
+    width: 72px;
+    padding-inline: 0;
+  }
+  &[data-opening] {
+    .leave {
+      visibility: hidden;
+    }
+    .door {
+      animation: tile-tremble 0.12s infinite;
+    }
+  }
+  /* Out of the way until the page under them has gone. */
+  .leave,
+  .stage .toys {
+    animation: tile-arrive 0.3s 0.95s backwards;
+  }
+  .stage .toys {
+    position: absolute;
+    top: 202px;
+    left: calc(clamp(16px, 50vw - 382px, 150px) + 79px);
+    display: flex;
+    gap: 4px;
+    transition: opacity 0.2s;
+  }
+  .toys [aria-pressed='false'] {
+    text-decoration: line-through;
+    opacity: 0.7;
+  }
+  .stage .hint {
+    position: absolute;
+    top: 232px;
+    left: calc(clamp(16px, 50vw - 382px, 150px) + 3px);
+    padding: 3px 5px 4px;
+    margin: 0 -5px;
+    border-radius: 5px;
+    background: #757575;
+    font-size: 11px;
+    line-height: 20px;
+    text-transform: lowercase;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .hint[data-on] {
+    opacity: 1;
+  }
+  .stage[data-tidy] :is(.toys, .hint) {
+    opacity: 0;
+  }
+  /* The word to try is already lying there, in tiles. */
+  .hint button {
+    display: inline-flex;
+    gap: 1px;
+    padding: 8px 6px;
+    margin: -8px -4px;
+    border: 0;
+    background: none;
+    vertical-align: middle;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .hint b {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding-bottom: 2px;
+    background: var(--tile);
+    border: 1.5px solid #222;
+    border-radius: 4px;
+    color: #000;
+    font:
+      700 14px/1 Verdana,
+      Arial,
+      sans-serif;
+  }
+  .hint button:hover b {
+    box-shadow: inset 0 0 0 2px #ff6522;
+  }
+  .hint:not([data-on]) button {
+    visibility: hidden;
+  }
+  .stage .field {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    font-size: 16px;
+    pointer-events: none;
+  }
+
   main {
     margin-top: 32px;
   }
@@ -372,12 +600,19 @@ html[data-era='2002'] {
       background-size: 100%;
       margin-inline: -8px;
     }
+    .site {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .brand {
+      flex: 0 0 calc(100% + 16px);
+    }
     .menu {
       display: flex;
       gap: 4px;
-      margin-top: 4px;
     }
-    .menu a {
+    :is(.menu a, .door) {
       position: static;
       width: auto;
       height: auto;
@@ -389,6 +624,11 @@ html[data-era='2002'] {
         700 13px/18px Verdana,
         sans-serif;
       text-indent: 0;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .door {
+      order: 1;
     }
     main {
       margin-top: 24px;
@@ -456,5 +696,69 @@ html[data-era='2002'] {
       min-width: 2.125rem;
       translate: calc(-100% + 0.875rem);
     }
+    .leave,
+    .toys button {
+      height: 44px;
+      padding: 0 13px 1px;
+      font-size: 13px;
+    }
+    .leave,
+    .stage .toys {
+      top: calc((100vw - 16px) * 0.23 + 8px);
+    }
+    .leave {
+      left: 8px;
+      width: 82px;
+      padding-inline: 0;
+    }
+    .stage .toys {
+      left: 94px;
+    }
+    .stage .hint {
+      top: calc((100vw - 16px) * 0.23 + 60px);
+      left: 10px;
+      max-width: calc(100vw - 20px);
+      font-size: 13px;
+      line-height: 24px;
+    }
+    .hint b {
+      width: 30px;
+      height: 30px;
+      font-size: 18px;
+    }
+  }
+}
+
+@keyframes tile-twitch {
+  0%,
+  94%,
+  100% {
+    rotate: 0deg;
+  }
+  95% {
+    rotate: -4deg;
+  }
+  96% {
+    rotate: 5deg;
+  }
+  97% {
+    rotate: -4deg;
+  }
+  98% {
+    rotate: 3deg;
+  }
+}
+@keyframes tile-arrive {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tile-tremble {
+  0%,
+  100% {
+    translate: -0.5px 0.5px;
+  }
+  50% {
+    translate: 0.5px -0.5px;
   }
 }
