@@ -1,0 +1,270 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Base from '../layouts/Base.astro';
+import { on, plot, yearTotals } from '../lib/axis';
+import { longDate } from '../lib/dates';
+
+const thisYear = new Date().getFullYear();
+const posts = (await getCollection('blog')).sort(
+  (a, b) => +b.data.publishedAt - +a.data.publishedAt
+);
+
+const modern = import.meta.glob<ImageMetadata>('../assets/photos/*.jpg', {
+  eager: true,
+  import: 'default',
+});
+const dithered = import.meta.glob<string>('../assets/eras/1998/*.gif', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+const photos = [
+  {
+    file: 'in-canada',
+    alt: 'Two of us in sunglasses by a turquoise mountain lake, one mid-shout',
+    shape: 'tall',
+    taken: '2013-07-31',
+    caption: 'Canadian nature is the best nature. I love Canada',
+  },
+  {
+    file: 'd-o-double-gg',
+    alt: 'Me in a car, in a beanie and aviators, with a black and white dog sitting up in front',
+    shape: 'tall',
+    taken: '2016-03-21',
+    caption: 'Marley was the o.g d-o-double-g. We had great times, and I miss her.',
+  },
+  {
+    file: 'talk-on-the-fruit',
+    alt: 'Me with a huge zucchini held to my ear like a phone, looking shocked',
+    shape: 'tall',
+    taken: '2017-10-15',
+    caption: 'My line is wide open',
+  },
+  {
+    file: 'd-o-double-g',
+    alt: 'Me lying down, cheek to cheek with a grey French bulldog',
+    shape: 'wide',
+    taken: '2019-09-21',
+    focus: '75% 50%',
+    caption: "My fav chill buddy is Indy. She's awesome.",
+  },
+  {
+    file: 'ride-horses',
+    alt: 'Me in a riding helmet, with horses and riders behind me on a dry hillside',
+    shape: 'wide',
+    taken: '2021-06-11',
+    focus: '92% 50%',
+    caption: "Horses don't hate me.",
+  },
+  {
+    file: 'explore-stuff',
+    alt: 'Two of us in a canyon of swirling orange rock',
+    shape: 'tall',
+    taken: '2023-10-06',
+    caption: 'The last nature that blew my mind',
+  },
+].map(photo => ({
+  focus: '50% 30%',
+  ...photo,
+  src: modern[`../assets/photos/${photo.file}.jpg`],
+  gif: dithered[`../assets/eras/1998/${photo.file}.gif`],
+}));
+
+const skills = [
+  [
+    '🧭',
+    'Leadership',
+    "I thrive when leading and mentoring individuals and teams towards a worthy goal. Just don't call me a manager.",
+  ],
+  [
+    '📢',
+    'Communication',
+    "I'm a strong communicator, and love to share knowledge, experiences, and wisdom with others.",
+  ],
+  [
+    '💡',
+    'Concept Creation',
+    'From napkin drawings to interactive mockups. I work efficiently through the idea, concept, and prototyping stages.',
+  ],
+  [
+    '🧑‍🎨',
+    'UX & Design',
+    'Designing exceptional user experiences and interfaces is my jam. Web is my preferred interface.',
+  ],
+  [
+    '💻',
+    'Frontend',
+    "Bringing ideas to life is where I spend most of my time. I'm fluent in everything web & client-side.",
+  ],
+  [
+    '⚙️',
+    'Backend',
+    "Across multiple stacks, I've built and maintained a wide range of backend services.",
+  ],
+];
+---
+
+<Base page="home">
+  <section class="intro">
+    <h1>
+      <span class="emoji" aria-hidden="true">
+        👋{' '}
+      </span>
+      Hi, I'm <span class="name">Timm</span>
+    </h1>
+    <p class="lead dated" style={on('1997-01-01')} data-year="1997">
+      I've been passionately building apps, services and websites across desktop &amp; mobile
+      devices since 1997.
+    </p>
+    <p class="work dated" style={on('2016-01-01')} data-year="2016">
+      For the past {thisYear - 2016} years, I've been wearing a multitude of hats at{' '}
+      <a href="https://www.timelyapp.com">
+        <img src="/images/timely.svg" alt="" width="8" height="12" />
+        Timely
+      </a>
+      , the time tracker for people that hate and/or suck at time tracking.
+    </p>
+  </section>
+
+  <section class="photos">
+    <h2>Several photos of me exist</h2>
+    <ul>
+      {photos.map(({ src, alt, gif, shape, focus, taken, caption }) => (
+        <li style={on(taken)}>
+          <figure style={`--gif:url(${gif});--focus:${focus}`} data-shape={shape}>
+            <Image
+              src={src}
+              alt={alt}
+              width={720}
+              widths={[240, 480, 720]}
+              sizes="(min-width: 56rem) 22vw, 40vw"
+              format="avif"
+            />
+            <figcaption>
+              {caption} <time datetime={taken}>{taken.slice(0, 4)}</time>
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="skills dated" style={on('2001-01-01')} data-year="2001">
+    <h2>I know some things</h2>
+    <p class="intro-line">
+      I've spent {thisYear - 2001}+ years in the business, and picked up a thing or two along the
+      way...
+    </p>
+    <ul>
+      {skills.map(([emoji, name, text]) => (
+        <li>
+          <h3>
+            <span class="emoji" aria-hidden="true">
+              {emoji}{' '}
+            </span>
+            {name}
+          </h3>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="tldr" style={on('2001-01-01')}>
+    <p>
+      <b>TLDR:</b> I've gone by many, many titles.{' '}
+      <a href="https://merki.ca/blog/what-is-a-wildcard-person">Wildcard person</a> is my natural
+      state.
+    </p>
+  </section>
+
+  <section class="writing">
+    <h2>I wrote some words</h2>
+    <ul>
+      {posts.map(({ id, data }) => (
+        <li
+          class="dated"
+          style={on(data.publishedAt)}
+          data-year={data.publishedAt.getUTCFullYear()}
+        >
+          <h3>
+            <a href={`/blog/${id}`}>{data.title}</a>
+          </h3>
+          <p>{data.summary}</p>
+          <time datetime={data.publishedAt.toISOString()}>{longDate(data.publishedAt)}</time>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="philosophy">
+    <h2>Philosophy &amp; Mission</h2>
+    <p>
+      I try to keep it simple: Do whatever the{' '}
+      <span aria-label="fuck" role="img">
+        🤬
+      </span>{' '}
+      you want, so long as it doesn't hurt anyone else.
+    </p>
+    <p>
+      The real magic of the world is to make something better, <em>without</em> making something
+      else worse.
+    </p>
+    <p>My goal is to have been a net-positive for planet earth by the time I travel on.</p>
+  </section>
+
+  <section class="contact">
+    <h2>Find me places</h2>
+    <ul>
+      <li>
+        <a href="mailto:timm@stokke.me?subject=Hi Timm!">email me</a>
+      </li>
+      <li>
+        <a href="https://www.linkedin.com/in/timmstokke">linkedin</a>
+      </li>
+      <li>
+        <a href="https://github.com/t1mmen">github</a>
+      </li>
+      <li>
+        <a href="https://www.reddit.com/u/t1mmen">reddit</a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="about-line">
+    <h2>About that line</h2>
+    <p>
+      It counts the days each month I left a public trace: a dated post on one of my old sites, or a
+      contribution on GitHub. Flat parts mean nothing dated survived, not that nothing happened.
+      Drag the red marker and this page goes back with it.
+    </p>
+    <details>
+      <summary>The numbers, by year</summary>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Year</th>
+            <th scope="col">Days</th>
+          </tr>
+        </thead>
+        <tbody>
+          {yearTotals.map(({ year, days }) => (
+            <tr>
+              <th scope="row">{year}</th>
+              <td>{days}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>Counted on {longDate(new Date(plot.updated))}.</p>
+    </details>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/windows';
+  import '../scripts/threads';
+</script>

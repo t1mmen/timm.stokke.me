@@ -1,0 +1,56 @@
+---
+import { NOW } from '../data/eras';
+import { knots, plot, stops, years } from '../lib/axis';
+
+interface Props {
+  /** Publication date of the page being read, as a fraction of the axis. */
+  mark?: number;
+}
+const { mark } = Astro.props;
+const now = stops.at(-1)!;
+const place = (at: number) => `--at:${at.toFixed(4)}`;
+const pace = JSON.stringify(knots.map(pair => pair.map(n => Number(n.toFixed(4)))));
+---
+
+<aside aria-label="Time machine">
+  <div class="strip">
+    <div class="plot" data-digits={plot.digits} data-knots={pace}>
+      <svg viewBox={plot.viewBox} preserveAspectRatio="none" aria-hidden="true">
+        <path class="grid" d={plot.grid}></path>
+        <path class="area" d={plot.area}></path>
+        <path class="trace" d={plot.trace}></path>
+      </svg>
+      {mark !== undefined && <i class="published" style={place(mark)} />}
+    </div>
+    <div class="years" aria-hidden="true">
+      {years.map(({ year, at }) => (
+        <span style={place(at)}>{String(year).slice(2)}</span>
+      ))}
+    </div>
+    <nav class="stops" aria-label="Versions of this site">
+      {stops.map(({ id, name, at }) => (
+        <a href={`?era=${id}`} data-stop={id} data-name={name} style={place(at)}>
+          {id === NOW ? 'now' : id}
+        </a>
+      ))}
+    </nav>
+  </div>
+  <div class="cursor">
+    <div class="seam" aria-hidden="true"></div>
+    <div class="axis">
+      <output class="readout" aria-hidden="true"></output>
+      <div
+        class="marker"
+        role="slider"
+        tabindex="0"
+        aria-label="Year this site is shown in"
+        aria-valuemin={stops[0].id}
+        aria-valuemax={now.id}
+        aria-valuenow={now.id}
+        aria-valuetext={`${now.id}, ${now.name}`}
+        style={place(now.at)}
+      ></div>
+    </div>
+  </div>
+  <p class="spoken" role="status"></p>
+</aside>

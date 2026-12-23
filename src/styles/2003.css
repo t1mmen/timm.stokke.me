@@ -1,0 +1,437 @@
+/* 2003: tinytimm.com, "because self irony kicks ass". From the capture of 2 August 2003. */
+html[data-era='2003'] {
+  color-scheme: light;
+  --mark: #f00;
+  background: #fff;
+
+  body {
+    background: #fff;
+    color: #000;
+    font:
+      11px/16px 'Trebuchet MS',
+      Tahoma,
+      Arial,
+      Helvetica,
+      sans-serif;
+  }
+  a {
+    color: maroon;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  .emoji {
+    display: none;
+  }
+  b,
+  .philosophy em {
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  /* Header: the original 966px banner, hard right */
+  .brand {
+    display: block;
+    height: 120px;
+    background:
+      url('../assets/eras/2003/logo.png') no-repeat right top,
+      linear-gradient(#000, #000) bottom / 100% 2px no-repeat,
+      #f93;
+    text-indent: -999em;
+    overflow: hidden;
+  }
+  .menu {
+    padding: 1px 4px 0;
+    text-align: right;
+    text-transform: uppercase;
+  }
+  .menu a + a::before {
+    content: ' | ';
+    color: #000;
+    white-space: pre;
+  }
+
+  main {
+    width: 900px;
+    max-width: calc(100% - 2rem);
+    margin: 32px auto 0;
+    text-align: justify;
+  }
+  h1,
+  h2,
+  .post h1 {
+    font:
+      700 13px/18px 'Trebuchet MS',
+      Tahoma,
+      Arial,
+      sans-serif;
+    color: #f80;
+    text-align: left;
+  }
+
+  body[data-page='home'] main {
+    display: grid;
+    grid-template-columns: 541px 1fr;
+    gap: 40px 10px;
+  }
+  .intro,
+  .tldr,
+  .contact {
+    grid-column: 2;
+  }
+  .skills,
+  .writing,
+  .photos,
+  .about-line {
+    grid-column: 1;
+  }
+  .skills {
+    grid-row: 1;
+  }
+  .intro {
+    grid-row: 1;
+  }
+  .writing {
+    grid-row: 2;
+  }
+  .contact {
+    grid-row: 2;
+  }
+  .about-line {
+    grid-row: 3;
+  }
+  .philosophy {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .photos {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+  .tldr {
+    grid-row: 5;
+    grid-column: 1 / -1;
+  }
+
+  .intro h1 {
+    color: #000;
+    text-transform: uppercase;
+  }
+  .intro p + p,
+  .philosophy p + p {
+    margin-top: 16px;
+  }
+  .work img {
+    height: 10px;
+    width: auto;
+  }
+
+  /* Tables of status rows, ruled with dots */
+  .intro-line {
+    font-size: 10px;
+    padding-bottom: 6px;
+    background: radial-gradient(circle at 1px 50%, #000 0.6px, #0000 0.9px) 0 100% / 3px 1px
+      repeat-x;
+  }
+  .skills li,
+  body[data-page='home'] .writing li {
+    display: grid;
+    grid-template-columns: 146px 1fr;
+    gap: 8px;
+    padding: 2px;
+  }
+  .skills :is(h3, p) {
+    font-size: 11px;
+    line-height: 16px;
+    text-align: left;
+  }
+  .skills ul,
+  .writing ul {
+    margin-top: 4px;
+  }
+  .writing li {
+    padding: 2px;
+  }
+  .writing li h3 {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 11px;
+    text-align: left;
+  }
+  .writing li h2 {
+    font-size: 13px;
+  }
+  .writing li + li {
+    margin-top: 8px;
+  }
+  .writing li p {
+    grid-column: 2;
+  }
+  body[data-page='home'] .writing time {
+    grid-column: 1;
+    grid-row: 1;
+    font-weight: 700;
+  }
+  .contact li {
+    padding: 2px;
+    text-align: left;
+  }
+
+  /* "My Multimedia Home": black-framed thumbnails with a caption in small caps */
+  .photos {
+    margin-inline: -1rem;
+    padding: 16px;
+    background: #f93;
+  }
+  .photos h2 {
+    color: #fff;
+  }
+  .photos ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+  }
+  .photos img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: var(--focus);
+    border: 1px solid #000;
+  }
+  .photos figcaption {
+    padding-top: 3px;
+    font:
+      9px/12px Tahoma,
+      Verdana,
+      Arial,
+      sans-serif;
+    text-transform: uppercase;
+    text-align: left;
+  }
+
+  /* Post */
+  .post,
+  .comments {
+    max-width: 541px;
+    margin-inline: auto;
+  }
+  .byline {
+    font-size: 10px;
+    padding-bottom: 6px;
+    background: radial-gradient(circle at 1px 50%, #000 0.6px, #0000 0.9px) 0 100% / 3px 1px
+      repeat-x;
+  }
+  .prose {
+    margin-top: 12px;
+    font:
+      13px/20px Tahoma,
+      Verdana,
+      Helvetica,
+      sans-serif;
+  }
+  .prose > * + * {
+    margin-top: 13px;
+  }
+  .prose h2 {
+    color: #000;
+    margin-top: 26px;
+    font-size: 13px;
+    text-transform: uppercase;
+    text-align: left;
+  }
+  .prose :is(ul, ol) {
+    list-style: revert;
+    padding-left: 24px;
+  }
+  .prose hr {
+    border: 0;
+    border-top: 1px solid #000;
+  }
+  .anchor {
+    opacity: 0.4;
+  }
+  code {
+    font:
+      12px/18px 'Courier New',
+      Courier,
+      monospace;
+  }
+  pre {
+    padding: 8px;
+    background: #f5f5f5 !important;
+    border: 1px solid #003366;
+    text-align: left;
+    --astro-code-foreground: #000;
+    --astro-code-token-comment: #666;
+    --astro-code-token-keyword: #00f;
+    --astro-code-token-string: maroon;
+    --astro-code-token-string-expression: maroon;
+    --astro-code-token-function: #036;
+    --astro-code-token-constant: #036;
+    --astro-code-token-parameter: #000;
+    --astro-code-token-punctuation: #333;
+    --astro-code-token-inserted: #060;
+    --astro-code-token-deleted: maroon;
+  }
+  .comments {
+    margin-top: 32px;
+  }
+  .note {
+    display: none;
+  }
+  summary {
+    color: maroon;
+    cursor: pointer;
+    padding-block: 4px;
+  }
+  table {
+    border-spacing: 0;
+  }
+  th,
+  td {
+    padding: 0 24px 0 2px;
+    text-align: left;
+  }
+
+  /* The strip becomes the router graph that sat on this page */
+  .strip {
+    background: #f5f5f5;
+    border-top: 2px solid #ccc;
+    font:
+      11px/1 'Courier New',
+      Courier,
+      monospace;
+    color: #000;
+  }
+  .plot {
+    background: #fff;
+  }
+  .grid {
+    display: block;
+    stroke: #000;
+    stroke-width: 1;
+    stroke-dasharray: 1 2;
+    shape-rendering: crispEdges;
+  }
+  .area {
+    display: block;
+    fill: #0c0;
+  }
+  .trace {
+    stroke: #00f;
+    stroke-width: 1.5;
+  }
+  .years {
+    display: block;
+    height: 1em;
+    position: absolute;
+    inset: auto var(--gutter) 1.35rem;
+    text-align: left;
+  }
+  .stops {
+    height: 1.4rem;
+  }
+  .stops a {
+    font-weight: 700;
+    color: maroon;
+  }
+  .published {
+    border-radius: 0;
+    background: #f00;
+  }
+  .readout {
+    background: #fff;
+    border: 1px solid #000;
+    color: #000;
+    font:
+      700 13px/16px 'Courier New',
+      Courier,
+      monospace;
+  }
+
+  main p a {
+    text-decoration: underline;
+  }
+  @media (prefers-contrast: more) {
+    :is(h1, h2, .post h1) {
+      color: #a34700;
+    }
+    .photos h2 {
+      color: #000;
+    }
+  }
+
+  @media (max-width: 56rem) {
+    body {
+      font-size: 14px;
+      line-height: 20px;
+    }
+    .brand {
+      height: 96px;
+      background-size:
+        auto 96px,
+        100% 2px,
+        auto;
+    }
+    .menu {
+      padding: 6px 12px;
+    }
+    .menu a {
+      display: inline-block;
+      padding-block: 8px;
+    }
+    main {
+      margin-top: 20px;
+    }
+    body[data-page='home'] main {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+    main,
+    .prose {
+      text-align: left;
+    }
+    h1,
+    h2,
+    .post h1 {
+      font-size: 17px;
+      line-height: 22px;
+    }
+    .intro-line,
+    .byline {
+      font-size: 13px;
+    }
+    .skills :is(h3, p),
+    .writing li h3 {
+      font-size: 14px;
+      line-height: 20px;
+    }
+    .skills li {
+      grid-template-columns: 9rem 1fr;
+    }
+    .photos ul {
+      grid-template-columns: 1fr 1fr;
+    }
+    .contact li a {
+      display: block;
+      padding-block: 6px;
+    }
+    .photos figcaption {
+      font-size: 12px;
+      line-height: 15px;
+    }
+    .prose {
+      font-size: 16px;
+      line-height: 25px;
+    }
+    .years {
+      display: none;
+    }
+    .stops {
+      height: 2.25rem;
+    }
+  }
+}

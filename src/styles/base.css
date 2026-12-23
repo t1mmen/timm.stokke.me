@@ -1,0 +1,52 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  /* Nothing that is tabbed or linked to ends up behind the time strip. */
+  scroll-padding-bottom: calc(var(--strip) + 0.5rem);
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+figure,
+table {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+pre {
+  overflow-x: auto;
+}
+.work img {
+  display: inline;
+}
+:focus-visible {
+  outline: 2px solid var(--ring, currentColor);
+  outline-offset: 3px;
+}
+:root[data-era] .anchor:focus-visible {
+  opacity: 1;
+}
+/* Read aloud, never seen. */
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

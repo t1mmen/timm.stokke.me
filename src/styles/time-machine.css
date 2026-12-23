@@ -1,0 +1,215 @@
+/* The strip keeps the same geometry in every era, so a year never moves. Eras only repaint it. */
+:root {
+  --strip: 6.75rem;
+  --gutter: clamp(1rem, 3vw, 2.5rem);
+}
+body {
+  padding-bottom: calc(var(--strip) + 2rem);
+}
+/* Sideways belongs to the time machine. */
+html,
+body {
+  touch-action: pan-y pinch-zoom;
+}
+.strip {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  height: var(--strip);
+  touch-action: pan-y;
+  view-transition-name: strip;
+}
+.plot {
+  position: absolute;
+  inset: 0.875rem var(--gutter) 2.25rem;
+}
+.plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plot path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.grid,
+.area,
+.years,
+.windows,
+.letters,
+.threads,
+.thread {
+  display: none;
+}
+.published {
+  position: absolute;
+  left: calc(var(--at) * 100%);
+  bottom: -4px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.stops {
+  position: absolute;
+  inset: auto var(--gutter) 0;
+  height: 2.25rem;
+}
+.stops a {
+  position: absolute;
+  left: calc(var(--at) * 100%);
+  height: 100%;
+  min-width: 2.5rem;
+  display: grid;
+  place-items: center;
+  translate: -50%;
+  color: inherit;
+  text-decoration: none;
+}
+.stops a:last-child {
+  translate: calc(-100% + 1.125rem);
+}
+.years span {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--at) * 100%);
+}
+
+/* A menu item the older menus never had. */
+html:not([data-era='2026']) .hail {
+  display: none !important;
+}
+
+/* Safari would otherwise select the page's text as the marker passes over it. */
+.strip,
+.cursor,
+[data-dragging] body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The marker and seam ride above both eras while a transition holds the page. */
+.cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: clip;
+  pointer-events: none;
+  view-transition-name: cursor;
+}
+.cursor .axis {
+  position: absolute;
+  inset: auto var(--gutter) 0;
+  height: var(--strip);
+}
+.marker {
+  position: absolute;
+  left: calc(var(--at) * 100%);
+  top: 0;
+  bottom: 2.25rem;
+  width: 2.75rem;
+  margin-left: -1.375rem;
+  pointer-events: auto;
+  touch-action: pan-y;
+  cursor: grab;
+}
+[data-dragging],
+[data-dragging] .marker {
+  cursor: grabbing;
+}
+.marker::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--mark);
+}
+.marker::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  border: 7px solid transparent;
+  border-top: 0;
+  border-bottom: 11px solid var(--mark);
+  translate: -50% 4px;
+}
+.seam {
+  position: absolute;
+  inset: 0 auto var(--strip) -1px;
+  width: 2px;
+  background: var(--mark);
+  visibility: hidden;
+}
+[data-travelling] .seam {
+  visibility: visible;
+}
+.readout {
+  position: absolute;
+  bottom: calc(100% + 0.375rem);
+  left: calc(var(--at) * 100%);
+  translate: calc(var(--at) * -100%);
+  padding: 0.25rem 0.625rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.readout[data-on] {
+  opacity: 1;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*) {
+  animation: none;
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-group(strip) {
+  z-index: 1;
+}
+::view-transition-group(cursor) {
+  z-index: 2;
+}
+::view-transition-old(cursor) {
+  display: none;
+}
+
+/* Zoomed in, a finger moves the view and nothing else. */
+[data-zoomed],
+[data-zoomed] :is(body, .strip, .marker) {
+  touch-action: auto;
+}
+/* A phone on its side, or a page at 400%: keep the years, give back the rest. */
+@media (max-height: 26rem) {
+  :root {
+    --strip: 2.25rem;
+  }
+  .plot,
+  .cursor .axis {
+    visibility: hidden;
+  }
+}
+@media (forced-colors: active) {
+  .trace {
+    stroke: CanvasText !important;
+  }
+  .marker::before,
+  .marker::after {
+    forced-color-adjust: none;
+  }
+  .marker::before {
+    background: Highlight;
+  }
+  .marker::after {
+    border-bottom-color: Highlight;
+  }
+}

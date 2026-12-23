@@ -1,0 +1,433 @@
+/* 1998: Metropolis, the Frogbot homepage on telefragged.com. From the capture of 2 December 1998. */
+html[data-era='1998'] {
+  color-scheme: dark;
+  --mark: #f00;
+  background: #fff;
+
+  body {
+    background: #fff;
+    color: #fff;
+    font:
+      13px/16px Verdana,
+      Geneva,
+      sans-serif;
+  }
+  /* The page was a black table, 80% wide, fading into the white of the browser. */
+  .page {
+    position: relative;
+    width: 80%;
+    min-height: 100vh;
+    margin: 60px 2% 0 auto;
+    padding: 20px 60px 40px 24px;
+    background:
+      url('../assets/eras/1998/edge.jpg') right 0 top 0 / 40px 60px repeat-y,
+      #000;
+    display: grid;
+    grid-template-columns: minmax(150px, 28%) 1fr;
+    grid-auto-rows: auto;
+    column-gap: 32px;
+    align-items: start;
+  }
+  .site,
+  main {
+    display: contents;
+  }
+  a {
+    color: #a3a3a3;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  .emoji {
+    display: none;
+  }
+  em {
+    font-style: italic;
+  }
+
+  .brand {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: center;
+    width: 336px;
+    max-width: 100%;
+    height: 77px;
+    margin-bottom: 40px;
+    background: url('../assets/eras/1998/logo.jpg') center / contain no-repeat;
+    text-indent: -999em;
+    overflow: hidden;
+  }
+
+  /* Left column: orange headings, spaced out by hand back then */
+  .menu,
+  .skills,
+  .contact {
+    grid-column: 1;
+    font-size: 10px;
+    line-height: 12px;
+  }
+  .menu {
+    grid-row: 1 / span 2;
+    padding-top: 22px;
+  }
+  .menu::before {
+    content: 'metropolis';
+  }
+  .menu::before,
+  .skills h2,
+  .skills h3,
+  .contact h2 {
+    display: block;
+    font:
+      700 10px/14px Verdana,
+      Geneva,
+      sans-serif;
+    letter-spacing: 0.3em;
+    text-transform: lowercase;
+    color: #e19800;
+  }
+  .menu a,
+  .contact li {
+    display: block;
+    padding-left: 27px;
+    background: url('../assets/eras/1998/bullet.gif') 18px 3px no-repeat;
+  }
+  .menu {
+    margin-bottom: 36px;
+  }
+  .skills {
+    grid-row: 3 / span 2;
+  }
+  .skills h2 {
+    margin-bottom: 6px;
+  }
+  .skills h3 {
+    margin-top: 24px;
+  }
+  .skills p {
+    color: #a3a3a3;
+    padding-left: 18px;
+  }
+  .contact {
+    grid-row: 5 / span 3;
+  }
+
+  /* Right column: news posts, dated flush right over an orange rule */
+  .intro,
+  .photos,
+  .writing,
+  .philosophy,
+  .about-line,
+  .post,
+  .comments {
+    grid-column: 2;
+    margin-bottom: 64px;
+  }
+  .intro h1,
+  .photos h2,
+  .writing > :is(h1, h2),
+  .philosophy h2,
+  .about-line h2,
+  .post h1 {
+    margin-bottom: 8px;
+    padding: 0 0 9px 35%;
+    background: linear-gradient(#e19800, #e19800) right bottom / 65% 1px no-repeat;
+    font:
+      700 13px/18px Verdana,
+      Geneva,
+      sans-serif;
+    letter-spacing: 0.3em;
+    text-align: right;
+    color: #e19800;
+  }
+  section p + p {
+    margin-top: 13px;
+  }
+  .work img {
+    height: 11px;
+    width: auto;
+  }
+
+  /* Off the homepage, the logo leads and the content starts below it. */
+  body:not([data-page='home']) .brand {
+    grid-row: 1;
+  }
+  body:not([data-page='home']) :is(.post, .writing, .intro) {
+    grid-row: 3;
+  }
+
+  .comments {
+    grid-row: 4;
+  }
+
+  .tldr {
+    grid-column: 2;
+    grid-row: 1;
+    margin-bottom: 12px;
+    font-size: 10px;
+    line-height: 13px;
+    text-align: center;
+  }
+  .tldr b {
+    display: block;
+    letter-spacing: 0.3em;
+    text-transform: lowercase;
+    color: #e19800;
+  }
+
+  /* 160×120, 216 colours */
+  .photos ul {
+    display: grid;
+    grid-template-columns: repeat(3, 160px);
+    justify-content: space-between;
+    gap: 24px 16px;
+  }
+  .photos figure {
+    width: 160px;
+    padding-top: 120px;
+    background: var(--gif) no-repeat;
+    image-rendering: pixelated;
+    font-size: 10px;
+    line-height: 13px;
+    color: #a3a3a3;
+  }
+  /* The dithered picture is the background. This one is for its description. */
+  .photos img {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+  .photos figcaption {
+    padding-top: 4px;
+  }
+
+  .writing li {
+    margin-bottom: 26px;
+  }
+  .writing li :is(h2, h3) {
+    font-size: 13px;
+    line-height: 16px;
+    margin-bottom: 4px;
+  }
+  .writing time {
+    display: block;
+    margin-top: 6px;
+    text-align: right;
+    font-size: 10px;
+    color: #a3a3a3;
+  }
+
+  .byline {
+    text-align: right;
+    font-size: 10px;
+    color: #a3a3a3;
+    margin-bottom: 16px;
+  }
+  .prose > * + * {
+    margin-top: 13px;
+  }
+  .prose h2 {
+    margin-top: 28px;
+    font-size: 13px;
+    color: #e19800;
+  }
+  .prose :is(ul, ol) {
+    list-style: revert;
+    padding-left: 24px;
+  }
+  .prose hr {
+    border: 0;
+    border-top: 1px solid #e19800;
+  }
+  .anchor {
+    opacity: 0.5;
+  }
+  code {
+    font:
+      13px/17px 'Courier New',
+      Courier,
+      monospace;
+  }
+  pre {
+    background: #000 !important;
+    color: #fff;
+    --astro-code-foreground: #fff;
+    --astro-code-token-comment: #a3a3a3;
+    --astro-code-token-keyword: #e19800;
+    --astro-code-token-string: #a3a3a3;
+    --astro-code-token-string-expression: #a3a3a3;
+    --astro-code-token-function: #fff;
+    --astro-code-token-constant: #e19800;
+    --astro-code-token-parameter: #fff;
+    --astro-code-token-punctuation: #a3a3a3;
+    --astro-code-token-inserted: #e19800;
+    --astro-code-token-deleted: #a3a3a3;
+  }
+
+  .note {
+    grid-column: 1 / -1;
+    margin-top: 24px;
+    font:
+      10px/13px Arial,
+      Helvetica,
+      sans-serif;
+    color: #fff;
+  }
+  summary {
+    color: #a3a3a3;
+    cursor: pointer;
+    padding-block: 6px;
+  }
+  th,
+  td {
+    padding: 0 24px 0 0;
+    text-align: left;
+    font-weight: 400;
+  }
+
+  .strip {
+    background: #000;
+    font:
+      10px/1 Verdana,
+      Geneva,
+      sans-serif;
+    color: #fff;
+  }
+  .plot {
+    border-bottom: 1px solid #e19800;
+  }
+  .trace {
+    stroke: #e19800;
+    stroke-width: 1;
+    shape-rendering: crispEdges;
+  }
+  .stops a {
+    color: #a3a3a3;
+    letter-spacing: 0.2em;
+  }
+  .stops [aria-current] {
+    color: #e19800;
+    font-weight: 700;
+  }
+  .published {
+    border-radius: 0;
+    background: #ff6800;
+  }
+  .readout {
+    background: #000;
+    border: 1px solid #e19800;
+    color: #e19800;
+    font:
+      700 11px/15px Verdana,
+      Geneva,
+      sans-serif;
+    letter-spacing: 0.2em;
+  }
+
+  main p a {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 56rem) {
+    body {
+      font-size: 14px;
+      line-height: 20px;
+    }
+    .page {
+      width: auto;
+      margin: 20px 0 0;
+      padding: 16px 40px 32px 16px;
+      background-size:
+        28px 60px,
+        auto;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .brand {
+      order: -2;
+      width: 100%;
+      margin-bottom: 8px;
+    }
+    .tldr {
+      order: -1;
+    }
+    .menu {
+      order: -1;
+    }
+    .menu,
+    .skills,
+    .contact,
+    .tldr,
+    .photos figure,
+    .writing time,
+    .byline {
+      font-size: 13px;
+      line-height: 18px;
+    }
+    .menu a {
+      padding-block: 8px;
+      background-position-y: 14px;
+    }
+    .menu::before,
+    .skills h2,
+    .skills h3,
+    .contact h2 {
+      font-size: 12px;
+      line-height: 18px;
+    }
+    .contact li {
+      background-position-y: 12px;
+    }
+    .contact li a {
+      display: block;
+      padding-block: 6px;
+    }
+    .note {
+      font-size: 12px;
+      line-height: 16px;
+    }
+    .skills,
+    .contact {
+      margin-bottom: 48px;
+    }
+    .intro,
+    .photos,
+    .writing,
+    .philosophy,
+    .about-line,
+    .post,
+    .comments {
+      margin-bottom: 48px;
+    }
+    .intro h1,
+    .photos h2,
+    .writing > :is(h1, h2),
+    .philosophy h2,
+    .about-line h2,
+    .post h1 {
+      padding-left: 0;
+      letter-spacing: 0.2em;
+    }
+    .photos ul {
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    }
+    .photos figure {
+      width: auto;
+      background-size: 160px 120px;
+    }
+    .prose {
+      font-size: 15px;
+      line-height: 23px;
+    }
+  }
+
+  @media (max-width: 24rem) {
+    .stops a {
+      font-size: 11px;
+      letter-spacing: 0;
+    }
+  }
+}
