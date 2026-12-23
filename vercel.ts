@@ -22,7 +22,7 @@ export const config: VercelConfig = {
           key: 'Content-Security-Policy',
           // Vercel checks this file before it runs it. A value that is put together here counts as missing.
           value:
-            "default-src 'self' vercel.live; script-src 'self' 'unsafe-inline' vercel.live giscus.app; style-src 'self' 'unsafe-inline' giscus.app; frame-src 'self' giscus.app; img-src * blob: data:; media-src 'none'; connect-src *; font-src 'self' data:",
+            "default-src 'self' vercel.live; script-src 'self' 'unsafe-inline' vercel.live giscus.app; style-src 'self' 'unsafe-inline' giscus.app; frame-src 'self' giscus.app; img-src * blob: data:; media-src 'none'; connect-src * data:; font-src 'self' data:",
         },
         { key: 'Referrer-Policy', value: 'origin-when-cross-origin' },
         { key: 'X-Frame-Options', value: 'DENY' },
