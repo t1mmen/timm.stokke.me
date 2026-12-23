@@ -15,6 +15,7 @@ export const eras = [
 ] as const;
 
 export type EraId = (typeof eras)[number]['id'];
+/** The newest one. `.hail` in time-machine.css names it too. */
 export const NOW = '2026' satisfies EraId;
 
 type Words = Record<typeof NOW, string> & Partial<Record<EraId, string>>;

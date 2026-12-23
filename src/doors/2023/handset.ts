@@ -1,4 +1,5 @@
 /** The zucchini. One flat quad: its roundness is worked out per pixel, so nothing is traced. */
+import { attempt } from '../../lib/gl';
 import { KEYS } from './sound';
 
 /** The vegetable's own units. `--u` in the stylesheet is one of them in pixels. */
@@ -269,7 +270,7 @@ export function handset(stage: HTMLElement, signal: AbortSignal, onKey: (key: st
   let stale = true;
 
   const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: false });
-  const program = gl && compile(gl);
+  const program = gl && attempt(gl, VERTEX, FRAGMENT);
   element.toggleAttribute('data-flat', !program);
   const spot = (name: string) => (program ? gl.getUniformLocation(program, name) : null);
   const at = {
@@ -289,7 +290,7 @@ export function handset(stage: HTMLElement, signal: AbortSignal, onKey: (key: st
     dots = unit * Math.min(devicePixelRatio, 2);
     canvas.width = Math.round(WIDTH * dots);
     canvas.height = Math.round(build.height * dots);
-    element.style.cssText += `;--u:${unit}px;--h:${build.height};--ear:${build.ear};--key:${build.key}`;
+    element.style.cssText += `;--u:${unit}px;--h:${build.height};--key:${build.key}`;
     tip.style.top = `calc(${build.top - 38} * var(--u))`;
     display.style.top = `calc(${build === WHOLE ? 178 : 72} * var(--u))`;
     buttons.forEach((button, i) => {
@@ -367,20 +368,3 @@ export function handset(stage: HTMLElement, signal: AbortSignal, onKey: (key: st
   };
 }
 export type Handset = ReturnType<typeof handset>;
-
-function compile(gl: WebGL2RenderingContext) {
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, VERTEX],
-    [gl.FRAGMENT_SHADER, FRAGMENT],
-  ] as const) {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
-      console.error(gl.getShaderInfoLog(shader));
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : undefined;
-}

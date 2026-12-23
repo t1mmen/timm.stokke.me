@@ -491,7 +491,7 @@ html[data-era='2002'] {
   }
   pre {
     padding: 8px;
-    background: #888 !important;
+    --astro-code-background: #888;
     border: 1px solid #ccc;
     --astro-code-foreground: #000;
     --astro-code-token-comment: #ddd;

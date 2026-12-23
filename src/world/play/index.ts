@@ -1,6 +1,7 @@
 /** A visit to jungle1: arriving, moving, hearing, finding, learning and leaving. */
 import { openWorld, type Arrival, type World } from '..';
 import type { Room } from '../../doors';
+import { hush } from '../../scripts/time-machine';
 import { farewell, type Way } from './arrive';
 import { computer } from './computer';
 import { credits } from './credits';
@@ -128,7 +129,7 @@ export async function play(room: Room, way: (room: Room) => Way) {
   const { wait, open } = way(room);
   const [stuff] = await Promise.all([things(), wait()]);
   signal.throwIfAborted();
-  world = await openWorld(room, { ...hill, props: stuff.props });
+  world = await openWorld(room, { ...hill, props: stuff.props, captions });
   signal.throwIfAborted();
   const { moved, player } = world;
 
@@ -146,39 +147,29 @@ export async function play(room: Room, way: (room: Room) => Way) {
   const tell = reading(room, world);
   computer(room, world, stuff, { sound, shake, tell });
   credits(room, world, stuff);
-  captions(room);
+  signal.addEventListener('abort', () => hush(0));
   void document.fonts.load(`400 24px ${getComputedStyle(root).getPropertyValue('--font-2001')}`);
   await open(world);
   if (signal.aborted) return;
 
   if (sound) mute(room, sound);
   void stuff.hang();
-  const say = (name: string, text: string) => {
-    const p = document.createElement('p');
-    p.className = name;
-    p.textContent = text;
-    stage.append(p);
-    return (delay: number) =>
-      p
-        .animate(
-          { opacity: [1, 0] },
-          { duration: calm ? 1 : 700, delay, fill: 'both', easing: era98() ? 'steps(4)' : 'ease' }
-        )
-        .finished.then(
-          () => p.remove(),
-          () => {}
-        );
-  };
-  const era98 = () => root.dataset.era === '1998';
-  const thumbs = matchMedia('(pointer: coarse)').matches;
-  const help = say(
-    'help',
-    thumbs
-      ? 'Left thumb walks, right thumb looks, tap to jump'
-      : 'WASD to walk, drag to look, space to jump'
-  );
+  const help = document.createElement('p');
+  help.className = 'help';
+  help.textContent = matchMedia('(pointer: coarse)').matches
+    ? 'Left thumb walks, right thumb looks, tap to jump'
+    : 'WASD to walk, drag to look, space to jump';
+  stage.append(help);
   void moved.then(() => {
-    if (!signal.aborted) void help(2600);
+    if (signal.aborted) return;
+    const easing = root.dataset.era === '1998' ? 'steps(4)' : 'ease';
+    const duration = calm ? 1 : 700;
+    help
+      .animate({ opacity: [1, 0] }, { duration, delay: 2600, fill: 'both', easing })
+      .finished.then(
+        () => help.remove(),
+        () => {}
+      );
   });
   lesson(room, world);
 }

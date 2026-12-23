@@ -3,6 +3,7 @@
  * the plateau meets the grey rock, the gap between the rocks, the flat valley behind them.
  * All that was missing is the water.
  */
+import { smooth } from '../../../../lib/math';
 
 /** Middle of the stream: x, z, half its width, how deep it is. */
 type Reach = [x: number, z: number, half: number, deep: number];
@@ -36,24 +37,11 @@ const trees = [
   [1580, 972], [1548, 636], [1332, 852], [1236, 1108], [492, -68], [708, -540], [436, -372], [716, 492], [756, 180],
 ];
 
-const CELL = 8;
-const [WEST, NORTH] = [-992, -1184];
-const [WIDTH, HEIGHT] = [412, 296];
+/** The map of the water: so many cells of this size, from this corner. */
+export const CELL = 8;
+export const [WEST, NORTH] = [-992, -1184];
+export const [WIDTH, HEIGHT] = [412, 296];
 const REACH = 150;
-
-export const smooth = (from: number, to: number, n: number) => {
-  const t = Math.min(1, Math.max(0, (n - from) / (to - from)));
-  return t * t * (3 - 2 * t);
-};
-/** The same numbers on every visit. */
-export function dice(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let n = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    n = (n + Math.imul(n ^ (n >>> 7), 61 | n)) ^ n;
-    return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /** Catmull-Rom through the reaches, a point every few steps. */
 function trace(reaches: Reach[]) {
@@ -89,8 +77,6 @@ export interface River {
   line: number[][];
   /** Units to the water's edge. */
   edge(x: number, z: number): number;
-  /** Which way it pushes, and how hard, into `out`. */
-  flow(x: number, z: number, out: Float32Array): void;
   dig(x: number, z: number): number;
 }
 
@@ -170,12 +156,12 @@ function survey(): River {
       cut[cell] = bank * smooth(up ? 40 : 20, 0, d) + deep[cell] * smooth(3, up ? -18 : -34, d);
     }
 
-  const read = (from: Float32Array, size: number, k: number, x: number, z: number) => {
+  const read = (from: Float32Array, size: number, x: number, z: number) => {
     const u = Math.min(WIDTH - 1.001, Math.max(0, (x - WEST) / CELL - 0.5));
     const v = Math.min(HEIGHT - 1.001, Math.max(0, (z - NORTH) / CELL - 0.5));
     const [i, j] = [Math.floor(u), Math.floor(v)];
     const [s, t] = [u - i, v - j];
-    const n = (j * WIDTH + i) * size + k;
+    const n = (j * WIDTH + i) * size;
     const below = n + WIDTH * size;
     return (
       (from[n] * (1 - s) + from[n + size] * s) * (1 - t) +
@@ -190,11 +176,7 @@ function survey(): River {
     north: NORTH,
     cells,
     line,
-    edge: (x, z) => read(cells, 4, 0, x, z),
-    flow(x, z, out) {
-      out[0] = read(cells, 4, 1, x, z);
-      out[1] = read(cells, 4, 2, x, z);
-    },
-    dig: (x, z) => read(cut, 1, 0, x, z),
+    edge: (x, z) => read(cells, 4, x, z),
+    dig: (x, z) => read(cut, 1, x, z),
   };
 }

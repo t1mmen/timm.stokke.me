@@ -246,7 +246,6 @@ html[data-era='2015'] {
     height: 100%;
   }
   .photos figcaption {
-    --light: calc(100% - 1px);
     order: -1;
     flex: 1;
     display: flex;
@@ -450,7 +449,7 @@ html[data-era='2015'] {
   }
   pre {
     padding: 12px;
-    background: #f5f5f5 !important;
+    --astro-code-background: #f5f5f5;
     border: 1px solid #ccc;
     border-radius: 4px;
     --astro-code-foreground: #333;

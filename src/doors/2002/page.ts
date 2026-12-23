@@ -1,4 +1,5 @@
 /** Reads the page as it stands: where every letter, tile and photo is, and what it looks like. */
+import { loadImage, urlIn } from '../../lib/image';
 import type { Sheet, Sprite } from './sheet';
 
 export interface Piece {
@@ -19,11 +20,12 @@ export interface Piece {
   says?: string;
   /** Draws it again, at any size. */
   draw?: (pen: CanvasRenderingContext2D) => void;
-  font?: { style: string; size: number; family: string; color: string };
+  /** How large its type is. */
+  size?: number;
 }
 
 /** The logo is a grid: 50 pixel tiles, 52 apart, the lower row 52 under the upper. */
-const LOGO = { width: 765, tile: 50, pitch: 52, left: 28, upper: 96, lower: 148 };
+const LOGO = { width: 765, tile: 50, pitch: 52, left: 28, lower: 148 };
 const LOWER = 'timm.stokke.';
 const CORNER = 5;
 /** Everything from here on is me, or in front of me, and stays put. */
@@ -37,17 +39,8 @@ export interface Logo {
   image: HTMLImageElement;
 }
 
-const load = async (src: string) => {
-  const image = new Image();
-  image.src = src;
-  await image.decode();
-  return image;
-};
-
 export async function findLogo(brand: HTMLElement): Promise<Logo> {
-  const image = await load(
-    getComputedStyle(brand).backgroundImage.slice(4, -1).replaceAll('"', '')
-  );
+  const image = await loadImage(urlIn(getComputedStyle(brand).backgroundImage));
   return { ...placeLogo(brand), image };
 }
 export function placeLogo(brand: HTMLElement) {
@@ -164,12 +157,7 @@ export function readLetters(page: HTMLElement, sheet: Sheet, dpr: number): Piece
       w: glyph.inkW / 2,
       h: glyph.inkH / 2,
       char,
-      font: {
-        style: `${css.fontStyle} ${css.fontWeight}`,
-        size: parseFloat(css.fontSize),
-        family: css.fontFamily,
-        color: css.color,
-      },
+      size: parseFloat(css.fontSize),
     });
   };
 

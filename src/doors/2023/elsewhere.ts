@@ -2,6 +2,7 @@
  * The other end picks up. The zucchini is still in your hand in the year you
  * dialled, only made the way things were made then. It says one line and hangs up.
  */
+import { NOW, type EraId } from '../../data/eras';
 import { bend, keyAt, WIDTH, type Build, type Handset } from './handset';
 import { operator } from './operator';
 import css from './elsewhere.css?inline';
@@ -39,7 +40,7 @@ export function portrait(phone: Handset, year: string) {
   const pen = canvas.getContext('2d')!;
   pen.drawImage(phone.canvas, 0, 0);
   pen.scale(dots, dots);
-  const { stamp } = LOOKS[year] ?? {};
+  const { stamp } = LOOKS[year as Year] ?? {};
   screen(pen, build, stamp ? '' : year);
   if (!stamp) label(pen, build, '#1d3315');
   return canvas;
@@ -207,7 +208,8 @@ interface Look {
   /** Falls in this many jumps. */
   frames?: number;
 }
-const LOOKS: Record<string, Look> = {
+type Year = Exclude<EraId, '2023'>;
+const LOOKS: Record<Year, Look> = {
   '1998': {
     line: 'You have reached 1998. The compile takes 46 hours. Please hold.',
     grain: 7,
@@ -335,7 +337,7 @@ function keys(pen: Pen, build: Build, fill: string, radius = build.key) {
 export function pickUpIn(call: Call) {
   const { year, sound, picture, build, unit, calm, floor } = call;
   const root = document.documentElement;
-  const look = LOOKS[year] ?? LOOKS['2026'];
+  const look = LOOKS[year as Year] ?? LOOKS[NOW];
   const over = new AbortController();
   const { signal } = over;
   const box = document.createElement('div');

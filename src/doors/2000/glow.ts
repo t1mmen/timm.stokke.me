@@ -6,7 +6,6 @@ const square = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
 /** Two triangles that always face you, `aAt` in the middle and `aSize` wide and high. */
 const billboard = /* glsl */ `
 vec4 face(vec3 at, vec2 offset) {
-  vec4 clip = uViewProjection * vec4(at, 1.0);
   vec3 across = normalize(vec3(uEye.z - at.z, 0.0, at.x - uEye.x));
   return uViewProjection * vec4(at - across * offset.x + vec3(0, offset.y, 0), 1.0);
 }
@@ -247,7 +246,7 @@ void main() {
 in vec3 vPlace;
 void main() {
   float ripple = 0.86 + 0.28 * fbm(vPlace.xz / vec2(60.0, 9.0));
-  vec3 above = mix(vec3(0.52, 0.39, 0.42), vec3(0.50, 0.49, 0.78), 1.0);
+  vec3 above = skylight(1.0);
   oColor = vec4(vec3(0.84, 0.64, 0.38) * ripple * above * 1.05, 1.0);
 }`,
 };

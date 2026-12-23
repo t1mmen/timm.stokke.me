@@ -2,6 +2,7 @@
  * What the recording says, and what each key does. Anything about Timm is read
  * straight off the page, so the two can't disagree.
  */
+import { eras, NOW } from '../../data/eras';
 import type { Music, Sound } from './sound';
 import type { Operator } from './operator';
 
@@ -26,11 +27,16 @@ export interface Desk {
   drop(): void;
   /** Goes slowly in on the photo of him, or back out. */
   stare(on: boolean): void;
-  charge(on: boolean): void;
+  charge(): void;
   /** Whether there's a site at the other end of that year. */
   answers(year: string): boolean;
   travel(year: string): void;
 }
+
+/** The years with someone to pick up. This one and 2023 are on this end of the line. */
+const others = new Intl.ListFormat('en-US', { type: 'disjunction' }).format(
+  eras.map(({ id }) => id).filter(id => id !== '2023' && id !== NOW)
+);
 
 /** What the recording makes of the music, one key at a time. */
 const THANKS = [
@@ -398,7 +404,7 @@ export function switchboard(desk: Desk) {
     const old = Number(to) < 2010;
     music.stop();
     await say(`Connecting you to ${to}.`, 'Please hold on to your zucchini.');
-    desk.charge(true);
+    desk.charge();
     if (old) {
       desk.offer(new Map(), 'two computers are talking');
       await pause(sound.modem() * 1000);
@@ -431,7 +437,7 @@ export function switchboard(desk: Desk) {
       await pause(1100);
       await say(`Nobody picks up in ${year}.`);
     }
-    if (!works && year !== '1999') await say('Try 1998, 2000, 2001, 2002, 2003, 2015, or 2018.');
+    if (!works && year !== '1999') await say(`Try ${others}.`);
     await wait();
   }
 

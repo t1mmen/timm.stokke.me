@@ -1,3 +1,4 @@
+import { build, faults } from '../../lib/gl';
 import * as shader from './shaders';
 import { ROW, type Word } from './letters';
 
@@ -94,26 +95,14 @@ export function studio(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, stencil: false })!;
   if (!gl) throw new Error('2001 needs WebGL 2');
 
-  function build([vertex, fragment]: readonly [string, string]) {
-    const program = gl.createProgram();
-    for (const [type, source] of [
-      [gl.VERTEX_SHADER, vertex],
-      [gl.FRAGMENT_SHADER, fragment],
-    ] as const) {
-      const part = gl.createShader(type)!;
-      gl.shaderSource(part, source);
-      gl.compileShader(part);
-      gl.attachShader(program, part);
-    }
-    gl.linkProgram(program);
-    return { program, places: undefined as Places | undefined };
-  }
+  const make = ([vertex, fragment]: readonly [string, string]) => ({
+    program: build(gl, vertex, fragment),
+    places: undefined as Places | undefined,
+  });
   /** Asking about a program waits for it to be built, so nobody asks until it is needed. */
   function placesIn(program: WebGLProgram) {
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      const logs = gl.getAttachedShaders(program)!.map(part => gl.getShaderInfoLog(part));
-      throw new Error([gl.getProgramInfoLog(program), ...logs].join('\n'));
-    }
+    const wrong = faults(gl, program);
+    if (wrong) throw new Error(wrong);
     const places: Places = new Map();
     const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS) as number;
     for (let i = 0; i < count; i++) {
@@ -123,13 +112,13 @@ export function studio(canvas: HTMLCanvasElement) {
     return places;
   }
   const programs = {
-    lines: build(shader.lines),
-    tiles: build(shader.tiles),
-    blocks: build(shader.blocks),
-    paper: build(shader.paper),
-    people: build(shader.people),
-    ball: build(shader.ball),
-    mosaic: build(shader.mosaic),
+    lines: make(shader.lines),
+    tiles: make(shader.tiles),
+    blocks: make(shader.blocks),
+    paper: make(shader.paper),
+    people: make(shader.people),
+    ball: make(shader.ball),
+    mosaic: make(shader.mosaic),
   };
 
   const view = new Float32Array(16);

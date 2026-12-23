@@ -1,3 +1,4 @@
+import { clamp, mix, soft } from '../../lib/math';
 import { PHOTO } from './cutout';
 import { BLACK, RED, WHITE, type Studio } from './gl';
 import type { Ink } from './ink';
@@ -25,12 +26,9 @@ interface Props {
   calm: boolean;
 }
 
-const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n));
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 /** 0 until `from`, 1 from `to` on, and slowest where it lands. */
 const land = (beat: number, from: number, to: number) =>
   1 - (1 - clamp((beat - from) / (to - from))) ** 3;
-const both = (t: number) => t * t * (3 - 2 * t);
 /** 1 on the beat it happens, gone soon after. */
 const ring = (beat: number, at: number, speed = 5) =>
   beat < at ? 0 : Math.exp((at - beat) * speed);
@@ -106,8 +104,8 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     const s1 = tall()
       ? Math.min(size.w / 285, (size.h * 0.52) / PHOTO.ground)
       : Math.min((size.w * 0.94) / PHOTO.wide, (size.h * 0.86) / PHOTO.tall);
-    const t = both(clamp((beat - 3) / 1));
-    const push = 1 + 0.1 * both(clamp((beat - 12) / 4));
+    const t = soft(clamp((beat - 3) / 1));
+    const push = 1 + 0.1 * soft(clamp((beat - 12) / 4));
     over.scale = Math.exp(mix(Math.log(s0), Math.log(s1), t)) * push;
     const x1 = tall() ? 443 : 286;
     const y1 = tall() ? (size.h / 2 - 76) / s1 : 160;
@@ -238,7 +236,6 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     made: Word,
     far: number,
     fit: number,
-    zoom: number,
     at: number,
     until: number,
     from: readonly [number, number, number],
@@ -246,8 +243,8 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     { lean, slim, tallest, thick, low, curl } = PLAIN
   ) {
     const short = Math.min(size.w, size.h);
-    const wide = ((2 * far) / zoom) * (size.w / short);
-    const high = ((2 * far) / zoom) * (size.h / short);
+    const wide = 2 * far * (size.w / short);
+    const high = 2 * far * (size.h / short);
     const room = wide * fit;
     const reach = made.wide * Math.cos(lean) + made.tall * slim * Math.sin(lean);
     const cell = Math.min(
@@ -284,7 +281,6 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     gl.set('uTilt', 0, 0);
     gl.set('uGrow', 1);
     gl.set('uWrap', 0);
-    gl.set('uFlat', 0);
   }
   const density = () => ink.ctx.getTransform().a;
 
@@ -297,7 +293,7 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     gl.look(kicked.x, kicked.y, 0, 0, 0, -10, roll * (calm ? 0 : 1), 1);
     const bend = 0.6 * clamp((beat - 17) / 3);
     const twist = 0.03 * Math.sin((beat - 18) * 0.4);
-    const round = both(clamp((beat - 20.5) / 0.5)) * (1 - both(clamp((beat - 28) / 0.5)));
+    const round = soft(clamp((beat - 20.5) / 0.5)) * (1 - soft(clamp((beat - 28) / 0.5)));
     const flown_ = stepped(beat) * 4.5;
     for (const layer of ['tiles', 'lines'] as const) {
       gl.use(layer);
@@ -321,9 +317,9 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     const shape = tall() && !calm ? ROLLED : PLAIN;
     for (const { word, at, until, from } of flown)
       if (beat > at - 0.5 && beat < until + 0.8)
-        letters(word, 9, tall() ? 0.94 : 0.84, 1, at, until, from, 0, shape);
+        letters(word, 9, tall() ? 0.94 : 0.84, at, until, from, 0, shape);
     if (beat > 27.5)
-      letters(tall() ? STACKED : MILLENNIUMS, 9, 0.95, 1, 28, 31.4, [0, 0, 11], 0.25, shape);
+      letters(tall() ? STACKED : MILLENNIUMS, 9, 0.95, 28, 31.4, [0, 0, 11], 0.25, shape);
 
     if (beat < 18) burst(beat);
     if (beat >= 24 && beat < 26) hero(beat, 24, 0.9);
@@ -593,7 +589,7 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     GROWN.slim = (2 * FAR * (size.h / short) * high * near) / (BIGGEST.tall * cell);
     GROWN.low = (1 - 2 * under - high) * near;
     GROWN.curl = round / 22;
-    letters(BIGGEST, FAR, wide, 1, CUE.biggest, 99, [0, 0, 11], 0.25, GROWN);
+    letters(BIGGEST, FAR, wide, CUE.biggest, 99, [0, 0, 11], 0.25, GROWN);
   }
 
   /** Letters as tall as the website. They stand upright however close you are to their feet. */
@@ -679,7 +675,7 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     const { x, y, w } = home();
     place.x = x;
     place.w = w;
-    place.y = mix(Math.max(y, 12), y, both(clamp(beat - (CUE.home - 1))));
+    place.y = mix(Math.max(y, 12), y, soft(clamp(beat - (CUE.home - 1))));
     return place;
   }
   function framed(beat: number) {
@@ -687,7 +683,7 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     const x = tall() ? size.w * 0.52 - (47 / 63) * w : (size.w - w) / 2;
     const y = (size.h - (w * PHOTO.tall) / PHOTO.wide) / 2;
     rest(beat);
-    const t = both(clamp(beat - (CUE.hush - 1)));
+    const t = soft(clamp(beat - (CUE.hush - 1)));
     frame.x = mix(x, place.x, t);
     frame.y = mix(y, place.y, t);
     frame.w = Math.exp(mix(Math.log(w), Math.log(place.w), t));
@@ -702,7 +698,7 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     const over = calm ? 0 : 0.5 * (1 - land(beat, 60, 60.35)) + 0.05 * ring(beat, 61, 4);
     const push = calm ? 0 : 0.02 * (beat - 60);
     HUGE.slim = clamp((0.8 * size.h * BOOST.wide) / (0.86 * size.w * BOOST.tall), 1.9, 7);
-    letters(BOOST, 9, 0.9 + push + over, 1, 60, CUE.blast, STAY, 0, HUGE);
+    letters(BOOST, 9, 0.9 + push + over, 60, CUE.blast, STAY, 0, HUGE);
   }
   function forever(real: number) {
     // The music stops and so does the zoom, on the last picture of all.
@@ -739,7 +735,7 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
       const made = i === 5 && tall() ? STACKED : recap[i];
       const closer = calm ? 0 : 0.08 * (beat - at);
       // The last one gets out of the way of what it was all for.
-      letters(made, 9, 0.86 + closer, 1, at - 1, i === 8 && !calm ? 83.3 : 99, STAY);
+      letters(made, 9, 0.86 + closer, at - 1, i === 8 && !calm ? 83.3 : 99, STAY);
     }
   }
 
@@ -895,7 +891,7 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     if (flying) {
       // Then it goes home, to the end of a caption that has been waiting for it since the first bar.
       const { x: u, w: wide, base: v } = PHOTO.punchline;
-      const t = both(clamp((beat - CUE.lift) / (CUE.rest - CUE.lift)));
+      const t = soft(clamp((beat - CUE.lift) / (CUE.rest - CUE.lift)));
       const small = (wide * s) / last;
       const scale = Math.exp(mix(0, Math.log(small), t));
       ctx.translate(mix(left + count, x + u * s, t), mix(base, y + v * s, t));

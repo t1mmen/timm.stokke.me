@@ -4,6 +4,7 @@
  * them with its own light, so the marker cuts through them like through everything else.
  */
 import type { EraId } from '../../data/eras';
+import { loadImage } from '../../lib/image';
 import type { Kit, Layer, Look } from '../look';
 import type { Texture } from '../gl';
 import type { WorldMap } from '../map';
@@ -325,15 +326,9 @@ function paint() {
 
 /** The page has the photos already. Take those, or the 1998 versions where it has none. */
 async function hang({ pen, fit }: ReturnType<typeof paint>) {
-  const load = async (src: string) => {
-    const image = new Image();
-    image.src = src;
-    await image.decode();
-    return image;
-  };
   await Promise.allSettled(
     photos.map(async (name, i) => {
-      const old = await load(dithered[`../../assets/eras/1998/${name}.gif`]);
+      const old = await loadImage(dithered[`../../assets/eras/1998/${name}.gif`]);
       const item = document.querySelectorAll<HTMLElement>('.photos li')[i];
       const shown = item?.querySelector('img');
       const caption = [...(item?.querySelector('figcaption')?.childNodes ?? [])]
@@ -342,7 +337,9 @@ async function hang({ pen, fit }: ReturnType<typeof paint>) {
         .join('')
         .trim();
       const sharp = shown?.srcset.split(',').find(each => / 480w/.test(each));
-      const now = await load(sharp?.trim().split(' ')[0] || shown?.src || old.src).catch(() => old);
+      const now = await loadImage(sharp?.trim().split(' ')[0] || shown?.src || old.src).catch(
+        () => old
+      );
       const [fx, fy] = (
         item?.querySelector<HTMLElement>('figure')?.style.getPropertyValue('--focus') || '50% 30%'
       )

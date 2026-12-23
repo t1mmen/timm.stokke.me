@@ -2,6 +2,10 @@ import type { Shape, Paint, Texture, Values } from './gl';
 import type { WorldMap, Vec3 } from './map';
 import type { Material } from './materials';
 
+/** A phone, more or less. It gets the same places with fewer brush strokes. */
+export const isSmall = () =>
+  matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 500;
+
 /**
  * One era's way of drawing the place. Everything but the shaders is optional.
  * Shaders are pieces of GLSL: glsl.ts lists what they can call.

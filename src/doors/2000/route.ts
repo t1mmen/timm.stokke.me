@@ -64,7 +64,7 @@ export function nearest(x: number, z: number) {
   return spot;
 }
 
-const answer = { way: 0, metres: 0, at: 0, off: 0 };
+const answer = { way: 0, metres: 0, at: 0 };
 /** Which way to go from here, and how far it is. Reused too. */
 export function ask(x: number, z: number, out: boolean) {
   const { at, off } = nearest(x, z);
@@ -75,6 +75,5 @@ export function ask(x: number, z: number, out: boolean) {
   answer.way = Math.atan2(next.x - x, z - next.z);
   answer.metres = Math.round((Math.abs(end - at) * APART + off) * 0.0254);
   answer.at = at;
-  answer.off = off;
   return answer;
 }

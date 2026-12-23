@@ -1,5 +1,7 @@
 /** Everything he makes a noise with. Built from oscillators and one second of noise. */
 
+import { rememberMuted, wasMuted, whiteNoise } from '../../lib/sound';
+
 /** Each dot is the next note, so fetching them all plays the tune. In steps of a major scale. */
 const TUNE = [
   0, 2, 4, 7, 4, 2, 4, 1, 3, 5, 8, 5, 3, 4, 2, 4, 7, 9, 7, 5, 4, 2, 3, 1, 0, 2, 4, 5, 7, 9, 11, 14,
@@ -9,10 +11,7 @@ const pitch = (step: number, base = 392) =>
   base * 2 ** (Math.floor(step / 7) + SCALE[((step % 7) + 7) % 7] / 12);
 
 export function makeSound(signal: AbortSignal) {
-  let muted = false;
-  try {
-    muted = sessionStorage.getItem('hush') === '1';
-  } catch {}
+  let muted = wasMuted();
 
   // The first one takes the browser a tenth of a second or two. That is now, before he moves,
   // and not at the first key, when he is running.
@@ -21,9 +20,7 @@ export function makeSound(signal: AbortSignal) {
   const out = ctx.createGain();
   out.gain.value = muted ? 0 : 0.5;
   out.connect(ctx.destination);
-  const hiss = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-  const data = hiss.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const hiss = whiteNoise(ctx, 1);
 
   /** Browsers allow this from a click or a key, never before. */
   function wake() {
@@ -88,9 +85,7 @@ export function makeSound(signal: AbortSignal) {
     },
     toggle() {
       muted = !muted;
-      try {
-        sessionStorage.setItem('hush', muted ? '1' : '0');
-      } catch {}
+      rememberMuted(muted);
       wake();
       out.gain.setTargetAtTime(muted ? 0 : 0.5, ctx.currentTime, 0.02);
     },

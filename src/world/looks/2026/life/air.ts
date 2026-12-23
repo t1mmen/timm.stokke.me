@@ -1,5 +1,5 @@
 import type { Kit, Layer } from '../../../look';
-import { dice } from './crowd';
+import { dice } from '../../../../lib/math';
 import { alive } from './shared';
 
 /** How big a thing at a distance is on the screen, for round points. */

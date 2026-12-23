@@ -5,6 +5,8 @@ export interface Room {
   era: EraId;
   /** An empty box above the page and below the time strip. Whatever you add to it is removed for you. */
   stage: HTMLElement;
+  /** The button that leaves. Say what it does here in the words of the year. */
+  exit: HTMLButtonElement;
   /** Aborted when the visitor leaves. Stop loops, sound and listeners on it, and undo changes to the page. */
   signal: AbortSignal;
   /** Where the thing they touched was, for growing out of it. */

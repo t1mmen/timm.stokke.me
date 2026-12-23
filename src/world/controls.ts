@@ -12,6 +12,27 @@ const KEYS: Record<string, string> = {
   Space: 'jump',
 };
 const STICK = 56;
+/** The ring under a thumb, for the stylesheet of whoever uses this. */
+export const thumbstick = /* css */ `
+.stick {
+  position: fixed;
+  top: -56px;
+  left: -56px;
+  width: 112px;
+  height: 112px;
+  border: 2px solid #fff8;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.stick::after {
+  content: '';
+  position: absolute;
+  inset: 34px;
+  border-radius: 50%;
+  background: #fffb;
+  translate: calc(var(--side) * 48px) calc(var(--ahead) * -48px);
+}
+`;
 
 /**
  * Keys walk. A mouse drags the view, or steers it after a click. A thumb on the left

@@ -2,9 +2,11 @@
  * The door stands open and there are parrots in the jungle behind it. So now and then,
  * rarely, one of them flies out, crosses the page and is gone.
  */
-import { NOW } from '../data/eras';
+import type { EraId } from '../data/eras';
 
 const root = document.documentElement;
+/** Belongs to this design, also when a newer one comes along. */
+const ERA = '2026' satisfies EraId;
 const door = document.querySelector<HTMLElement>('.door span')!;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -67,7 +69,7 @@ function wait(ms: number) {
     const { top, bottom } = door.getBoundingClientRect();
     const isSeen = top > 80 && bottom < innerHeight - 120;
     const isQuiet = !document.hidden && !root.dataset.room && !('travelling' in root.dataset);
-    if (root.dataset.era === NOW && isSeen && isQuiet && !calm.matches) {
+    if (root.dataset.era === ERA && isSeen && isQuiet && !calm.matches) {
       fly();
       wait(AGAIN);
     } else wait(FIRST);

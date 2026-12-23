@@ -7,7 +7,8 @@ import { blend, grow, identity, mat, shift, times, turn, type Mat } from './matr
 import { develop, shoot } from './paper';
 import { EDGE, FRUIT, PICTURE, frameAt } from './path';
 import type { Piece } from './pieces';
-import { smooth, isFruit, type Lettering, type Room3d } from './levels';
+import { smooth } from '../../lib/math';
+import { isFruit, type Lettering, type Room3d } from './levels';
 
 export interface Flyer extends Card {
   p: Piece;
@@ -269,7 +270,6 @@ export function hang(canyon: () => Canyon | undefined, room: Room3d, text: Lette
         placed(f.from, f.p, where);
       }
     },
-    placed,
     toss() {
       for (const paper of shots.values()) canyon()?.gl.deleteTexture(paper);
     },

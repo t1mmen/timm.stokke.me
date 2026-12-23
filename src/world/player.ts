@@ -1,13 +1,15 @@
 import type { Place, WorldMap } from './map';
 import { materials } from './materials';
 
-const RADIUS = 16;
+export const RADIUS = 16;
 /** Two balls stacked, about a person. The eye sits above the lower one. */
 const UPPER = 26;
 const EYE = 34;
-const SPEED = 300;
+/** From the ground to the eye. */
+export const TALL = EYE + RADIUS;
+export const SPEED = 300;
 const GRAVITY = 800;
-const JUMP = 290;
+export const JUMP = 290;
 const CELL = 128;
 /** The steepest ground that holds a foot: how much of its normal points up. */
 const WALKABLE = 0.6;

@@ -4,6 +4,7 @@
  * space, and the browser moves them. At 11 it is a canyon, drawn, with the page hung in it.
  */
 import type { Room } from '.';
+import { mix, smooth } from '../lib/math';
 import { digCanyon, survey, SCRAPS, type Canyon, type Shown } from './2015/canyon';
 import { WALLS } from './2015/cut';
 import { makeDial } from './2015/dial';
@@ -17,7 +18,6 @@ import {
   lettering,
   look,
   pose,
-  smooth,
   whereIs,
   type Room3d,
   type View,
@@ -63,7 +63,6 @@ const nothing = (): View => ({
   sx: 0,
   sy: 0,
 });
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export async function enter({ stage, signal, calm }: Room) {
   // Getting hold of the speakers can take a fifth of a second, so do it while all is still.
@@ -866,7 +865,9 @@ export async function enter({ stage, signal, calm }: Room) {
     forget(true);
     unbuild();
     canvas.remove();
-    canyon?.close();
+    // It may still be on its way.
+    if (canyon) canyon.close();
+    else site?.gl.getExtension('WEBGL_lose_context')?.loseContext();
     for (const name of ['level', 'falling', 'flying']) delete root.dataset[name];
     for (const el of [page, strip]) el.getAnimations().forEach(animation => animation.cancel());
     const back = () => scrollTo(0, startedAt);

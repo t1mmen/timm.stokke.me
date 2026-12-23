@@ -1,6 +1,6 @@
 import type { Frame, Kit, Layer } from '../../../look';
 import type { Crowd } from './crowd';
-import { dice } from './crowd';
+import { dice } from '../../../../lib/math';
 import { alive, Shape, unit } from './shared';
 
 /** Four families of parrots, and three birds of prey that never come down. */

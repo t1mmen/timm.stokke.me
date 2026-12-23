@@ -4,6 +4,7 @@
  * and some of it is an order. Keep shaking and nothing is stuck after all.
  */
 import type { Room } from '.';
+import { mix } from '../lib/math';
 import {
   findLogo,
   placeLogo,
@@ -49,9 +50,7 @@ const TOUCH_HINT = 'throw a letter, or tap abc and type a word. some of them wor
 /** Resolves once the screen has shown what was asked for so far. */
 const painted = () => new Promise<void>(done => requestAnimationFrame(() => setTimeout(done)));
 
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-
-export async function enter({ stage, signal, from, calm, leave }: Room) {
+export async function enter({ stage, exit, signal, from, calm, leave }: Room) {
   const page = document.querySelector<HTMLElement>('.page')!;
   const brand = page.querySelector<HTMLElement>('.brand')!;
   const strip = document.querySelector<HTMLElement>('.strip')!;
@@ -160,7 +159,6 @@ export async function enter({ stage, signal, from, calm, leave }: Room) {
     onFull: () => say("that's all the room there is. the first word had to go."),
   });
   const quietly = addToys();
-  const exit = document.querySelector<HTMLElement>('.leave')!;
   exit.textContent = 'tidy up';
   const buttons = [exit, quietly].map(el => el.getBoundingClientRect());
   // There is always room for a word to try.

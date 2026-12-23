@@ -1,4 +1,4 @@
-import type { EraId } from '../../data/eras';
+import { eras, NOW, type EraId } from '../../data/eras';
 import type { World } from '..';
 import type { Room } from '../../doors';
 import { hush, say } from '../../scripts/time-machine';
@@ -26,7 +26,7 @@ export function lesson({ stage, signal, calm }: Room, { engine, player, onFrame 
   marker.addEventListener('keydown', stop, own);
 
   const here = root.dataset.era as EraId;
-  const far: EraId = here < '2012' ? '2026' : '1998';
+  const far: EraId = here < '2012' ? NOW : eras[0].id;
   const [left, right]: [EraId, EraId] = here > far ? [here, far] : [far, here];
   const line = document.createElement('i');
   line.style.cssText =

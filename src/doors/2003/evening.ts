@@ -2,16 +2,12 @@
  * The end, second by second. He sits down on today, the dots go up, and they are
  * somebody. He throws the one off his hat, and she does with it what she always did.
  */
+import { clamp, mix, soft } from '../../lib/math';
 import { marley, STILL, type Dog } from './marley';
 import { ballAt, drawLines, farStars, glow, NOSE, ORDER, starAt, STARS } from './sky';
 import type { Sound } from './sound';
 
-const clamp = (n: number) => Math.min(1, Math.max(0, n));
-const smooth = (n: number) => {
-  const t = clamp(n);
-  return t * t * (3 - 2 * t);
-};
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const ease = (n: number) => soft(clamp(n));
 
 const LIFTOFF = 2.1;
 const EACH = 0.1;
@@ -121,26 +117,26 @@ export function evening(sound: Sound) {
     dog.up = dog.pace = 0;
     dog.holds = t > 0 && time < caughtAt() - FALLS;
     dog.facing = 1;
-    dog.tilt = smooth((t - 0.7) / 0.5) * (1 - 0.6 * smooth((t - 2.4) / 0.6)) * 0.2;
+    dog.tilt = ease((t - 0.7) / 0.5) * (1 - 0.6 * ease((t - 2.4) / 0.6)) * 0.2;
     if (stage!.calm || t < STANDS) return;
     if (time > backAt()) {
       // Look what I have.
-      dog.tilt = -0.17 * smooth((time - backAt() - 0.1) / 0.5);
-      dog.tilt *= 1 - 0.75 * smooth((time - caughtAt()) / 0.7);
+      dog.tilt = -0.17 * ease((time - backAt() - 0.1) / 0.5);
+      dog.tilt *= 1 - 0.75 * ease((time - caughtAt()) / 0.7);
       return;
     }
-    dog.tilt *= 1 - smooth((t - STANDS) / 0.4);
+    dog.tilt *= 1 - ease((t - STANDS) / 0.4);
     dog.blink = 0;
     const [x0, y0, x1] = [dog.x, dog.y, meets()];
     const run = lasts();
     const off = RUNS + run;
-    dog.up = smooth((t - STANDS) / 0.7) * (1 - smooth((t - off - LEAP + 0.7) / 0.7));
+    dog.up = ease((t - STANDS) / 0.7) * (1 - ease((t - off - LEAP + 0.7) / 0.7));
     if (t < LANDS) {
-      const p = smooth((t - SETS_OFF) / (LANDS - SETS_OFF));
+      const p = ease((t - SETS_OFF) / (LANDS - SETS_OFF));
       dog.x = mix(x0, x1, p);
       dog.y = mix(y0, stage!.ground(x1) - above, p ** 1.4);
       dog.unit = mix(seat.unit, SMALL, p ** 0.7);
-      dog.pace = smooth((t - SETS_OFF) / 0.3) * (1 - smooth((t - LANDS + 0.3) / 0.3));
+      dog.pace = ease((t - SETS_OFF) / 0.3) * (1 - ease((t - LANDS + 0.3) / 0.3));
       dog.facing = x1 < x0 ? -1 : 1;
     } else if (t < off) {
       const p = clamp((t - RUNS) / run);
@@ -149,16 +145,16 @@ export function evening(sound: Sound) {
       dog.x = mix(x1, END, far);
       dog.y = level(dog.x);
       dog.unit = SMALL;
-      dog.pace = smooth(p * 6);
-      dog.facing = mix(1, -1, smooth((t - LANDS - 0.35) / 0.3));
+      dog.pace = ease(p * 6);
+      dog.facing = mix(1, -1, ease((t - LANDS - 0.35) / 0.3));
     } else {
       const p = clamp((t - off) / LEAP);
-      const eased = smooth(p);
+      const eased = ease(p);
       dog.x = mix(END, x0, eased);
       dog.y = mix(level(END), y0, 1 - (1 - eased) ** 1.6);
       dog.unit = mix(SMALL, seat.unit, eased);
-      dog.pace = 1 - smooth(p * 1.4 - 0.4);
-      dog.facing = mix(-1, 1, smooth(p * 5));
+      dog.pace = 1 - ease(p * 1.4 - 0.4);
+      dog.facing = mix(-1, 1, ease(p * 5));
     }
     // On a phone there is hardly room for all of her.
     if (dog.facing > 0) dog.x = mix(dog.x, Math.min(dog.x, wide - 77 * dog.unit), dog.up);
@@ -299,7 +295,7 @@ export function evening(sound: Sound) {
     /** Everything above the hills. `top` is how far down the page the window is. */
     draw(ctx: CanvasRenderingContext2D, top: number, width: number, view: number, hand: Flyer) {
       if (!night) return;
-      const dark = smooth((night - 0.45) / 0.55);
+      const dark = ease((night - 0.45) / 0.55);
       ctx.save();
       ctx.translate(0, top);
       ctx.globalAlpha = dark;
@@ -320,13 +316,13 @@ export function evening(sound: Sound) {
         const place = i === NOSE ? -1 : ORDER.indexOf(i);
         lit[i] =
           i === NOSE
-            ? smooth((time - at) * 4)
+            ? ease((time - at) * 4)
             : place < fetched
-              ? smooth((time - landing(place)) * 4)
+              ? ease((time - landing(place)) * 4)
               : 0;
       }
-      const shown = smooth((time - at) / 1.6);
-      const near = smooth(dog.up * 3) * (1 - smooth((dog.unit - 1) / 2));
+      const shown = ease((time - at) / 1.6);
+      const near = ease(dog.up * 3) * (1 - ease((dog.unit - 1) / 2));
       if (shown) {
         ctx.globalAlpha = dark * shown * 0.2;
         const halo = dog.unit * 190;
@@ -357,7 +353,7 @@ export function evening(sound: Sound) {
           const down =
             drop < 0.6 ? (drop / 0.6) ** 2 : 1 - Math.sin(((drop - 0.6) / 0.4) * Math.PI) * 0.13;
           const stir = time > 1 ? Math.max(0, Math.sin(time * 9 - place * 0.8)) * 3 * (1 - t) : 0;
-          x = mix(mix(a.x, b.x, smooth(drop)), next.x, eased);
+          x = mix(mix(a.x, b.x, ease(drop)), next.x, eased);
           x += Math.sin(t * Math.PI) * 40 * (place % 2 ? 1 : -1);
           y = mix(mix(a.y, b.y, down) - stir - top, next.y, eased);
         }
@@ -385,9 +381,9 @@ export function evening(sound: Sound) {
       if (time > throwAt()) {
         const t = clamp((time - throwAt()) / THROW);
         const drop = stage!.calm
-          ? smooth((time - caughtAt() + 1) / 1)
+          ? ease((time - caughtAt() + 1) / 1)
           : clamp((time - caughtAt() + FALLS) / FALLS);
-        ballAt(dog, smooth((time - at - STANDS) / 0.8), next);
+        ballAt(dog, ease((time - at - STANDS) / 0.8), next);
         let { x, y } = next;
         // As large as she is, or she would lose it.
         let r = Math.max(2.9, dog.unit * 2.6);
@@ -396,7 +392,7 @@ export function evening(sound: Sound) {
           y = mix(hand.y - top, y, t) - Math.sin(t * Math.PI) * view * 0.12;
           r = mix(2.9, r, t);
         } else if (drop) {
-          x = mix(x, hand.x, stage!.calm ? drop : smooth(drop));
+          x = mix(x, hand.x, stage!.calm ? drop : ease(drop));
           y = mix(y, hand.y - top, stage!.calm ? drop : drop * drop);
           r = mix(r, 2.9, Math.sqrt(drop));
         }

@@ -1,11 +1,11 @@
 import type { Frame, Kit } from '../../../look';
 import type { Texture } from '../../../gl';
+import { TALL } from '../../../player';
 import { LOW, river } from './course';
 
 /** The patch of water around you that is really simulated. */
 const CELLS = 128;
 const CELL = 6;
-const EYE = 50;
 export const BURSTS = 6;
 
 /**
@@ -54,7 +54,7 @@ export class Ripples {
     this.travel(Math.floor(x / CELL) - CELLS / 2, Math.floor(z / CELL) - CELLS / 2);
 
     const pace = fresh ? 0 : Math.min(500, Math.hypot(vx, vz));
-    const wading = y - EYE < LOW - 1 && river().edge(x, z) < 4;
+    const wading = y - TALL < LOW - 1 && river().edge(x, z) < 4;
     if (wading && !fresh) {
       if (!this.wasIn && vy < -60) this.splash(x, z, Math.min(1.6, -vy / 220), time);
       if (pace > 20) {

@@ -1,3 +1,4 @@
+import { clamp, mix, smooth } from '../../../../lib/math';
 import type { Kit } from '../../../look';
 import { survey, type Ground, type WorldMap } from '../../../map';
 
@@ -11,12 +12,6 @@ export interface Land {
 }
 
 const fract = (n: number) => n - Math.floor(n);
-const clamp = (n: number, low = 0, high = 1) => Math.min(high, Math.max(low, n));
-const smooth = (from: number, to: number, n: number) => {
-  const t = clamp((n - from) / (to - from));
-  return t * t * (3 - 2 * t);
-};
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 const hash = (x: number, y: number, z: number) => {
   let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 1103515245);

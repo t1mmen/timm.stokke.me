@@ -72,7 +72,7 @@ export class Shape {
   get stride() {
     return Object.values(this.sizes).reduce((sum: number, size) => sum + size, 0);
   }
-  /** Ready for a layer. Leave out the last so many triangles by drawing a smaller `count`. */
+  /** Ready for a layer. */
   get layer() {
     const { numbers, sizes, index, stride } = this;
     const count = numbers.length / stride;

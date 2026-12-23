@@ -902,14 +902,13 @@ export function createWorld(most: number) {
       cos,
       sin,
     },
-    ...{ reach, lightness, turnability, mode, asleep, slips, coarse, state },
+    ...{ reach, lightness, turnability, mode, slips, coarse, state },
     ...{
       add,
       place,
       set,
       size,
       shape,
-      regrid,
       step,
       wake,
       wakeAll,
@@ -918,9 +917,6 @@ export function createWorld(most: number) {
       jolt,
       at,
       keepOut,
-    },
-    get count() {
-      return count;
     },
     get ground() {
       return ground;

@@ -3,7 +3,6 @@ export interface Word {
   /** x, y, neighbours, letter, chance, and the beat it was shot out: `ROW` numbers to a block. */
   blocks: Float32Array;
   count: number;
-  letters: number;
   wide: number;
   tall: number;
 }
@@ -75,7 +74,6 @@ export async function typesetter() {
     return {
       blocks: new Float32Array(found),
       count: found.length / ROW,
-      letters: letter,
       wide,
       tall,
     };

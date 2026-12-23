@@ -2,16 +2,13 @@
  * What the place is papered with: 128 pixels square, a handful of colours each, drawn
  * by rules instead of by hand. The older eras share these and only light them differently.
  */
+import { clamp, smooth } from '../../../lib/math';
+
 const SIZE = 128;
 
 type Tone = Float32Array;
 type Rule = (x: number, y: number) => number;
 
-const clamp = (n: number) => Math.min(1, Math.max(0, n));
-const step = (from: number, to: number, n: number) => {
-  const t = clamp((n - from) / (to - from));
-  return t * t * (3 - 2 * t);
-};
 const chance = (i: number, j: number, seed = 0) => {
   let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(seed + 1, 1274126177);
   h = Math.imul(h ^ (h >>> 13), 1103515245);
@@ -23,7 +20,7 @@ const wrap = (i: number, n: number) => ((i % n) + n) % n;
 const noise = (x: number, y: number, across: number, down = across, seed = 0) => {
   const [u, v] = [(x / SIZE) * across, (y / SIZE) * down];
   const [i, j] = [Math.floor(u), Math.floor(v)];
-  const [a, b] = [step(0, 1, u - i), step(0, 1, v - j)];
+  const [a, b] = [smooth(0, 1, u - i), smooth(0, 1, v - j)];
   const at = (di: number, dj: number) => chance(wrap(i + di, across), wrap(j + dj, down), seed);
   return (at(0, 0) * (1 - a) + at(1, 0) * a) * (1 - b) + (at(0, 1) * (1 - a) + at(1, 1) * a) * b;
 };
@@ -98,10 +95,10 @@ const cliff = () => {
   const height = fill((x, y) => {
     const [u, v] = [x + 30 * rough(x, y, 3, 3, 20), y + 30 * rough(x, y, 3, 3, 21)];
     const crack =
-      step(0, 0.2, stones(u, v, 3, 22)) * 0.45 + step(0, 0.12, stones(v, u, 7, 23)) * 0.15;
+      smooth(0, 0.2, stones(u, v, 3, 22)) * 0.45 + smooth(0, 0.12, stones(v, u, 7, 23)) * 0.15;
     // Ledges: rock comes in layers, and breaks along them.
     const layer = ((y + 16 * rough(x, y, 4, 3, 26)) / SIZE) * 7;
-    return crack + 0.4 * step(0, 0.7, layer - Math.floor(layer)) + rough(x, y, 8, 14, 24) * 0.55;
+    return crack + 0.4 * smooth(0, 0.7, layer - Math.floor(layer)) + rough(x, y, 8, 14, 24) * 0.55;
   });
   const tone = carve(
     height,
@@ -116,7 +113,7 @@ const bark = () => {
     const ridge = (x / SIZE) * 11 + 1.6 * noise(x, y, 6, 3, 30);
     const deep = 1 - Math.abs(2 * (ridge - Math.floor(ridge)) - 1);
     return (
-      step(0.05, 0.6, deep) * 0.8 * step(0.12, 0.3, noise(x, y, 11, 7, 31)) +
+      smooth(0.05, 0.6, deep) * 0.8 * smooth(0.12, 0.3, noise(x, y, 11, 7, 31)) +
       rough(x, y, 20, 8, 32) * 0.3
     );
   });
@@ -130,7 +127,7 @@ const thatch = () => {
   });
   const tone = fill((x, y) => {
     const row = wrap(y + 5 * noise(x, y, 32, 4, 40), 32) / 32;
-    return clamp(0.12 + 0.62 * step(0, 0.35, row) * (0.45 + 0.75 * noise(x, y, 64, 6, 41)));
+    return clamp(0.12 + 0.62 * smooth(0, 0.35, row) * (0.45 + 0.75 * noise(x, y, 64, 6, 41)));
   });
   return { tone, height };
 };

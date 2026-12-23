@@ -1,6 +1,7 @@
 import type { Kit, Layer } from '../../../look';
 import { matter } from '../light/matter';
-import { Crowd, dice } from './crowd';
+import { dice } from '../../../../lib/math';
+import { Crowd } from './crowd';
 import { add, alive, cross, dot, Shape, unit, type V } from './shared';
 
 /** His crowns were 44 wide. They had 28 years to grow, but not out of their places. */

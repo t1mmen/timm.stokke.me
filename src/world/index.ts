@@ -1,6 +1,7 @@
 import type { Room } from '../doors';
-import { setScenery, stops } from '../scripts/time-machine';
-import { control } from './controls';
+import type { EraId } from '../data/eras';
+import { moveMarker, setScenery, stops } from '../scripts/time-machine';
+import { control, thumbstick } from './controls';
 import { Engine } from './engine';
 import { loadMap, type Place } from './map';
 import { looks } from './looks';
@@ -19,6 +20,8 @@ export interface Arrival extends Partial<Place> {
   pitch?: number;
   /** Things to put in every era, see `Engine.props`. */
   props?: Engine['props'];
+  /** What the marker calls the years in here. */
+  captions?: Record<EraId, string>;
 }
 
 const style = /* css */ `
@@ -35,25 +38,7 @@ const style = /* css */ `
 .world:active {
   cursor: grabbing;
 }
-.stick {
-  position: fixed;
-  top: -56px;
-  left: -56px;
-  width: 112px;
-  height: 112px;
-  border: 2px solid #fff8;
-  border-radius: 50%;
-  pointer-events: none;
-}
-.stick::after {
-  content: '';
-  position: absolute;
-  inset: 34px;
-  border-radius: 50%;
-  background: #fffb;
-  translate: calc(var(--side) * 48px) calc(var(--ahead) * -48px);
-}
-`;
+${thumbstick}`;
 
 /**
  * Stand in jungle1. The marker keeps working in there: each era draws the place its
@@ -76,8 +61,8 @@ export async function openWorld(
   signal.throwIfAborted();
   const player = new Player(map, 24);
   player.place({ ...map.spawns[0], ...arrival });
-  const load = async (era: keyof typeof looks) => (await looks[era]()).default;
-  const era = root.dataset.era as keyof typeof looks;
+  const load = async (era: EraId) => (await looks[era]()).default;
+  const era = root.dataset.era as EraId;
   const engine = new Engine(canvas, map, player, load, { signal, calm, era });
   engine.props = arrival.props;
   canvas.addEventListener('webglcontextlost', () => signal.aborted || leave());
@@ -102,6 +87,7 @@ export async function openWorld(
     const lapse = Math.min(0.05, (now - (then || now)) / 1000);
     then = now;
     if (document.hidden) return;
+    moveMarker(now);
     beat.time += lapse;
     beat.lapse = lapse;
     steer(lapse);
@@ -109,14 +95,6 @@ export async function openWorld(
     for (const call of each) call(beat);
     engine.render(beat.time, lapse);
   };
-
-  // The marker has a loop of its own. This one runs after it in every frame, so that the line
-  // and the cut beneath it are drawn in the same place.
-  const last = () => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(tick);
-  };
-  addEventListener('pointermove', last, { signal });
 
   signal.addEventListener('abort', () => {
     cancelAnimationFrame(frame);
@@ -129,12 +107,7 @@ export async function openWorld(
   fit();
   sizes.observe(stage);
   canvas.focus({ preventScroll: true });
-  setScenery((left, right, seam) => {
-    engine.show(left as typeof era, right as typeof era, seam);
-    // Only if this frame is drawn already. Otherwise all is well, and it still has to be.
-    const now = Number(document.timeline.currentTime);
-    if (Math.abs(now - then) < 2) queueMicrotask(() => signal.aborted || last());
-  });
+  setScenery((left, right, seam) => engine.show(left, right, seam), arrival.captions);
   frame = requestAnimationFrame(tick);
   void warm(engine, signal);
 
@@ -152,6 +125,6 @@ async function warm(engine: Engine, signal: AbortSignal) {
   for (const { era } of order) {
     await new Promise(done => setTimeout(done, 250));
     if (signal.aborted) return;
-    await engine.prepare(era as keyof typeof looks);
+    await engine.prepare(era);
   }
 }

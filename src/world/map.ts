@@ -21,7 +21,7 @@ export interface Part {
   count: number;
 }
 
-interface About {
+export interface About {
   name: string;
   title: string[];
   low: Vec3;
@@ -62,18 +62,37 @@ export interface Ground {
 const WALKABLE: Material[] = ['grass', 'cliff', 'sand'];
 const CELL = 8;
 
-export async function loadMap(url: string, signal?: AbortSignal): Promise<WorldMap> {
+/** A zipped file of ours: what it is about in JSON, then from `start` on the numbers. */
+export async function open<About>(url: string, signal?: AbortSignal) {
   const { body } = await fetch(url, { signal });
   const buffer = await new Response(
     body!.pipeThrough(new DecompressionStream('gzip'))
   ).arrayBuffer();
-  const words = new Uint32Array(buffer, 0, 1)[0];
-  const about = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, words))) as About & {
-    arrays: Record<string, [number, number]>;
+  const start = 4 + new DataView(buffer).getUint32(0, true);
+  const words = new TextDecoder().decode(new Uint8Array(buffer, 4, start - 4));
+  return { buffer, start, about: JSON.parse(words) as About };
+}
+
+type Unread = Omit<WorldMap, 'atlas' | 'ground'> & { atlas: Uint8Array<ArrayBuffer> };
+/** Reads the picture of the light and measures the ground. */
+export async function finish(numbers: Unread): Promise<WorldMap> {
+  const map = {
+    ...numbers,
+    // It is data, not a picture: nothing may correct its colours.
+    atlas: await createImageBitmap(new Blob([numbers.atlas], { type: 'image/webp' }), {
+      colorSpaceConversion: 'none',
+      premultiplyAlpha: 'none',
+    }),
   };
+  return { ...map, ground: survey(map) };
+}
+
+type Listed = About & { arrays: Record<string, [number, number]> };
+export async function loadMap(url: string, signal?: AbortSignal): Promise<WorldMap> {
+  const { buffer, start, about } = await open<Listed>(url, signal);
   const span = (key: string) => {
     const [offset, bytes] = about.arrays[key];
-    return [buffer, 4 + words + offset, bytes] as const;
+    return [buffer, start + offset, bytes] as const;
   };
   const shorts = (key: string) => {
     const [from, offset, bytes] = span(key);
@@ -83,20 +102,15 @@ export async function loadMap(url: string, signal?: AbortSignal): Promise<WorldM
     const [from, offset, bytes] = span(key);
     return new Int16Array(from, offset, bytes / 2);
   };
-  const map = {
+  return finish({
     ...about,
     position: signed('position'),
     normal: new Int8Array(...span('normal')),
     texel: signed('texel'),
     light: shorts('light'),
     index: shorts('index'),
-    // It is data, not a picture: nothing may correct its colours.
-    atlas: await createImageBitmap(
-      new Blob([new Uint8Array(...span('atlas'))], { type: 'image/webp' }),
-      { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }
-    ),
-  };
-  return { ...map, ground: survey(map) };
+    atlas: new Uint8Array(...span('atlas')),
+  });
 }
 
 /** Measures the ground. Also for looks that shape their own. */

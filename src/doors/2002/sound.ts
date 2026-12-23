@@ -1,4 +1,6 @@
 /** Small wooden things hitting each other. Every sound is made here, once, and then replayed. */
+import { keepAwake } from '../../lib/sound';
+
 export type Sound = ReturnType<typeof createSound>;
 
 /** Letters are tuned to five notes, so any word is a small tune. */
@@ -72,18 +74,7 @@ export function createSound(signal: AbortSignal) {
     source.start(context.currentTime + after);
   };
 
-  const wakeUp = () =>
-    void (context.state === 'suspended' && !document.hidden && context.resume().catch(() => {}));
-  wakeUp();
-  for (const type of ['pointerdown', 'keydown'])
-    addEventListener(type, wakeUp, { signal, capture: true });
-  document.addEventListener(
-    'visibilitychange',
-    () =>
-      void (document.hidden ? context.suspend().catch(() => {}) : context.resume().catch(() => {})),
-    { signal }
-  );
-  signal.addEventListener('abort', () => void context.close().catch(() => {}));
+  keepAwake(context, signal)();
 
   let ready = [0, 0, 0];
   return {

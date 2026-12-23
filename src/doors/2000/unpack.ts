@@ -1,9 +1,8 @@
-import { loadMap, type WorldMap } from '../../world/map';
-import { materials, type Material } from '../../world/materials';
+import { finish, open, type About, type WorldMap } from '../../world/map';
+import { materials } from '../../world/materials';
 import desert from './desert.bin?url';
 
-interface Packed {
-  parts: { material: Material; first: number; count: number }[];
+interface Packed extends About {
   /** Faces in every part. */
   faces: number[];
   spans: number[];
@@ -11,19 +10,16 @@ interface Packed {
   height: number;
 }
 
-/** Undo pack.mjs, and hand the world the file it knows how to read. */
+/** Undo pack.mjs. */
 export async function loadDesert(signal: AbortSignal): Promise<WorldMap> {
-  const { body } = await fetch(desert, { signal });
-  const bytes = new Uint8Array(
-    await new Response(body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
-  );
-  let from = 4 + new DataView(bytes.buffer).getUint32(0, true);
-  const { faces, spans, width, height, ...about } = JSON.parse(
-    new TextDecoder().decode(bytes.subarray(4, from))
-  ) as Packed;
-  const [size, facing, patch, spots, texels, atlas] = spans.map(length =>
-    bytes.subarray(from, (from += length))
-  );
+  const file = await open<Packed>(desert, signal);
+  const { faces, spans, width, height, ...about } = file.about;
+  let from = file.start;
+  const [size, facing, patch, spots, texels, atlas] = spans.map(length => {
+    const part = new Uint8Array(file.buffer, from, length);
+    from += length;
+    return part;
+  });
   const gather = (packed: Uint8Array, stride: number) => {
     const n = packed.length / stride / 2;
     const out = new Int16Array(n * stride);
@@ -67,26 +63,5 @@ export async function loadDesert(signal: AbortSignal): Promise<WorldMap> {
     }
   });
 
-  const encoder = new TextEncoder();
-  const list = Object.entries({ position, normal, texel, light, index, atlas });
-  let offset = 0;
-  const arrays: Record<string, [number, number]> = {};
-  for (const [key, { byteLength }] of list) {
-    arrays[key] = [offset, byteLength];
-    offset += Math.ceil(byteLength / 4) * 4;
-  }
-  const words = encoder.encode(JSON.stringify({ ...about, arrays }));
-  const start = 4 + Math.ceil(words.length / 4) * 4;
-  const file = new Uint8Array(start + offset).fill(32, 0, start);
-  new DataView(file.buffer).setUint32(0, start - 4, true);
-  file.set(words, 4);
-  for (const [key, { buffer, byteOffset, byteLength }] of list)
-    file.set(new Uint8Array(buffer, byteOffset, byteLength), start + arrays[key][0]);
-  const zipped = new Response(new Blob([file]).stream().pipeThrough(new CompressionStream('gzip')));
-  const url = URL.createObjectURL(await zipped.blob());
-  try {
-    return await loadMap(url, signal);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
+  return finish({ ...about, position, normal, texel, light, index, atlas });
 }

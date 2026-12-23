@@ -25,13 +25,12 @@ function make<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, 
   return element;
 }
 
-export function enter({ stage, signal, calm }: Room) {
+export function enter({ stage, exit, signal, calm }: Room) {
   const photo = document.querySelector<HTMLElement>('.photos li:nth-child(3) figure')!;
   const others = [...document.querySelectorAll<HTMLElement>('.photos li')].filter(
     item => !item.contains(photo)
   );
   const photos = [photo, ...others];
-  const exit = document.querySelector<HTMLElement>('.leave')!;
   exit.textContent = 'hang up';
 
   const style = make('style', '', css);
@@ -811,8 +810,8 @@ export function enter({ stage, signal, calm }: Room) {
       ink.wither();
       wake();
     },
-    charge(on) {
-      ink.charge(on ? 1 : 0);
+    charge() {
+      ink.charge();
       // In time with the tones in `modem`.
       for (const at of [0, 400, 1200, 1850, 2120, 2420, 2680, 2980, 3300, 3560])
         later(at, () => {

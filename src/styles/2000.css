@@ -299,7 +299,7 @@ html[data-era='2000'] {
   }
   pre {
     padding: 10px;
-    background: #e6eef3 !important;
+    --astro-code-background: #e6eef3;
     --astro-code-foreground: #000;
     --astro-code-token-comment: #555;
     --astro-code-token-keyword: #069;
@@ -482,14 +482,11 @@ html[data-era='2000'] {
     }
     .stops a {
       min-width: 2.625rem;
-      font-size: 11px;
+      font-size: 12px;
     }
     :is(.menu, .contact li:first-child) a:focus-visible {
       --ring: #00f;
       clip-path: none;
-    }
-    .stops a {
-      font-size: 12px;
     }
   }
 }

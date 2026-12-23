@@ -4,6 +4,7 @@
  * in the trees and the river now. At the cut both years play, each on its own side.
  */
 import type { EraId } from '../../data/eras';
+import { keepAwake, rememberMuted, wasMuted } from '../../lib/sound';
 import type { World } from '..';
 import { river } from '../looks/2026/river/course';
 
@@ -64,10 +65,7 @@ const coarse = (n: number, bits: number) => {
 export type Sound = ReturnType<typeof makeSound>;
 
 export function makeSound(signal: AbortSignal) {
-  let muted = false;
-  try {
-    muted = sessionStorage.getItem('hush') === '1';
-  } catch {}
+  let muted = wasMuted();
   const ctx = new AudioContext();
   const master = ctx.createGain();
   const LOUD = 0.55;
@@ -75,19 +73,7 @@ export function makeSound(signal: AbortSignal) {
   // Nothing that happens all at once may hurt.
   const limit = ctx.createDynamicsCompressor();
   master.connect(limit).connect(ctx.destination);
-  const wake = () =>
-    void (ctx.state === 'suspended' && !document.hidden && ctx.resume().catch(() => {}));
-  for (const name of ['pointerdown', 'keydown', 'touchend'])
-    addEventListener(name, wake, { signal, capture: true });
-  document.addEventListener(
-    'visibilitychange',
-    () => void (document.hidden ? ctx.suspend().catch(() => {}) : ctx.resume().catch(() => {})),
-    { signal }
-  );
-  signal.addEventListener('abort', () => {
-    master.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
-    setTimeout(() => ctx.close().catch(() => {}), 700);
-  });
+  const wake = keepAwake(ctx, signal, { out: master, fade: 0.12, after: 700, also: ['touchend'] });
 
   const make = ({ rate, bits }: Year, seconds: number, at: (t: number, i: number) => number) => {
     const count = Math.ceil(rate * seconds);
@@ -157,7 +143,7 @@ export function makeSound(signal: AbortSignal) {
     private next = 1.2;
     private turn = 0;
 
-    constructor(readonly era: EraId) {
+    constructor(era: EraId) {
       const year = (this.year = years[era]);
       this.out.gain.value = 0;
       this.out.connect(this.pan).connect(master);
@@ -345,9 +331,7 @@ export function makeSound(signal: AbortSignal) {
     },
     toggle() {
       muted = !muted;
-      try {
-        sessionStorage.setItem('hush', muted ? '1' : '0');
-      } catch {}
+      rememberMuted(muted);
       wake();
       master.gain.setTargetAtTime(muted ? 0 : LOUD, ctx.currentTime, 0.05);
     },

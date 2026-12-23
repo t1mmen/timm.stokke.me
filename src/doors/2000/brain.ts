@@ -262,9 +262,6 @@ export function makeBrain(
     get done() {
       return scene === HIDE && seen > (at < 3 ? 1.5 : scenes[HIDE].hold);
     },
-    get scene() {
-      return scene;
-    },
     /** The shape of the picture has changed. */
     set edge(cosine: number) {
       edge = cosine;

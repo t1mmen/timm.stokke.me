@@ -6,6 +6,10 @@
  * older one to its right. The seam sits under the finger. Moving it only moves
  * a clip, so it costs the same however long the page is.
  */
+import type { EraId } from '../data/eras';
+import { urlIn } from '../lib/image';
+import { clamp, inOut, mix } from '../lib/math';
+
 const root = document.documentElement;
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 
@@ -18,7 +22,7 @@ const status = $('[role=status]');
 const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-stop]')];
 
 export const stops = links.map(link => ({
-  era: link.dataset.stop!,
+  era: link.dataset.stop as EraId,
   name: link.dataset.name!,
   at: Number(link.style.getPropertyValue('--at')),
 }));
@@ -27,21 +31,22 @@ const digits = plot.dataset.digits!;
 const knots: [number, number][] = JSON.parse(plot.dataset.knots!);
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n));
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /**
  * Something that draws the eras itself, instead of the page. `seam` is how far
  * across the screen `left` gives way to `right`. Between trips they are the same.
  */
-export type Scenery = (left: string, right: string, seam: number) => void;
+export type Scenery = (left: EraId, right: EraId, seam: number) => void;
 let scenery: Scenery | undefined;
-export function setScenery(next?: Scenery) {
+/** What the readout calls the years in there. */
+let captions: Record<EraId, string> | undefined;
+export function setScenery(next?: Scenery, names?: Record<EraId, string>) {
   if (trip) arrive(current);
   ride = undefined;
   wish = { rest: current };
   put(stops[current].at);
   scenery = next;
+  captions = names;
   scenery?.(stops[current].era, stops[current].era, 1);
 }
 const canCut = () => !calm.matches && (!!scenery || 'startViewTransition' in document);
@@ -58,7 +63,6 @@ let position = stops[current].at;
 function wear(index: number) {
   current = index;
   root.dataset.era = stops[index].era;
-  root.toggleAttribute('data-travelled', true);
   scenery?.(stops[index].era, stops[index].era, 1);
   speak();
   root.dispatchEvent(new Event('erachange'));
@@ -254,6 +258,12 @@ function tick(now: number) {
   const busy = ride ? riding(now) : chase(lapse);
   frame = busy ? requestAnimationFrame(tick) : 0;
 }
+/** For scenery with a loop of its own: the marker first, or the cut is a frame behind the line. */
+export function moveMarker(now: number) {
+  if (!frame) return;
+  cancelAnimationFrame(frame);
+  tick(now);
+}
 
 /** Bring the page in line with the hand. The seam closes on it, never jumps. */
 function chase(lapse: number): boolean {
@@ -297,7 +307,6 @@ function chase(lapse: number): boolean {
   return !(there && same);
 }
 
-const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 const glideOut = (t: number) => 1 - (1 - t) ** 3;
 
 function riding(now: number): boolean {
@@ -305,7 +314,7 @@ function riding(now: number): boolean {
   if (trip && !trip.cuts) return true;
   ride!.start ??= now;
   const t = clamp((now - ride!.start) / ms);
-  const eased = (ms > 600 ? ease : glideOut)(t) * far;
+  const eased = (ms > 600 ? inOut : glideOut)(t) * far;
   put(mix(from, stops[to].at, eased));
   if (trip) slide(mix(seam, to >= trip.newer ? 1 : 0, eased));
   if (t < 1) return true;
@@ -342,12 +351,12 @@ function glide(index: number, ms: number, asNewStep?: boolean) {
     if (asNewStep) status.textContent = `Now showing ${label(to)}`;
     if (to < last && !explained) {
       explained = true;
-      say(`${label(to)}, with today's words`);
+      say(captions ? caption(to) : `${label(to)}, with today's words`);
       hush(4000);
     } else hush();
   };
   wish = { rest: to };
-  say(label(to));
+  say(caption(to));
   if (!canCut()) {
     if (to !== current) change(to);
     put(stops[to].at);
@@ -372,7 +381,11 @@ export function hush(ms = 1200) {
   quiet = window.setTimeout(() => readout.removeAttribute('data-on'), ms);
 }
 
-export const label = (index: number) => `${stops[index].era} · ${stops[index].name}`;
+const label = (index: number) => `${stops[index].era} · ${stops[index].name}`;
+const caption = (index: number) => {
+  const { era } = stops[index];
+  return captions ? `${era} · ${captions[era]}` : label(index);
+};
 
 /** The year at a point on the axis, as a fraction. */
 function yearAt(p: number) {
@@ -428,7 +441,9 @@ function pullTo(p: number) {
   put(p);
   wish = wishAt(position);
   say(
-    'rest' in wish ? label(wish.rest) : String(Math.min(lastYear - 1, Math.floor(yearAt(position))))
+    'rest' in wish
+      ? caption(wish.rest)
+      : String(Math.min(lastYear - 1, Math.floor(yearAt(position))))
   );
   run();
 }
@@ -565,7 +580,7 @@ addEventListener('pointermove', event => {
   const { older } = swipe;
   wish = { older, seam: event.clientX / innerWidth };
   put(mix(stops[older].at, stops[older + 1].at, trip?.seam ?? (dx < 0 ? 1 : 0)));
-  say(label(dx < 0 ? older : older + 1));
+  say(caption(dx < 0 ? older : older + 1));
   run();
 });
 const release = (event: PointerEvent) => {
@@ -590,12 +605,8 @@ visualViewport?.addEventListener('resize', () =>
 
 // ── Loading ────────────────────────────────────────────────────────────────
 
-let warmed = false;
-/** Fetch the other eras' graphics once someone reaches for them. */
-function warm() {
-  if (warmed) return;
-  warmed = true;
-  dressUp();
+/** Fetch the graphics these stylesheets are going to ask for. */
+function fetchGraphics(sheets: Iterable<CSSStyleSheet>) {
   const urls = new Set<string>();
   const visit = (rules: CSSRuleList, base: string) => {
     for (const rule of rules) {
@@ -605,14 +616,23 @@ function warm() {
       if ('cssRules' in rule) visit(rule.cssRules as CSSRuleList, base);
     }
   };
-  for (const sheet of document.styleSheets) {
+  for (const sheet of sheets) {
     try {
       visit(sheet.cssRules, sheet.href ?? location.href);
     } catch {}
   }
-  for (const figure of document.querySelectorAll<HTMLElement>('[style*="--gif"]'))
-    urls.add(figure.style.getPropertyValue('--gif').slice(4, -1).replaceAll('"', ''));
   for (const url of urls) new Image().src = url;
+}
+
+let warmed = false;
+/** Get every other era ready once someone reaches for them. */
+function warm() {
+  if (warmed) return;
+  warmed = true;
+  dressUp();
+  fetchGraphics(document.styleSheets);
+  for (const figure of document.querySelectorAll<HTMLElement>('[style*="--gif"]'))
+    new Image().src = urlIn(figure.style.getPropertyValue('--gif'));
 }
 
 /** Only the era on screen holds up the first paint. The other stylesheets wait here. */
@@ -653,7 +673,7 @@ export function stopTeasing() {
 }
 
 /**
- * Under the demo the page already is 2001. Put 2026 back at once, so a tap or a
+ * Under the demo the page already is the other one. Put 2026 back at once, so a tap or a
  * swipe meets the page it was aimed at.
  */
 function leaveDemo() {
@@ -669,23 +689,27 @@ function scrolledPast() {
   stopTeasing();
   hush(0);
 }
-/** Once, say what the marker does, then show it: the page opens onto 2001 and closes again. */
+/** The year the page opens onto by itself. */
+const SHOWN = '2001' satisfies EraId;
+/** Once, say what the marker does, then show it: the page opens onto that year and closes again. */
 function tease() {
   let seen = true;
   try {
     seen = !!sessionStorage.getItem('teased');
   } catch {}
   if (seen || !canCut() || current !== last || document.body.dataset.page !== 'home') return;
-  const to = stops.findIndex(stop => stop.era === '2001');
+  const to = stops.findIndex(stop => stop.era === SHOWN);
   const hint = matchMedia('(pointer: coarse)').matches
     ? 'Swipe to go back in time'
-    : 'Drag me to see this site in 2001';
+    : `Drag me to see this site in ${SHOWN}`;
   addEventListener('scroll', scrolledPast, { once: true });
   teasing = window.setTimeout(() => {
     say(hint);
     teasing = window.setTimeout(() => {
       stopTeasing();
-      warm();
+      dressUp();
+      const skin = document.querySelector<HTMLLinkElement>(`[data-skin="${SHOWN}"]`);
+      if (skin?.sheet) fetchGraphics([skin.sheet]);
       tugged = true;
       depart(to);
       demo = trip;

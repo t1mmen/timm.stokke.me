@@ -1,4 +1,4 @@
-import type { Extras, Kit, Look } from '../look';
+import { isSmall, type Extras, type Kit, type Look } from '../look';
 import type { Part } from './2026/light/part';
 import { bake } from './2026/light/bake';
 import { grade } from './2026/light/grade';
@@ -11,8 +11,7 @@ import life from './2026/life';
 import { straw } from './2026/light/straw';
 
 const parts: Part[] = [river, life];
-/** A phone gets the same evening with fewer brush strokes. */
-const small = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 500;
+const small = isSmall();
 
 /** The same place, 28 years on: a low sun, wind, grass and the river. */
 export default {
@@ -22,13 +21,7 @@ export default {
   blurs: true,
   shadow: 2048,
   hide: ['grass', 'cliff', ...parts.flatMap(part => part.hide ?? [])],
-  shared: [
-    small ? '#define SMALL' : '',
-    river.river,
-    sky,
-    light,
-    ...parts.map(part => part.shared ?? ''),
-  ].join('\n'),
+  shared: [small ? '#define SMALL' : '', river.river, sky, light].join('\n'),
   sky: '',
   surface: matter,
   finish: grade,

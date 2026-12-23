@@ -1,5 +1,7 @@
 import type { Player } from '../../world/player';
-import { look, mix, smooth } from './flight';
+import { clamp, mix, soft } from '../../lib/math';
+import { TALL } from '../../world/player';
+import { look } from './flight';
 import type { Follower } from './follow';
 import * as moves from './moves';
 import { Pose, type Crowd } from './people';
@@ -113,7 +115,7 @@ export function makeFinale(
 
   const zucchini = (time: number, x: number, y: number) => {
     // Off his shoulder, down to the hull, and then it does what everybody hoped.
-    const t = smooth(Math.min(1, Math.max(0, (time - PLUG + 0.5) / 0.5)));
+    const t = soft(clamp((time - PLUG + 0.5) / 0.5));
     const since = Math.max(0, time - PLUG - 0.12);
     const spring = since ? 1 - Math.exp(-since * 7) * Math.cos(since * 21) : 0;
     const long = 1 + (GUN - 1) * spring;
@@ -138,7 +140,7 @@ export function makeFinale(
       for (const [i, s] of start.entries()) {
         const legs = followers[i]?.legs ?? you;
         s.x = legs.point[0];
-        s.y = legs.eye[1] - 50;
+        s.y = legs.eye[1] - TALL;
         s.z = legs.point[2];
         s.yaw = followers[i]?.yaw ?? you.yaw;
       }
@@ -186,14 +188,14 @@ export function makeFinale(
       last = time;
 
       // Up and over, to where the tank is seen from the side, and then to where they dance.
-      const over = smooth(Math.min(1, time / 1.7));
+      const over = soft(Math.min(1, time / 1.7));
       // Without the ride: the gun first, then a cut to the dancers.
       const near = Math.min(1, Math.max(0, (time - LEAVE) / (CLOSE - LEAVE)));
-      const close = calm ? aside : smooth(near);
+      const close = calm ? aside : soft(near);
       const drift = calm ? 0 : Math.sin(Math.max(0, time - LEAVE) * 0.4) * 14 * close;
       const arc = Math.sin(over * Math.PI) * 150;
       // Upright there is only room for the nose of the tank, until somebody is on top of it.
-      const top = portrait ? smooth(Math.min(1, Math.max(0, (time - 6.2) / 1.6))) : 1;
+      const top = portrait ? soft(clamp((time - 6.2) / 1.6)) : 1;
       const beside = mix(-172, portrait ? -98 : -150, top);
       look(
         you,

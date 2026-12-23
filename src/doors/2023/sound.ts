@@ -1,5 +1,7 @@
 /** Everything you hear on the line, made here. Nothing is a recording. */
 
+import { hertz, whiteNoise } from '../../lib/sound';
+
 const ROWS = [697, 770, 852, 941];
 const COLUMNS = [1209, 1336, 1477];
 export const KEYS = '123456789*0#';
@@ -12,8 +14,6 @@ export interface Beat {
   name?: string;
 }
 
-const hertz = (note: number) => 440 * 2 ** ((note - 69) / 12);
-
 export function wire(context: BaseAudioContext) {
   const master = new GainNode(context, { gain: 0.8 });
   const squash = new DynamicsCompressorNode(context, { threshold: -16, ratio: 5, release: 0.15 });
@@ -25,9 +25,7 @@ export function wire(context: BaseAudioContext) {
   const line = new GainNode(context, { gain: 1 });
   line.connect(floor).connect(roof).connect(master);
 
-  const noise = new AudioBuffer({ length: context.sampleRate * 2, sampleRate: context.sampleRate });
-  const grain = noise.getChannelData(0);
-  for (let i = 0; i < grain.length; i++) grain[i] = Math.random() * 2 - 1;
+  const noise = whiteNoise(context);
 
   const now = () => context.currentTime + 0.01;
 
@@ -381,7 +379,6 @@ export function music(sound: Sound, onBeat: (beat: Beat) => void) {
       if (level === 6) low.gain.setTargetAtTime(0.5, context.currentTime, 0.02);
       return level;
     },
-    fill,
     start() {
       if (timer) return;
       step = level = 0;

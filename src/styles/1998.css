@@ -263,7 +263,7 @@ html[data-era='1998'] {
       monospace;
   }
   pre {
-    background: #000 !important;
+    --astro-code-background: #000;
     color: #fff;
     --astro-code-foreground: #fff;
     --astro-code-token-comment: #a3a3a3;

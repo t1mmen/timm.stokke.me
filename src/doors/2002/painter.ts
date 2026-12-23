@@ -1,3 +1,4 @@
+import { build, faults } from '../../lib/gl';
 import type { Sheet, Sprite } from './sheet';
 
 const VERTEX = `#version 300 es
@@ -54,19 +55,9 @@ export type Painter = ReturnType<typeof createPainter>;
 /** Draws a list of sprites in one go. */
 export function createPainter(canvas: HTMLCanvasElement, sheet: Sheet, most: number) {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false })!;
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, VERTEX],
-    [gl.FRAGMENT_SHADER, fragment(sheet.size)],
-  ] as const) {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-    throw new Error(gl.getProgramInfoLog(program) ?? 'No shaders');
+  const program = build(gl, VERTEX, fragment(sheet.size));
+  const wrong = faults(gl, program);
+  if (wrong) throw new Error(wrong);
   gl.useProgram(program);
   const room = gl.getUniformLocation(program, 'room');
 

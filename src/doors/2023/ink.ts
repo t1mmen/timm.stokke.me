@@ -198,8 +198,8 @@ export function inkwell(canvas: HTMLCanvasElement, calm: boolean) {
   const end = { x: 0, y: 0 };
   let attached = false;
   let restless = 0;
-  /** Light running along the cord, 0 to 1, while two computers talk. */
-  let charge = 0;
+  /** Two computers are talking, and light runs along the cord. */
+  let charged = false;
   let clock = 0;
 
   /** What grows in from the edges while the music improves. */
@@ -471,14 +471,14 @@ export function inkwell(canvas: HTMLCanvasElement, calm: boolean) {
       ink.strokeStyle = colour;
       ink.stroke();
     }
-    if (!charge) return;
+    if (!charged) return;
     ink.lineWidth = 4;
     ink.strokeStyle = '#ffe07a';
     ink.beginPath();
     for (let i = 0; i < SAMPLES; i++) {
       // Packets, not a glow: short runs of cord light up and travel to the photo.
       const phase = (i / SAMPLES) * 9 + clock * 5.5;
-      const lit = (phase % 1) * charge > 0.72 && ((phase | 0) * 7) % 5 !== 0;
+      const lit = phase % 1 > 0.72 && ((phase | 0) * 7) % 5 !== 0;
       if (!lit || depth[i] < -0.12) continue;
       ink.moveTo(cx[i], cy[i]);
       ink.lineTo(cx[i + 1], cy[i + 1]);
@@ -625,8 +625,8 @@ export function inkwell(canvas: HTMLCanvasElement, calm: boolean) {
         py[i] = oy[i] = start.y + (end.y - start.y) * t;
       }
     },
-    charge(to: number) {
-      charge = to;
+    charge() {
+      charged = true;
     },
     /** The cord jumps, a little more in the middle. */
     nudge(force: number) {
@@ -694,7 +694,7 @@ export function inkwell(canvas: HTMLCanvasElement, calm: boolean) {
         growth !== grown ||
         open - bloom > 0.002 ||
         swaying > 0 ||
-        charge > 0 ||
+        charged ||
         slices.length > 0 ||
         canopy.length > 0 ||
         (attached && restless > 0)

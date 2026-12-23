@@ -128,7 +128,7 @@ export function createRack({
       const piece = pieces[i];
       if (!piece?.char || taken[i] || taken[carrier[i]] || !match(piece.char)) continue;
       const worth =
-        (piece.kind === 'tile' ? 900 : carrier[i] ? 800 : piece.font!.size * 10) -
+        (piece.kind === 'tile' ? 900 : carrier[i] ? 800 : piece.size! * 10) -
         y[i] * 0.02 -
         (mode[i] === Mode.Away ? 400 : 0);
       if (worth > most) [best, most] = [i, worth];
@@ -171,7 +171,7 @@ export function createRack({
     const size = LETTER * k;
     // The logo is set in black, and orange on a tile is hard to read.
     const glyph = sheet.glyph(own.char, `700 ${size}px ${FACE}`, '#000');
-    ratio[letter] = size / own.font!.size;
+    ratio[letter] = size / own.size!;
     const lying = Math.abs(Math.sin(turn)) > 0.9;
     const w = glyph?.inkW ?? own.w * 2 * ratio[letter];
     const h = glyph?.inkH ?? own.h * 2 * ratio[letter];
@@ -351,7 +351,6 @@ export function createRack({
     drop() {
       slots.splice(0).forEach(loosen);
     },
-    unstick,
     /** A sharper picture for a box that is about to be shown larger. */
     sharpen(i: number, times: number) {
       const { w, h, draw } = pieces[i]!;

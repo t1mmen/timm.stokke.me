@@ -4,6 +4,7 @@
  * All its full stops wake up. He fetches them, and at the bottom there is a use for them.
  */
 import type { Room } from '.';
+import { clamp, soft } from '../lib/math';
 import { company } from './2003/company';
 import { evening } from './2003/evening';
 import { readHands } from './2003/hands';
@@ -15,8 +16,7 @@ import { makeSound } from './2003/sound';
 import { crown, drawSprite, drawSprites, type Frame } from './2003/sprites';
 
 const root = document.documentElement;
-const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n));
-const smooth = (n: number) => clamp(n) ** 2 * (3 - 2 * clamp(n));
+const ease = (n: number) => soft(clamp(n));
 
 /** The canvas is this much taller than the window, both ways, so scrolling by hand stays glued. */
 const SPARE = 180;
@@ -672,7 +672,7 @@ export function enter({ stage, signal, calm }: Room) {
       // Up with the sun, past every sentence as it gets its dot back, and down to him again.
       const t = (clock - woke) / GLIDE;
       const low = level.height - innerHeight;
-      eye = low * (1 - smooth((t - 0.08) / 0.6)) + low * smooth((t - 0.78) / 0.22);
+      eye = low * (1 - ease((t - 0.08) / 0.6)) + low * ease((t - 0.78) / 0.22);
       scrollTo(0, Math.round(eye));
     } else if (looking) eye = scrollY;
     else {
@@ -742,7 +742,7 @@ export function enter({ stage, signal, calm }: Room) {
   function drawFall(dot: Dot, i: number, t: number, top: number) {
     const eased = t * t * (3 - 2 * t);
     const [x, y] = [stars[i * 2], stars[i * 2 + 1] + top];
-    ctx.globalAlpha = smooth((clock - woke) / 0.6);
+    ctx.globalAlpha = ease((clock - woke) / 0.6);
     ball(x + (dot.x - x) * eased, y + (dot.y - 2 - y) * t * t, 3 - t, RED);
     ctx.globalAlpha = 1;
   }
@@ -780,7 +780,7 @@ export function enter({ stage, signal, calm }: Room) {
       const t = (clock - dot.since) / FLIES;
       if (dot.place < 0 || t > 1) continue;
       const { x, y } = plotted.spot(dot.place);
-      const eased = smooth(t);
+      const eased = ease(t);
       ball(
         dot.x + (x - dot.x) * eased,
         dot.y + (y + top - dot.y) * eased - Math.sin(t * Math.PI) * 30,
@@ -794,7 +794,7 @@ export function enter({ stage, signal, calm }: Room) {
       if (dot.place < 0) continue;
       const age = clock - dot.since;
       const { x, y } = crowd.dot(level, dot.place);
-      const t = smooth(age / 0.4);
+      const t = ease(age / 0.4);
       let wave = Math.sin(clock * 5 - dot.place * 0.7) * 1.2;
       // Two of them try. It is not enough to stay up there.
       if (act === 'short' && dot.place < 2)
@@ -933,9 +933,9 @@ export function enter({ stage, signal, calm }: Room) {
     ctx.setTransform(scale, 0, 0, scale, 0, -canvasTop * scale);
     ctx.clearRect(0, canvasTop, level.width, canvasTall);
     ctx.imageSmoothingEnabled = true;
-    const day = 1 - smooth(dusk.night * 3);
+    const day = 1 - ease(dusk.night * 3);
     sunset.style.opacity = String(1 - day);
-    nightfall.style.opacity = String(smooth((dusk.night - 0.4) / 0.6));
+    nightfall.style.opacity = String(ease((dusk.night - 0.4) / 0.6));
     // The page goes under the graph, so what belongs to the page does too.
     ctx.save();
     ctx.beginPath();

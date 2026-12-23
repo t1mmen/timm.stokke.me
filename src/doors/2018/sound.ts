@@ -1,27 +1,17 @@
 /** Small dry noises, made here: ticks, pops, a creak, and one very large crash. */
+import { keepAwake, whiteNoise } from '../../lib/sound';
+
 export function createSound(signal: AbortSignal) {
   const audio = new AudioContext();
   const out = audio.createGain();
   const limit = audio.createDynamicsCompressor();
   out.gain.value = 0.5;
   out.connect(limit).connect(audio.destination);
-  const noise = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
-  const samples = noise.getChannelData(0);
-  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
-
-  const wake = () =>
-    audio.state === 'suspended' && !document.hidden && audio.resume().catch(() => {});
-  addEventListener('pointerdown', wake, { signal });
-  addEventListener('keydown', wake, { signal });
-  document.addEventListener(
-    'visibilitychange',
-    () => void (document.hidden ? audio.suspend().catch(() => {}) : audio.resume().catch(() => {})),
-    { signal }
-  );
-  signal.addEventListener('abort', () => {
-    out.gain.setTargetAtTime(0, audio.currentTime, 0.02);
-    setTimeout(() => audio.close().catch(() => {}), 120);
-  });
+  const noise = whiteNoise(audio);
+  /** Ends the last sounds of a show. After it, there is nothing to hear until the next one. */
+  let ending = 0;
+  const done = () => ending > 0;
+  const wake = keepAwake(audio, signal, { out, fade: 0.02, after: 120, done });
 
   let last = 0;
   /** Never more than a few at once, however busy it gets. */
@@ -89,6 +79,11 @@ export function createSound(signal: AbortSignal) {
   let step = 0;
 
   return {
+    again() {
+      clearTimeout(ending);
+      ending = 0;
+      wake();
+    },
     mute(quiet: boolean) {
       out.gain.value = quiet ? 0 : 0.5;
     },
@@ -138,6 +133,7 @@ export function createSound(signal: AbortSignal) {
     done() {
       hiss('bandpass', 2600, 2, 0.3, 0.07);
       setTimeout(() => audio.state === 'running' && hiss('bandpass', 3600, 2, 0.36, 0.13), 90);
+      ending = window.setTimeout(() => audio.state === 'running' && audio.suspend(), 600);
     },
     creak(much: number, pitch = 0) {
       const at = audio.currentTime;

@@ -5,6 +5,7 @@
  * seconds. Whatever moves in between is moved by `frame`.
  */
 import type { Room } from '.';
+import { clamp, mix, soft } from '../lib/math';
 import { catalogue, print, seconds, straw, type Art, type Spot } from './2018/art';
 import { createList } from './2018/list';
 import { createPile, type Slab } from './2018/pile';
@@ -13,9 +14,6 @@ import { createSound, type Sound } from './2018/sound';
 import { css } from './2018/style';
 import { createWorld, type Camera } from './2018/world';
 
-const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n));
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const soft = (t: number) => t * t * (3 - 2 * t);
 const swift = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (2 - 2 * t) ** 4 / 2);
 const any = (spread: number) => (Math.random() - 0.5) * 2 * spread;
 
@@ -48,7 +46,7 @@ interface Job {
   takes: number;
 }
 
-export function enter({ stage, signal, from, calm }: Room) {
+export function enter({ stage, exit, signal, from, calm }: Room) {
   const make = <K extends keyof HTMLElementTagNameMap>(tag: K, name: string) => {
     const el = document.createElement(tag);
     el.className = name;
@@ -397,9 +395,8 @@ export function enter({ stage, signal, from, calm }: Room) {
   function untempt() {
     waiting = false;
     if (document.activeElement === line)
-      exit()?.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
+      exit.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
   }
-  const exit = () => document.querySelector<HTMLElement>('.leave');
 
   function* hold(): Show {
     yield 0.5;
@@ -696,10 +693,9 @@ export function enter({ stage, signal, from, calm }: Room) {
     for (const { el } of hands.splice(0)) el.remove();
     page.inert = false;
     // This is the page. There is nothing to go back to.
-    const out = exit()!;
-    if (document.activeElement === out)
+    if (document.activeElement === exit)
       door.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
-    out.hidden = true;
+    exit.hidden = true;
     spoken.textContent = 'All of it fell off. The page is as it was, and one box is ticked.';
   }
 
@@ -835,6 +831,7 @@ export function enter({ stage, signal, from, calm }: Room) {
   let next = 0;
   let over = false;
   let before = 0;
+  let handle = 0;
   function begin() {
     pile.reset();
     site.clear();
@@ -848,18 +845,21 @@ export function enter({ stage, signal, from, calm }: Room) {
     shake = sway = swayX = swayY = next = closed = truce = 0;
     waiting = false;
     touched = badge = undefined;
-    exit()!.hidden = false;
+    exit.hidden = false;
     door.removeAttribute('data-done');
     world?.draw(pile.slabs, camera, 0, 0);
     page.inert = true;
     script = calm ? stills() : show();
+    sound?.again();
+    cancelAnimationFrame(handle);
+    handle = requestAnimationFrame(frame);
   }
   function frame(now: number) {
-    if (signal.aborted) return;
-    requestAnimationFrame(frame);
+    // Whoever starts it again asks for the next frame.
+    if (signal.aborted || over) return;
+    handle = requestAnimationFrame(frame);
     const dt = Math.min(0.034, (now - before) / 1000 || 0);
     before = now;
-    if (over) return;
     clock += dt;
     next -= dt;
     while (next <= 0 && !over) {
@@ -989,5 +989,4 @@ export function enter({ stage, signal, from, calm }: Room) {
     world?.end();
   });
   begin();
-  requestAnimationFrame(frame);
 }

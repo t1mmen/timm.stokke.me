@@ -33,6 +33,8 @@ float lamp(vec3 p, vec3 n, vec3 at, float reach) {
   return part * part * (dot(n, to / away) * 0.6 + 0.5);
 }
 float far(float distance) { return 1.0 - exp(-pow(distance / 3300.0, 1.35)); }
+/** What the sky adds: 1 for what faces straight up. */
+vec3 skylight(float up) { return mix(vec3(0.52, 0.39, 0.42), vec3(0.50, 0.49, 0.78), up); }
 `;
 
 const sky = /* glsl */ `
@@ -103,7 +105,7 @@ vec3 surface(Surface s) {
   // What faces the low sun gets it all. Flat sand is only grazed, and would look dull.
   float sun = (s.normal.y > 0.6 ? 0.30 + facing * 0.9 : pow(facing, 0.7)) * step(0.001, facing);
   sun *= sunlight(s.position, s.normal) * smoothstep(0.02, 0.25, open);
-  vec3 above = mix(vec3(0.52, 0.39, 0.42), vec3(0.50, 0.49, 0.78), s.normal.y * 0.5 + 0.5);
+  vec3 above = skylight(s.normal.y * 0.5 + 0.5);
   vec3 sum = above * open * 0.92 + GOLD * sun * 1.55
     + LAMP * lamps * flicker(s.position) + vec3(0.125, 0.098, 0.088);
   float inside = indoors(s.position);

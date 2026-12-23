@@ -1,15 +1,6 @@
+import { halfAngle } from '../../../lens';
 import type { Frame, Layer } from '../../../look';
 import type { Texture } from '../../../gl';
-
-/** The same numbers on every visit: his jungle must not move about between two looks at it. */
-export function dice(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let n = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    n = (n + Math.imul(n ^ (n >>> 7), 61 | n)) ^ n;
-    return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /**
  * Many copies of one thing standing about, x y z and a number of your own each. Every frame
@@ -75,7 +66,7 @@ const edge = [0, 0];
 /** Cosine and sine of the angle from the middle of the picture to its corner. */
 function lens({ width, height }: Frame) {
   const aspect = width / height;
-  const corner = Math.atan(Math.tan(aspect < 1 ? 0.78 : 0.6) * Math.hypot(1, aspect));
+  const corner = Math.atan(Math.tan(halfAngle(aspect)) * Math.hypot(1, aspect));
   edge[0] = Math.cos(corner);
   edge[1] = Math.sin(corner);
   return edge;

@@ -1,4 +1,5 @@
 /** Draws the canyon and everything hung in it. Nothing here knows what the page is. */
+import { build } from '../../lib/gl';
 import { WALLS, cutRock, type Rock } from './cut';
 import { blend, grow, mat, shift, times, type Mat } from './matrix';
 import { PICTURE, frameAt, half } from './path';
@@ -76,22 +77,8 @@ export function survey(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
   if (!gl) return;
   const quietly = gl.getExtension('KHR_parallel_shader_compile');
-  const make = ([vertex, fragment]: string[]) => {
-    const program = gl.createProgram();
-    for (const [type, source] of [
-      [gl.VERTEX_SHADER, vertex],
-      [gl.FRAGMENT_SHADER, fragment],
-    ] as const) {
-      const shader = gl.createShader(type)!;
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      gl.attachShader(program, shader);
-    }
-    gl.linkProgram(program);
-    return program;
-  };
   const programs = Object.fromEntries(
-    Object.entries(SOURCES).map(([name, source]) => [name, make(source)])
+    Object.entries(SOURCES).map(([name, [vertex, fragment]]) => [name, build(gl, vertex, fragment)])
   ) as Record<Name, WebGLProgram>;
   return {
     gl,

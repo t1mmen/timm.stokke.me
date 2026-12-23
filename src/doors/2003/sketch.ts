@@ -2,10 +2,10 @@
  * Every dot he fetches is also plotted on the graph, in the flat years, joined up
  * like a puzzle for children. By the tenth it has ears.
  */
+import { clamp } from '../../lib/math';
 import { STILL, type Dog } from './marley';
 import { drawLines, FACE, NOSE, ORDER, starAt, STARS } from './sky';
 
-const clamp = (n: number) => Math.min(1, Math.max(0, n));
 /** How long a dot is on its way here. */
 export const FLIES = 0.55;
 

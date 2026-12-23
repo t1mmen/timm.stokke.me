@@ -279,10 +279,6 @@ export function look(
     out.pitch = -my * 4;
   }
 }
-export const smooth = (a: number, b: number, n: number) => {
-  const t = Math.min(1, Math.max(0, (n - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
 
 /** Where on the page to be to see a piece, for those who tab through it. */
 export function whereIs(p: Piece, level: number, room: Room3d) {

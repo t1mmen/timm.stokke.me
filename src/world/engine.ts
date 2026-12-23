@@ -5,7 +5,8 @@
 import type { EraId } from '../data/eras';
 import type { Player } from './player';
 import type { WorldMap } from './map';
-import type { Extras, Frame, Kit, Layer, Look } from './look';
+import { halfAngle } from './lens';
+import { isSmall, type Extras, type Frame, type Kit, type Layer, type Look } from './look';
 import { Mesh, Program, texture, units, type Texture } from './gl';
 import * as glsl from './glsl';
 
@@ -105,7 +106,7 @@ export class Engine {
       map,
       calm,
       signal,
-      small: matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 500,
+      small: isSmall(),
       texture: paint => texture(gl, paint),
       rest: () =>
         new Promise(done =>
@@ -219,20 +220,17 @@ export class Engine {
     const finish = program(glsl.screenVertex, `${look.finish ?? glsl.asIs}${glsl.finishFragment}`, [
       'aCorner',
     ]);
-    const pieces: Piece[] = [];
-    for (const layer of extras.layers ?? []) {
-      pieces.push({
-        layer,
-        program: program(layer.vertex, layer.fragment, Object.keys(layer.attributes)),
-        mesh: new Mesh(gl, layer),
-      });
-      if (pieces.length % 3 === 0) await kit.rest();
-    }
-    const props = (this.props?.(era, look, kit) ?? []).map(layer => ({
+    const made = (layer: Layer): Piece => ({
       layer,
       program: program(layer.vertex, layer.fragment, Object.keys(layer.attributes)),
       mesh: new Mesh(gl, layer),
-    }));
+    });
+    const pieces: Piece[] = [];
+    for (const layer of extras.layers ?? []) {
+      pieces.push(made(layer));
+      if (pieces.length % 3 === 0) await kit.rest();
+    }
+    const props = (this.props?.(era, look, kit) ?? []).map(made);
     for (const each of [world, shade, sky, finish, ...pieces.map(piece => piece.program)])
       await each.ready(kit.signal);
     // A sign that won't compile in one era is no reason to lose the era.
@@ -651,8 +649,7 @@ function aim(
   view[13] = -(ux * eye[0] + uy * eye[1] + uz * eye[2]);
   view[14] = ahead[0] * eye[0] + ahead[1] * eye[1] + ahead[2] * eye[2];
   view[15] = 1;
-  // A phone held upright would see a slit. It gets a taller view instead.
-  const zoom = 1 / Math.tan(aspect < 1 ? 0.78 : 0.6);
+  const zoom = 1 / Math.tan(halfAngle(aspect));
   lens[0] = (zoom / aspect) * fitX;
   lens[5] = zoom * fitY;
   lens[8] = 1 - fitX;

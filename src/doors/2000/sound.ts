@@ -3,12 +3,13 @@
  * who mumble, and a tune they carry between them: every hostage who follows you brings
  * an instrument, and it stops dead when you do.
  */
+import { hertz, whiteNoise } from '../../lib/sound';
+
 const TEMPO = 112;
 /** An eighth note, in seconds. */
 const EIGHTH = 60 / TEMPO / 2;
 export const BEAT = EIGHTH * 2;
 
-const note = (n: number) => 440 * 2 ** ((n - 69) / 12);
 const [Am, Dm, E, F] = [
   [45, 40, 57, 60, 64],
   [50, 45, 57, 62, 65],
@@ -64,9 +65,7 @@ export function createSound(signal: AbortSignal) {
     const soft = new DynamicsCompressorNode(audio, { threshold: -18, ratio: 5 });
     out = new GainNode(audio, { gain: muted ? 0 : 0.7 });
     out.connect(soft).connect(audio.destination);
-    noise = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
-    const data = noise.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    noise = whiteNoise(audio);
 
     const hiss = (low: number, q: number, type: BiquadFilterType) => {
       const source = new AudioBufferSourceNode(audio!, { buffer: noise, loop: true });
@@ -135,7 +134,7 @@ export function createSound(signal: AbortSignal) {
     type: OscillatorType,
     vibrato = 0
   ) => {
-    const voice = new OscillatorNode(audio!, { type, frequency: note(pitch) });
+    const voice = new OscillatorNode(audio!, { type, frequency: hertz(pitch) });
     const gain = new GainNode(audio!, { gain: 0 });
     gain.gain.setValueAtTime(0, at);
     gain.gain.linearRampToValueAtTime(loud, at + (vibrato ? 0.05 : 0.012));
@@ -146,8 +145,8 @@ export function createSound(signal: AbortSignal) {
       shake.connect(new GainNode(audio!, { gain: vibrato })).connect(voice.frequency);
       shake.start(at);
       shake.stop(at + length);
-      voice.frequency.setValueAtTime(note(pitch) * 0.95, at);
-      voice.frequency.exponentialRampToValueAtTime(note(pitch), at + 0.06);
+      voice.frequency.setValueAtTime(hertz(pitch) * 0.95, at);
+      voice.frequency.exponentialRampToValueAtTime(hertz(pitch), at + 0.06);
     }
     voice.connect(gain).connect(to);
     voice.start(at);

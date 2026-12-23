@@ -1,13 +1,15 @@
 /** On the 2026 pages, point at a photo or a post and the time strip shows the day it is from. */
-import { NOW } from '../data/eras';
+import type { EraId } from '../data/eras';
 import { hush, say } from './time-machine';
 
 const root = document.documentElement;
+/** Belongs to this design, also when a newer one comes along. */
+const ERA = '2026' satisfies EraId;
 const day = { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' } as const;
 const items = 'main li[style*="--at"]';
 const shows = new Map<Element, () => void>();
 const byMouse = (event: PointerEvent) => event.pointerType === 'mouse';
-const isHere = () => root.dataset.era === NOW && !root.dataset.room;
+const isHere = () => root.dataset.era === ERA && !root.dataset.room;
 
 /** Back from behind the door, the page slides under a hand that has not moved yet. */
 let resting = false;
@@ -45,7 +47,7 @@ addEventListener('pointermove', event => {
 
 /** The room behind the door moves the readout to the marker, where a photo's date would be a lie. */
 new MutationObserver(() => {
-  if (root.dataset.era !== NOW) return;
+  if (root.dataset.era !== ERA) return;
   if (!root.dataset.room) return shows.get(document.querySelector('[data-open]')!)?.();
   resting = true;
   hush(0);

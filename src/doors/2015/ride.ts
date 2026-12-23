@@ -1,7 +1,8 @@
 /** The camera: through the canyon, and in front of the page before and after. */
 import { FIRST_WALL, wallAt } from './canyon';
 import { WALLS } from './cut';
-import { smooth, type Room3d, type View } from './levels';
+import { smooth } from '../../lib/math';
+import type { Room3d, View } from './levels';
 import { identity, mat, shift, times, turn, type Mat } from './matrix';
 import { EDGE, EYE, FRUIT, PICTURE, frameAt, half } from './path';
 

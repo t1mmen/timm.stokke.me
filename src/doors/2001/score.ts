@@ -2,6 +2,8 @@
  * The music. A 2001 homepage would have borrowed a trance loop, so this one plays
  * its own: 140 to the minute, F minor, no samples. `score` writes one beat at a time.
  */
+import { hertz, whiteNoise } from '../../lib/sound';
+
 export const BPM = 140;
 export const BEAT = 60 / BPM;
 
@@ -60,12 +62,8 @@ const TUNES = [
   [73, 0, 0, 72, 0, 0, 68, 0, 77, 0, 75, 0, 72, 0, 70, 0],
 ];
 
-const pitch = (note: number) => 440 * 2 ** ((note - 69) / 12);
-
 export function band(ctx: BaseAudioContext, out: AudioNode) {
-  const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-  const grain = noise.getChannelData(0);
-  for (let i = 0; i < grain.length; i++) grain[i] = Math.random() * 2 - 1;
+  const noise = whiteNoise(ctx);
 
   const hall = ctx.createBuffer(2, ctx.sampleRate * 1.2, ctx.sampleRate);
   for (let side = 0; side < 2; side++) {
@@ -169,8 +167,8 @@ export function band(ctx: BaseAudioContext, out: AudioNode) {
     const low = filter('lowpass', 220, 9, fall(at, 0.42, BEAT * 0.27, tuned));
     low.frequency.setValueAtTime(260 + 2600 * bright, at);
     low.frequency.exponentialRampToValueAtTime(160, at + BEAT * 0.24);
-    tone('sawtooth', pitch(note), at, BEAT * 0.28, low);
-    tone('square', pitch(note - 12), at, BEAT * 0.28, low);
+    tone('sawtooth', hertz(note), at, BEAT * 0.28, low);
+    tone('square', hertz(note - 12), at, BEAT * 0.28, low);
   };
   const stab = (at: number, notes: number[], length: number, loud = 1) => {
     const low = filter('lowpass', 900, 2, fall(at, 0.13 * loud, length, tuned, 0.004));
@@ -178,20 +176,20 @@ export function band(ctx: BaseAudioContext, out: AudioNode) {
     low.frequency.exponentialRampToValueAtTime(700, at + length);
     low.connect(reverb);
     for (const note of notes)
-      for (const detune of [-13, 0, 12]) tone('sawtooth', pitch(note), at, length, low, detune);
+      for (const detune of [-13, 0, 12]) tone('sawtooth', hertz(note), at, length, low, detune);
   };
   const pluck = (at: number, note: number, loud = 1) => {
     const low = filter('lowpass', 2000, 4, fall(at, 0.055 * loud, 0.24, tuned));
     low.frequency.setValueAtTime(5200, at);
     low.frequency.exponentialRampToValueAtTime(600, at + 0.2);
     low.connect(echo);
-    tone('sawtooth', pitch(note), at, 0.25, low, -7);
-    tone('sawtooth', pitch(note), at, 0.25, low, 8);
+    tone('sawtooth', hertz(note), at, 0.25, low, -7);
+    tone('sawtooth', hertz(note), at, 0.25, low, 8);
   };
   const lead = (at: number, note: number, length: number) => {
     const low = filter('lowpass', 4200, 1, fall(at, 0.05, length, tuned, 0.01));
     low.connect(echo);
-    for (const detune of [-15, -5, 6, 14]) tone('sawtooth', pitch(note), at, length, low, detune);
+    for (const detune of [-15, -5, 6, 14]) tone('sawtooth', hertz(note), at, length, low, detune);
   };
   const pad = (at: number, notes: number[], length: number, loud = 1) => {
     const swell = gain(0, tuned);
@@ -201,7 +199,7 @@ export function band(ctx: BaseAudioContext, out: AudioNode) {
     swell.gain.linearRampToValueAtTime(0, at + length);
     const low = filter('lowpass', 1100, 0.7, swell);
     for (const note of notes)
-      for (const detune of [-9, 9]) tone('sawtooth', pitch(note), at, length, low, detune);
+      for (const detune of [-9, 9]) tone('sawtooth', hertz(note), at, length, low, detune);
   };
   const rise = (at: number, length: number) => {
     const swell = gain(0, drums);
@@ -228,7 +226,7 @@ export function band(ctx: BaseAudioContext, out: AudioNode) {
     body.frequency.exponentialRampToValueAtTime(50, at + 0.1);
   };
   const blip = (at: number, note: number, loud = 1) =>
-    tone('square', pitch(note), at, 0.05, fall(at, 0.05 * loud, 0.045, drums));
+    tone('square', hertz(note), at, 0.05, fall(at, 0.05 * loud, 0.045, drums));
   const cock = (at: number) => {
     for (const [late, hz] of [
       [0, 2300],
@@ -387,5 +385,5 @@ export function band(ctx: BaseAudioContext, out: AudioNode) {
       for (let i = 0; i < 4; i++) blip(at(n + i / 4), 101, 0.25);
   }
 
-  return { score, shot, blip };
+  return { score, shot };
 }

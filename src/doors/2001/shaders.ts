@@ -130,7 +130,6 @@ uniform vec4 uTime; // lands at, beats between letters, breaks at, how far it fa
 uniform vec3 uFrom;
 uniform float uWrap;
 uniform float uGrow;
-uniform float uFlat;
 uniform float uNow;
 out vec2 vSpot;
 flat out vec4 vEdge;
@@ -143,7 +142,6 @@ vec4 hang(vec3 p) {
     p = vec3(sin(a), 0, cos(a)) * (uWrap + p.z) + vec3(0, p.y, 17.0 - uWrap);
   }
   p = turn(vec3(1, 0, 0), uTilt.x) * turn(vec3(0, 1, 0), uTilt.y) * p + uAt;
-  if (uFlat > 0.0) p = vec3(p.x + p.y * 0.12, 0.02, p.z + p.y * 0.3);
   return uView * vec4(p, 1);
 }
 const vec2 CORNER[6] = vec2[6](vec2(-0.5), vec2(0.5, -0.5), vec2(0.5), vec2(-0.5), vec2(0.5), vec2(-0.5, 0.5));
@@ -190,13 +188,11 @@ uniform vec3 uFill;
 uniform vec3 uSide;
 uniform vec3 uInk;
 uniform float uWidth;
-uniform float uFlat;
 in vec2 vSpot;
 flat in vec4 vEdge;
 flat in vec2 vFace;
 out vec4 color;
 void main() {
-  if (uFlat > 0.0) { color = vec4(uInk, 1); return; }
   vec2 px = max(fwidth(vSpot), vec2(1e-5));
   vec4 gap = vec4((vSpot + 0.5) / px, (0.5 - vSpot) / px).xzyw;
   gap += (1.0 - vEdge) * 1e4;
@@ -276,7 +272,6 @@ uniform float uCalm;
 uniform vec4 uShots[SHOTS]; // who, when, when he is back, how many already stand on him
 out vec2 vSpot;
 flat out vec2 vFire;
-flat out float vId;
 void main() {
   float id = float(gl_InstanceID);
   float age = uSince - log2(id + 1.0);
@@ -326,14 +321,12 @@ void main() {
   float turnOf = floor(uBeat * 4.0);
   float gun = hash(id * 3.1 + turnOf * 0.77);
   vFire = vec2(gun < uFire ? 1.0 - fract(uBeat * 4.0) * 0.8 : 0.0, gun * 7919.0);
-  vId = id;
   gl_Position = uView * vec4(p, 1);
 }`,
   `${HEAD}${STAR}
 uniform sampler2D uHim;
 in vec2 vSpot;
 flat in vec2 vFire;
-flat in float vId;
 out vec4 color;
 void main() {
   vec4 him = texture(uHim, vSpot);

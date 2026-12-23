@@ -12,7 +12,7 @@ const button = document.querySelector<HTMLButtonElement>('.door')!;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const era = () => root.dataset.era as EraId;
 
-let open: { room: Room; close: AbortController; exit: HTMLElement; held?: Element } | undefined;
+let open: { room: Room; close: AbortController; held?: Element } | undefined;
 
 const here = () => new URL(location.href);
 const isInside = () => here().searchParams.has('in');
@@ -33,6 +33,7 @@ async function enter(thing: Element, asNewStep = true) {
   const room: Room = {
     era: id,
     stage,
+    exit,
     signal: close.signal,
     from: thing.getBoundingClientRect(),
     calm: calm.matches,
@@ -40,7 +41,7 @@ async function enter(thing: Element, asNewStep = true) {
   };
   // Safari does not focus a button that is clicked.
   const focused = document.activeElement;
-  open = { room, close, exit, held: focused && focused !== document.body ? focused : thing };
+  open = { room, close, held: focused && focused !== document.body ? focused : thing };
   if (asNewStep) {
     const url = here();
     url.searchParams.set('in', '');
@@ -66,11 +67,11 @@ async function enter(thing: Element, asNewStep = true) {
 /** Put everything back. The address follows, unless it already led here. */
 function shut() {
   if (!open) return;
-  const { room, close, exit, held } = open;
+  const { room, close, held } = open;
   open = undefined;
   close.abort();
   room.stage.remove();
-  exit.remove();
+  room.exit.remove();
   page.inert = false;
   delete root.dataset.room;
   root.removeAttribute('data-opening');
@@ -112,7 +113,7 @@ addEventListener('popstate', () => {
 });
 // Moving on in time leaves every room but the one that is the same place in every year.
 root.addEventListener('erachange', () => {
-  if (!open || open.room.stage.isConnected === false || root.dataset.room === 'world') return;
+  if (!open || root.dataset.room === 'world') return;
   shut();
   forget();
 });

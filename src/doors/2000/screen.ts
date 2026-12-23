@@ -1,4 +1,5 @@
 import type { Room } from '..';
+import { thumbstick } from '../../world/controls';
 
 /** The words on the glass. Plain bold Verdana with a hard shadow, as on the page outside. */
 const style = /* css */ `
@@ -11,24 +12,7 @@ const style = /* css */ `
   user-select: none;
   -webkit-user-select: none;
 }
-.stick {
-  position: fixed;
-  top: -56px;
-  left: -56px;
-  width: 112px;
-  height: 112px;
-  border: 2px solid #fff8;
-  border-radius: 50%;
-  pointer-events: none;
-}
-.stick::after {
-  content: '';
-  position: absolute;
-  inset: 34px;
-  border-radius: 50%;
-  background: #fffb;
-  translate: calc(var(--side) * 48px) calc(var(--ahead) * -48px);
-}
+${thumbstick}
 .glass {
   position: absolute;
   inset: 0 0 var(--strip);

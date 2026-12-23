@@ -148,7 +148,7 @@ html[data-era='2001'] {
   .sound {
     position: absolute;
     /* The door knows how tall the time strip is today. */
-    bottom: calc(var(--strip, 108px) + 12px);
+    bottom: calc(var(--strip) + 12px);
     cursor: pointer;
   }
   .skip {
@@ -326,7 +326,7 @@ html[data-era='2001'] {
   }
   pre {
     padding: 10px;
-    background: #fff !important;
+    --astro-code-background: #fff;
     border: 1px solid #000;
     --astro-code-foreground: #000;
     --astro-code-token-comment: #666;

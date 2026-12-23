@@ -1,6 +1,7 @@
 import type { Kit, Layer } from '../../../look';
 import { matter } from '../light/matter';
-import { dice, HIGH, LOW, river, smooth } from './course';
+import { dice, smooth } from '../../../../lib/math';
+import { HIGH, LOW, river } from './course';
 
 interface Stone {
   x: number;

@@ -3,6 +3,7 @@
  * stacked they bend together like one mast. Once loose, each is a card on its own:
  * it tumbles, bounces off the floor and slides whichever way is down on the screen.
  */
+import { clamp } from '../../lib/math';
 import type { Art } from './art';
 import type { Part } from './site';
 
@@ -64,7 +65,6 @@ const THICK = 9;
 const CELL = 24;
 const PANE = 36;
 const GRAVITY = 2300;
-const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n));
 const any = (spread: number) => (Math.random() - 0.5) * 2 * spread;
 
 export function createPile(wide: number, tall: number, screen: number, most: number) {

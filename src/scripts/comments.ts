@@ -1,16 +1,16 @@
 // Giscus is someone else's code, so it loads only when a reader gets near it.
-export {};
+import type { EraId } from '../data/eras';
 
 const box = document.querySelector<HTMLElement>('.comments')!;
 const root = document.documentElement;
 
-const THEMES: Record<string, string> = {
+const THEMES: Partial<Record<EraId, string>> = {
   '1998': 'transparent_dark',
   '2002': 'transparent_dark',
   '2023': 'preferred_color_scheme',
   '2026': 'preferred_color_scheme',
 };
-const theme = () => THEMES[root.dataset.era ?? ''] ?? 'light';
+const theme = () => THEMES[root.dataset.era as EraId] ?? 'light';
 
 new IntersectionObserver(
   ([entry], observer) => {

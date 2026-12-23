@@ -2,6 +2,7 @@
  * Every pop-up is a slab: a rounded, slightly thick card with its picture on top.
  * Seen from straight above they are a flat page. Seen from anywhere else they are a building.
  */
+import { build, faults } from '../../lib/gl';
 import { print, seconds, WAYS, type Art } from './art';
 import type { Slab } from './pile';
 
@@ -146,20 +147,10 @@ void main() {
   colour = vec4(c, 1.0) * there;
 }`;
 
-function program(gl: WebGL2RenderingContext, vs: string, fs: string) {
-  const made = gl.createProgram()!;
-  for (const [kind, source] of [
-    [gl.VERTEX_SHADER, vs],
-    [gl.FRAGMENT_SHADER, fs],
-  ] as const) {
-    const shader = gl.createShader(kind)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(made, shader);
-  }
-  gl.linkProgram(made);
-  if (!gl.getProgramParameter(made, gl.LINK_STATUS))
-    throw new Error(gl.getProgramInfoLog(made) ?? 'shader');
+function program(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
+  const made = build(gl, vertex, fragment);
+  const wrong = faults(gl, made);
+  if (wrong) throw new Error(wrong);
   return made;
 }
 
@@ -664,7 +655,6 @@ export function createWorld(canvas: HTMLCanvasElement, arts: Art[], most: number
     onPage,
     pick,
     ahead,
-    paint,
     paintNext,
     /** From here on the pop-ups can be seen from far away. */
     ready: () => shrinkable(0),

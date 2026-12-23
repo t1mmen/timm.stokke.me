@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import { on } from '../lib/axis';
+import { longDate } from '../lib/dates';
+
+interface Props {
+  /** Of the heading above them. The posts' own are one lower. */
+  level: 1 | 2;
+}
+const { level } = Astro.props;
+const Heading = `h${level}` as const;
+const Title = `h${level + 1}` as 'h2' | 'h3';
+const posts = (await getCollection('blog')).sort(
+  (a, b) => +b.data.publishedAt - +a.data.publishedAt
+);
+---
+
+<section class="writing">
+  <Heading>I wrote some words</Heading>
+  <ul>
+    {posts.map(({ id, data }) => (
+      <li style={on(data.publishedAt)} data-year={data.publishedAt.getUTCFullYear()}>
+        <Title>
+          <a href={`/blog/${id}`}>{data.title}</a>
+        </Title>
+        <p>{data.summary}</p>
+        <time datetime={data.publishedAt.toISOString()}>{longDate(data.publishedAt)}</time>
+      </li>
+    ))}
+  </ul>
+</section>

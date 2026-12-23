@@ -3,6 +3,7 @@
  * whole at every stage, and the next stage is let in through a growing hole.
  */
 import portraitUrl from '../../assets/eras/2015/timm.jpg?url';
+import { loadImage } from '../../lib/image';
 import { block, button, wash, write } from './art';
 
 export interface Part {
@@ -19,13 +20,6 @@ export interface Part {
 const INK = '#1f1d3d';
 const GREY = '#77758f';
 const WIRE = '#b9b9c6';
-
-async function picture(url: string) {
-  const image = new Image();
-  image.src = url;
-  await image.decode();
-  return image;
-}
 
 /** Fill a box with a picture, holding on to the part of it that matters. */
 function cover(
@@ -68,7 +62,7 @@ export function createSite(canvas: HTMLCanvasElement, wide: number, tall: number
   const pictures: Record<string, HTMLImageElement | undefined> = {};
   const fetchPicture = (name: string, url?: string) =>
     url &&
-    picture(url).then(
+    loadImage(url).then(
       image => {
         pictures[name] = image;
         // It may have arrived after its turn.

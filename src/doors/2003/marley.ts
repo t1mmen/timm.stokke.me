@@ -3,6 +3,7 @@
  * her head, over her whole muzzle, down her chest. Drawn as one shape, whatever she does.
  * Up in the sky she is smooth. Down here she is made of the same pixels as everyone else.
  */
+import { mix } from '../../lib/math';
 import { PIXEL } from './sprites';
 
 export type Point = readonly [x: number, y: number];
@@ -44,8 +45,6 @@ export const STILL: Dog = {
 };
 /** The middle of her is 0 and the ground is this. */
 export const GROUND = 111;
-
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Her neck, shoulders and seat, clockwise from under her left ear. Sitting, then standing. */
 const TORSO: readonly (readonly [sit: Point, stand: Point])[] = [

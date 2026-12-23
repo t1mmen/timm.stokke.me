@@ -1,12 +1,6 @@
 ---
-import { getCollection } from 'astro:content';
+import Posts from '../../components/Posts.astro';
 import Base from '../../layouts/Base.astro';
-import { on } from '../../lib/axis';
-import { longDate } from '../../lib/dates';
-
-const posts = (await getCollection('blog')).sort(
-  (a, b) => +b.data.publishedAt - +a.data.publishedAt
-);
 ---
 
 <Base
@@ -14,20 +8,7 @@ const posts = (await getCollection('blog')).sort(
   title="Blog"
   description="Read my thoughts on software development, design, and more."
 >
-  <section class="writing">
-    <h1>I wrote some words</h1>
-    <ul>
-      {posts.map(({ id, data }) => (
-        <li style={on(data.publishedAt)} data-year={data.publishedAt.getUTCFullYear()}>
-          <h2>
-            <a href={`/blog/${id}`}>{data.title}</a>
-          </h2>
-          <p>{data.summary}</p>
-          <time datetime={data.publishedAt.toISOString()}>{longDate(data.publishedAt)}</time>
-        </li>
-      ))}
-    </ul>
-  </section>
+  <Posts level={1} />
 </Base>
 
 <script>

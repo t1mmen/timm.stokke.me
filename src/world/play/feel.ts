@@ -1,8 +1,8 @@
 import type { World } from '..';
+import { JUMP, RADIUS, SPEED } from '../player';
 import type { Ground, Sound } from './sound';
 
 const STRIDE = 92;
-const JUMP = 290;
 
 /** What a body adds to a moving point: steps, a dip after a jump, and a jump that forgives. */
 export function body({ player, engine, onFrame }: World, sound: Sound | undefined, calm: boolean) {
@@ -20,7 +20,7 @@ export function body({ player, engine, onFrame }: World, sound: Sound | undefine
     if (player.sunk > 8) return 'water';
     const [x, y, z] = player.point;
     const { ground } = engine.map;
-    if (y - 16 - ground.at(x, z) > 14) return 'wood';
+    if (y - RADIUS - ground.at(x, z) > 14) return 'wood';
     const cell =
       Math.floor((z - engine.map.low[2]) / ground.cell) * ground.width +
       Math.floor((x - engine.map.low[0]) / ground.cell);
@@ -53,7 +53,7 @@ export function body({ player, engine, onFrame }: World, sound: Sound | undefine
       sound?.step(on(), 0.2 + Math.random() * 0.06);
     }
     if (calm) return;
-    sway += ((grounded ? Math.min(1, speed / 300) : 0) - sway) * Math.min(1, lapse * 7);
+    sway += ((grounded ? Math.min(1, speed / SPEED) : 0) - sway) * Math.min(1, lapse * 7);
     const step = (player.walked / STRIDE) * Math.PI;
     const side = Math.cos(step) * 1.1 * sway;
     // A damped spring for the knees.

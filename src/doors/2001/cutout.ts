@@ -1,3 +1,4 @@
+import { loadImage } from '../../lib/image';
 import photo from '../../assets/eras/2001/intro.jpg?url';
 
 /** Where things are in intro.jpg, in its own pixels. */
@@ -32,9 +33,7 @@ const SCALE = 2;
  * can be reached from the edge, so no second image has to be downloaded or drawn.
  */
 export async function cutout() {
-  const image = new Image();
-  image.src = photo;
-  await image.decode();
+  const image = await loadImage(photo);
 
   const { x: left, y: top, w, h } = PHOTO.him;
   const him = document.createElement('canvas');

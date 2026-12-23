@@ -39,8 +39,6 @@ export interface Attribute {
 export interface Shape {
   attributes: Record<string, Attribute>;
   index?: Uint16Array | Uint32Array;
-  /** Corners to draw. Left out, all of them. */
-  count?: number;
   /** Copies to draw. Left out, as many as the attributes have. Change it whenever you like. */
   instances?: number;
   vertex: string;
@@ -185,7 +183,7 @@ export class Mesh {
 
   constructor(
     private gl: WebGL2RenderingContext,
-    readonly shape: Pick<Shape, 'attributes' | 'index' | 'count' | 'instances' | 'mode'>
+    readonly shape: Pick<Shape, 'attributes' | 'index' | 'instances' | 'mode'>
   ) {
     const { attributes, index } = shape;
     const list = Object.values(attributes);
@@ -212,7 +210,7 @@ export class Mesh {
   }
 
   /** `least` copies are drawn even if there is nothing to see. */
-  draw(first = 0, count = this.shape.count ?? this.corners, least = 0) {
+  draw(first = 0, count = this.corners, least = 0) {
     const { gl, shape, indexed } = this;
     const mode = {
       triangles: gl.TRIANGLES,

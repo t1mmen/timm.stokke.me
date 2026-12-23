@@ -265,7 +265,7 @@ html[data-era='2018'] {
   }
   pre {
     padding: 1.1em;
-    background: hsl(0 0% 0% / 0.04) !important;
+    --astro-code-background: hsl(0 0% 0% / 0.04);
     border-radius: 3px;
     line-height: 1.42;
     --astro-code-foreground: #333;

@@ -1,4 +1,5 @@
 /** Everything you spell in here ends in "me", so some of it turns out to be an order. */
+import { clamp, soft } from '../../lib/math';
 import type { Me } from './me';
 import { tileSize, type Logo, type Piece } from './page';
 import type { Rack } from './rack';
@@ -56,10 +57,7 @@ export function understand(text: string): Order | 'nothing' | undefined {
   return order && /^(not|dont|never)$/.test(words.at(-2) ?? '') ? 'nothing' : order;
 }
 
-const smooth = (t: number) => {
-  const u = Math.min(1, Math.max(0, t));
-  return u * u * (3 - 2 * u);
-};
+const ease = (t: number) => soft(clamp(t));
 
 /** Quick in, slower out. */
 const beat = (t: number) =>
@@ -226,7 +224,7 @@ export function createOrders({
   function drift() {
     // Only for as long as it takes to get out of each other's way.
     state.ghostly = t < 3;
-    const firm = 3 * smooth(t / 1.2) + 0.15;
+    const firm = 3 * ease(t / 1.2) + 0.15;
     for (let i = 1; i < most; i++) {
       if (mode[i] !== Mode.Loose) continue;
       world.slips[i] = +state.ghostly;
@@ -376,9 +374,9 @@ export function createOrders({
   const arms: number[] = [];
   const tilt = new Float32Array(most);
   function reachAround() {
-    const much = smooth((t - 0.25) / 0.6);
+    const much = ease((t - 0.25) / 0.6);
     // Wide open first.
-    const open = 1.22 - 0.22 * smooth((t - 1.3) / 0.8) - (1 - view.squeeze);
+    const open = 1.22 - 0.22 * ease((t - 1.3) / 0.8) - (1 - view.squeeze);
     for (const i of arms) {
       if (mode[i] !== Mode.Loose || rack.taken[i]) continue;
       const toX = hugAt.x + (placeX[i] - hugAt.x) * open - x[i];
@@ -431,8 +429,8 @@ export function createOrders({
   function hug() {
     state.pullX = hugAt.x;
     state.pullY = hugAt.y;
-    state.pull = 1.5 * smooth((t - 0.3) / 0.7);
-    state.gravityY = 1 - smooth((t - 0.3) / 0.4);
+    state.pull = 1.5 * ease((t - 0.3) / 0.7);
+    state.gravityY = 1 - ease((t - 0.3) / 0.4);
     state.air = 0.982;
     state.restless = true;
     // Slippery things end up round.
@@ -525,13 +523,13 @@ export function createOrders({
         const fit =
           (Math.min(room.width, room.height) / Math.hypot(room.width, room.height)) * 0.97;
         view.turn = 4 * Math.PI * turned(t / SPIN);
-        view.size = 1 - (1 - fit) * smooth(Math.sin(Math.min(1, t / SPIN) * Math.PI) * 2.6);
+        view.size = 1 - (1 - fit) * ease(Math.sin(Math.min(1, t / SPIN) * Math.PI) * 2.6);
         state.restless = true;
         // Seen from further away everything would seem to fall slowly.
         point(view.turn, 1.5 / view.size);
         if (t > SPIN) rest();
       } else if (doing === 'tip') {
-        const way = smooth(t / 0.8) - 2 * smooth((t - 2.1) / 1.1) + smooth((t - 4.7) / 0.8);
+        const way = ease(t / 0.8) - 2 * ease((t - 2.1) / 1.1) + ease((t - 4.7) / 0.8);
         view.turn = way * 0.12;
         view.size = 1 - Math.abs(way) * 0.05;
         point(way * 1.15);

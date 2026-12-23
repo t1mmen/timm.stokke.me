@@ -2,6 +2,7 @@
  * Pictures of the pieces, for the canyon. Each is measured where it stands on the
  * page and drawn again line by line, so the words, type and breaks are the page's own.
  */
+import { loadImage } from '../../lib/image';
 import type { Piece } from './pieces';
 
 type Pen = CanvasRenderingContext2D;
@@ -45,12 +46,6 @@ async function icon(from: string) {
     pen.restore();
   };
 }
-const picture = async (src: string) => {
-  const image = new Image();
-  image.src = src;
-  await image.decode();
-  return image;
-};
 
 /** The words in an element, one run for each line of each stretch of text. */
 function words(el: Element, left: number, top: number) {
@@ -152,7 +147,7 @@ export function shoot(p: Piece, loose: boolean): Shot {
   };
 
   if (kind === 'face') {
-    wait(picture(url(getComputedStyle(el, '::before').backgroundImage)!), (pen, image) => {
+    wait(loadImage(url(getComputedStyle(el, '::before').backgroundImage)!), (pen, image) => {
       pen.beginPath();
       pen.arc(w / 2, h / 2, w / 2, 0, 7);
       pen.clip();
@@ -226,7 +221,7 @@ export function shoot(p: Piece, loose: boolean): Shot {
         if (small) box(pen, 7, 22, w - 14, ch - 29, 0, '#fff');
         else box(pen, 74, 7, w - 81, ch - 14, 0, '#fff');
       });
-      wait(picture(source), (pen, image) => {
+      wait(loadImage(source), (pen, image) => {
         const [bw, bh] = [w - 14, h - ch - 7];
         const k = Math.max(bw / image.width, bh / image.height);
         const [sw, sh] = [bw / k, bh / k];
@@ -261,7 +256,7 @@ export function shoot(p: Piece, loose: boolean): Shot {
     const small = kind === 'text' ? from.querySelector('img') : null;
     if (small) {
       const where = small.getBoundingClientRect();
-      wait(picture(small.src), (pen, image) =>
+      wait(loadImage(small.src), (pen, image) =>
         pen.drawImage(image, where.left - left, where.top - top, where.width, where.height)
       );
     }

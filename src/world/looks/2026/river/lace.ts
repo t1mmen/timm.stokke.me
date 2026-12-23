@@ -1,4 +1,4 @@
-import { dice } from './course';
+import { dice } from '../../../../lib/math';
 
 const SIZE = 256;
 

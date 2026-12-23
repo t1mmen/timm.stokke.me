@@ -1,4 +1,6 @@
 /** A dial that clicks, a chord that grows a note per step, wind, and one big thump. */
+import { keepAwake, whiteNoise } from '../../lib/sound';
+
 const NOTES = [73.42, 110, 146.83, 185, 220, 277.18, 329.63, 369.99, 440, 493.88, 659.26];
 
 export function tune(signal: AbortSignal) {
@@ -8,9 +10,7 @@ export function tune(signal: AbortSignal) {
   master.gain.value = 0.5;
   master.connect(squash).connect(context.destination);
 
-  const hiss = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
-  const data = hiss.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const hiss = whiteNoise(context);
   const noise = (type: BiquadFilterType, pitch: number, q: number) => {
     const source = context.createBufferSource();
     source.buffer = hiss;
@@ -47,20 +47,7 @@ export function tune(signal: AbortSignal) {
     return gain.gain;
   });
 
-  const wake = () => void context.resume().catch(() => {});
-  // A link straight in here has had no click yet, so sound waits for one.
-  addEventListener('pointerdown', wake, { signal });
-  addEventListener('keydown', wake, { signal });
-  document.addEventListener(
-    'visibilitychange',
-    () =>
-      void (document.hidden ? context.suspend().catch(() => {}) : context.resume().catch(() => {})),
-    { signal }
-  );
-  signal.addEventListener('abort', () => {
-    master.gain.setTargetAtTime(0, context.currentTime, 0.05);
-    setTimeout(() => void context.close().catch(() => {}), 300);
-  });
+  keepAwake(context, signal, { out: master, fade: 0.05, after: 300 });
 
   const blip = (pitch: number, to: number, seconds: number, loud: number) => {
     const now = context.currentTime;

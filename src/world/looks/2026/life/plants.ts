@@ -1,5 +1,6 @@
 import type { Kit, Layer } from '../../../look';
-import { Crowd, dice } from './crowd';
+import { dice } from '../../../../lib/math';
+import { Crowd } from './crowd';
 import { add, alive, cross, ford, pool, readers, Shape, unit, type V } from './shared';
 
 /** An arching leaf stalk: where it is at t, 0…1, and which way it goes there. */
@@ -144,7 +145,6 @@ void main() {
   n.xz = turned(n.xz, turn);
   vec3 p = spot.xyz + at;
   // It lies on the slope it grows on.
-  vec2 e = vec2(12, 0);
   float hang = ground(p.xz).x - ground(spot.xz).x;
   p.y += clamp(hang, -0.55 * length(at.xz), 0.7 * length(at.xz));
   float loose = clamp(length(at) / 30.0, 0.0, 1.5);

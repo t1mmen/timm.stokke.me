@@ -2,6 +2,7 @@
  * The place behind the hold music. Leaves in three depths, mist between them, and
  * Timm's photo hanging in the middle as the lamp that lights it all.
  */
+import { attempt } from '../../lib/gl';
 import {
   BANANA,
   FERN,
@@ -244,11 +245,11 @@ export function jungle(canvas: HTMLCanvasElement, images: HTMLImageElement[], ca
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
   if (!gl) return;
   const programs = {
-    backdrop: link(gl, COVER, BACKDROP),
-    leaf: link(gl, LEAF, LIT),
-    light: link(gl, COVER, LIGHT),
-    print: link(gl, PICTURE, PRINT),
-    fly: link(gl, FLY, SPARK),
+    backdrop: attempt(gl, COVER, BACKDROP),
+    leaf: attempt(gl, LEAF, LIT),
+    light: attempt(gl, COVER, LIGHT),
+    print: attempt(gl, PICTURE, PRINT),
+    fly: attempt(gl, FLY, SPARK),
   };
   type Name = keyof typeof programs;
   const all = Object.keys(programs) as Name[];
@@ -593,20 +594,3 @@ export function jungle(canvas: HTMLCanvasElement, images: HTMLImageElement[], ca
   };
 }
 export type Jungle = NonNullable<ReturnType<typeof jungle>>;
-
-function link(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment],
-  ] as const) {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
-      console.error(gl.getShaderInfoLog(shader));
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : undefined;
-}

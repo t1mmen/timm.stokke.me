@@ -2,6 +2,7 @@
  * What his weight does to the type. The browser hides a word or a letter without
  * the page being touched, and it is drawn here instead, wherever it has got to.
  */
+import { inOut } from '../../lib/math';
 import type { Hero } from './hero';
 import type { Ledge, Level, Word } from './level';
 
@@ -201,7 +202,7 @@ function fall(letter: Loose, hero: Hero, level: Level, dt: number) {
   letter.age += dt;
   if (letter.age > letter.away) {
     const t = Math.min(1, (letter.age - letter.away) / HOME);
-    const eased = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+    const eased = inOut(t);
     const { baseline, dip } = word;
     const homeX = middle(word, letter.index);
     letter.x = letter.fromX + (homeX - letter.fromX) * eased;

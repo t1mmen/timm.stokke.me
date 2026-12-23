@@ -5,12 +5,12 @@
  */
 import type { World } from '..';
 import type { Room } from '../../doors';
+import { clamp, inOut } from '../../lib/math';
+import { halfAngle } from '../lens';
 import { backThroughTheDoor } from '../../doors/2026/through';
 import logo from '../../assets/eras/1998/logo.jpg?url';
 
 const page = document.querySelector<HTMLElement>('.page')!;
-const inOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
-const clamp = (t: number) => Math.min(1, Math.max(0, t));
 
 export interface Way {
   /** Before anything has loaded. The page is still all there is. */
@@ -192,7 +192,7 @@ export function fromTheSky(room: Room): Way {
       const down = player.pitch;
       const half = stage.clientHeight / 2;
       // Same lens as the engine: a point of the sky moves this many pixels when the head does.
-      const lens = half / Math.tan(stage.clientWidth < stage.clientHeight ? 0.78 : 0.6);
+      const lens = half / Math.tan(halfAngle(stage.clientWidth / stage.clientHeight));
       player.pitch = UP;
       view.style.cssText = 'position:absolute;inset:0;opacity:0';
       await over(world, 240, t => {

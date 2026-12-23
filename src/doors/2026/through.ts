@@ -4,6 +4,7 @@
  */
 import type { Room } from '..';
 import type { World } from '../../world';
+import { halfAngle } from '../../world/lens';
 import { fromTheSky, type Way } from '../../world/play/arrive';
 
 const root = document.documentElement;
@@ -111,7 +112,7 @@ function stand(view: HTMLElement, page: Parting, far: number) {
     bottom: box.bottom + (H - box.bottom) * y,
   };
   // It starts as large as the picture in the doorway, so that one can become the other.
-  const lens = Math.tan(W < H ? 0.78 : 0.6);
+  const lens = Math.tan(halfAngle(W / H));
   const small = (high * PICTURE * lens) / SLOPE / H;
   const scale = small ** ((1 - far) ** 1.5);
   const turned = (1 - x) * look * -0.5 * (PICTURE - 1) * wide;
@@ -138,7 +139,7 @@ export function throughTheDoor(room: Room): Way {
     wait() {},
     async open(world: World) {
       const view = world.engine.element;
-      const exit = $('.leave');
+      const { exit } = room;
       // It goes up with the menu, or the text would pass under it. It is back once they are in.
       const page = parting(exit);
       // Unless the word is already closing again, and has taken over.

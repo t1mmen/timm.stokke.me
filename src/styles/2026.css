@@ -587,7 +587,7 @@ html[data-era='2026'] {
     padding: 1.125rem 1.25rem;
     border: 1px solid var(--hair);
     border-radius: var(--round);
-    background: var(--soft) !important;
+    --astro-code-background: var(--soft);
     --astro-code-foreground: light-dark(#222, #e2e2e2);
     --astro-code-token-comment: light-dark(#6b6b6b, #a3a3a3);
     --astro-code-token-keyword: light-dark(#111, #fff);

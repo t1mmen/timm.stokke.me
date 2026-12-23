@@ -1,7 +1,8 @@
 import type { Room } from '.';
 import { control } from '../world/controls';
 import { Engine } from '../world/engine';
-import { Player } from '../world/player';
+import { halfAngle } from '../world/lens';
+import { Player, TALL } from '../world/player';
 import { makeBrain } from './2000/brain';
 import { makeFinale, PANEL } from './2000/finale';
 import { FLIGHT, fly, shot } from './2000/flight';
@@ -71,7 +72,7 @@ export async function enter(room: Room) {
   const fit = () => {
     portrait = stage.clientHeight > stage.clientWidth;
     const wide = stage.clientWidth / stage.clientHeight;
-    brain.edge = Math.cos(Math.atan(Math.tan(portrait ? 0.78 : 0.6) * wide));
+    brain.edge = Math.cos(Math.atan(Math.tan(halfAngle(wide)) * wide));
     const sharp = Math.min(devicePixelRatio, 2);
     canvas.width = Math.max(1, Math.round(stage.clientWidth * sharp));
     canvas.height = Math.max(1, Math.round(stage.clientHeight * sharp));
@@ -217,7 +218,7 @@ export async function enter(room: Room) {
     else if (speed > 18) moves.walk(wanted, phase * 1.4);
     else moves.idle(wanted, time, 3);
     mine.ease(wanted, Math.min(1, lapse * 14));
-    crowd.stand(3, you.point[0], you.eye[1] - 50, you.point[2], you.yaw, mine);
+    crowd.stand(3, you.point[0], you.eye[1] - TALL, you.point[2], you.yaw, mine);
   };
 
   const steps = new Float32Array(4);

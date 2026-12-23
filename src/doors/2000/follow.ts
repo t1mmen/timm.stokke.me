@@ -1,4 +1,4 @@
-import { Player } from '../../world/player';
+import { Player, SPEED, TALL } from '../../world/player';
 import type { WorldMap } from '../../world/map';
 import { Pose, type Crowd } from './people';
 import * as moves from './moves';
@@ -41,7 +41,6 @@ export interface Plan {
   stay: boolean;
 }
 
-const RADIUS = 16;
 const TURN = Math.PI * 2;
 export const shorter = (angle: number) => angle - TURN * Math.round(angle / TURN);
 
@@ -263,7 +262,7 @@ export class Follower {
     const { velocity } = this.legs;
     const speed = Math.hypot(velocity[0], velocity[2]);
     // Legs that push against a wall keep running.
-    const trying = Math.max(speed, Math.abs(this.legs.wish.ahead) * 300);
+    const trying = Math.max(speed, Math.abs(this.legs.wish.ahead) * SPEED);
     this.pace += (trying - this.pace) * Math.min(1, lapse * 10);
     this.phase += this.pace * lapse * 0.052;
   }
@@ -322,7 +321,7 @@ export class Follower {
     const [nod, side] = [angles[head], angles[head + 1]];
     angles[head] = nod * (1 - able) + this.headPitch;
     angles[head + 1] = side * (1 - able) + this.headYaw;
-    crowd.stand(who, this.x, legs.eye[1] - 34 - RADIUS, this.z, this.yaw, pose);
+    crowd.stand(who, this.x, legs.eye[1] - TALL, this.z, this.yaw, pose);
     angles[head] = nod;
     angles[head + 1] = side;
     if (who === 2) crowd.hold(who, this.phone);

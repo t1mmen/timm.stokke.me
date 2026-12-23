@@ -1,5 +1,6 @@
 import type { Kit, Layer } from '../../../look';
-import { Crowd, dice } from './crowd';
+import { dice } from '../../../../lib/math';
+import { Crowd } from './crowd';
 import { alive, readers, Shape } from './shared';
 
 /** The meadow is made of squares this big. */
