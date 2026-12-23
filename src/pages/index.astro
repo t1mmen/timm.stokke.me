@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import Jungle from '../components/Jungle.astro';
 import Posts from '../components/Posts.astro';
 import Base from '../layouts/Base.astro';
 import { on, plot, yearTotals } from '../lib/axis';
@@ -123,6 +124,19 @@ const skills = [
         Timely
       </a>
       , the time tracker for people that hate and/or suck at time tracking.
+    </p>
+  </section>
+
+  {/* The way in on this year's page. The others have a line of their own, up where the menu is. */}
+  <section class="place">
+    <Jungle />
+    <h2>I built this place in 1998</h2>
+    <p>
+      It's a Quake 2 level I made. You can walk around in it, and drag the red marker to see how
+      each year since would have drawn it.
+    </p>
+    <p>
+      <a href="/play">Seven more things to play</a>
     </p>
   </section>
 

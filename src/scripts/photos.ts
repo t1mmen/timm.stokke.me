@@ -154,27 +154,30 @@ function hang() {
   };
 }
 
-/** The stylesheet already shows the door after the opening. This puts it there for the Tab key too. */
+/** The other years have the way in up in the header. This one has it on the picture of the place. */
 function moveDoor() {
   const door = document.querySelector('.door')!;
   const home = door.nextElementSibling!;
-  document.querySelector('.intro')!.after(door);
+  document.querySelector('.place .jungle1')!.after(door);
   return () => home.before(door);
 }
 
-/** What is behind the door is further away than the page, so it turns a little as you pass. */
+/** The line between now and 1998 goes where the pointer is. */
 function followHand() {
-  const door = document.querySelector<HTMLElement>('.door')!;
-  const look = (event: PointerEvent) => {
-    if (event.pointerType !== 'mouse' || calm.matches || root.dataset.room) return;
-    const { left, width } = door.getBoundingClientRect();
-    const side = (event.clientX - left - width / 2) / innerWidth;
-    door.style.setProperty('--look', String(Math.max(-1, Math.min(1, side * 2)).toFixed(2)));
+  const place = document.querySelector<HTMLElement>('.place .jungle1')!;
+  const follow = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse' || root.dataset.room) return;
+    const { left, width } = place.getBoundingClientRect();
+    place.style.setProperty('--split', `${((event.clientX - left) / width) * 100}%`);
   };
-  addEventListener('pointermove', look, { passive: true });
+  const drop = () => place.removeAttribute('style');
+  const leaving = ['pointerleave', 'click'] as const;
+  place.addEventListener('pointermove', follow);
+  for (const type of leaving) place.addEventListener(type, drop);
   return () => {
-    removeEventListener('pointermove', look);
-    door.style.removeProperty('--look');
+    place.removeEventListener('pointermove', follow);
+    for (const type of leaving) place.removeEventListener(type, drop);
+    drop();
   };
 }
 

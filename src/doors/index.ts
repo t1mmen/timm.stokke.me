@@ -28,7 +28,7 @@ export interface Door {
   load: () => Promise<{ enter(room: Room): void | Promise<void> }>;
 }
 
-/** One hidden way in per era. Nothing here is fetched until someone touches it. */
+/** What is behind each era's button. Nothing here is fetched until someone touches it. */
 export const doors: Record<EraId, Door> = {
   '1998': { kind: 'world', also: '.brand', load: () => import('./1998') },
   '2000': { kind: 'full', load: () => import('./2000') },
@@ -38,5 +38,5 @@ export const doors: Record<EraId, Door> = {
   '2015': { kind: 'page', load: () => import('./2015') },
   '2018': { kind: 'page', also: '.brand', load: () => import('./2018') },
   '2023': { kind: 'page', also: '.photos li:nth-child(3) figure', load: () => import('./2023') },
-  '2026': { kind: 'world', load: () => import('./2026') },
+  '2026': { kind: 'world', also: '.place .jungle1', load: () => import('./2026') },
 };

@@ -88,9 +88,9 @@ function spell(head: HTMLElement, undo: (() => void)[]) {
 export function takeApart(main: HTMLElement) {
   const pieces: Piece[] = [];
   const undo: (() => void)[] = [];
-  const sections = [...main.children].sort(
-    (a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top
-  ) as HTMLElement[];
+  const sections = [...main.children]
+    .filter(el => el.checkVisibility())
+    .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top) as HTMLElement[];
   const paints = sections.map(section => getComputedStyle(section).backgroundColor);
   // From here on the room's stylesheet counts, and takes those colors away.
   document.documentElement.toggleAttribute('data-apart', true);

@@ -1,0 +1,42 @@
+---
+/**
+ * jungle1 from the spot where you come in, drawn by this site's own engine as it was in 1998
+ * and as it is now. The red line does what the marker does. base.css puts the two together.
+ */
+import { Image } from 'astro:assets';
+import then from '../assets/play/jungle-1998.jpg';
+import now from '../assets/play/jungle-2026.jpg';
+
+/** `isFirst` when it is at the top of the page in every year. On the front page only one year shows it. */
+const { isFirst = false } = Astro.props as { isFirst?: boolean };
+
+const size = {
+  width: 720,
+  height: 450,
+  widths: [720, 1344],
+  sizes: '(min-width: 43rem) 42rem, 100vw',
+  format: 'avif' as const,
+  quality: 40,
+};
+---
+
+<div class="jungle1">
+  <div>
+    <Image
+      src={then}
+      alt="A valley in a Quake 2 level: blocky cliffs, a wooden hut, and the words Welcome to the jungle, by Timm"
+      {...size}
+      priority={isFirst}
+    />
+    <span aria-hidden="true">1998</span>
+  </div>
+  <div>
+    <Image
+      src={now}
+      alt="The same valley drawn today, with grass, flowers and a river"
+      {...size}
+      loading={isFirst ? 'eager' : 'lazy'}
+    />
+    <span aria-hidden="true">now</span>
+  </div>
+</div>

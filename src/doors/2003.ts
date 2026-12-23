@@ -1,5 +1,5 @@
 /**
- * Where is tiny timm? He is the i in "tiny". He climbs out of the word, and from
+ * "play this page". He is the i in "this". He climbs out of the word, and from
  * then on the page is ground: every line, heading and photo, just as they lie.
  * All its full stops wake up. He fetches them, and at the bottom there is a use for them.
  */
@@ -349,7 +349,7 @@ export function enter({ stage, signal, calm }: Room) {
     act = 'play';
     for (const dot of level.dots)
       dot.since = calm ? clock : clock + Math.hypot(dot.x - hero.x, dot.y - hero.y) / 1000;
-    say('here.', () => clock - since > 1.2 || ran > 30 || jumps > 0);
+    say('hi.', () => clock - since > 1.2 || ran > 30 || jumps > 0);
     say(
       thumbs
         ? 'hold to run, tap to jump,\nswipe down to stomp.\nfetch the dots.'
@@ -720,7 +720,7 @@ export function enter({ stage, signal, calm }: Room) {
     if (hero.sliding) return 'surf';
     if (Math.abs(hero.vx) > 22) return `run${(Math.floor(hero.stride / 11) % 8) as 0}`;
     if (squash > 0.16) return 'land';
-    if (lines[0]?.text === 'here.') return Math.floor(clock * 7) % 2 ? 'wave1' : 'wave';
+    if (lines[0]?.text === 'hi.') return Math.floor(clock * 7) % 2 ? 'wave1' : 'wave';
     if (peering > 1.2 || peering < -3) return 'peer';
     if (hero.still > 9) return 'nap';
     if (hero.still > 5) return 'sit';

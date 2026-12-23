@@ -1,13 +1,14 @@
 /**
  * Two ways in without a cut. In 1998 the letters of the logo turn out to be windows, and you
- * fly through one. In 2026 the page was written on the sky all along: look down, and there
- * you are. On the way out the place becomes a picture again and makes room for the page.
+ * fly through one. In 2026 a picture of the place grows until you are in it, and when that
+ * isn't on the screen the page was written on the sky all along: look down, and there you
+ * are. On the way out the place becomes a picture again and makes room for the page.
  */
 import type { World } from '..';
 import type { Room } from '../../doors';
 import { clamp, inOut } from '../../lib/math';
 import { halfAngle } from '../lens';
-import { backThroughTheDoor } from '../../doors/2026/through';
+import { backThroughThePicture } from '../../doors/2026/through';
 import logo from '../../assets/eras/1998/logo.jpg?url';
 
 const page = document.querySelector<HTMLElement>('.page')!;
@@ -41,7 +42,7 @@ function keepPage(room: Room, above: boolean) {
 }
 
 /** Runs `step` with 0…1 over `ms`, once per drawn frame. */
-const over = (world: World, ms: number, step: (t: number) => void) =>
+export const over = (world: World, ms: number, step: (t: number) => void) =>
   new Promise<void>(done => {
     let gone = 0;
     let running = true;
@@ -229,10 +230,10 @@ export function farewell(room: Room, world: () => World | undefined) {
     still.height = element.height / 2;
     still.getContext('2d')!.drawImage(element, 0, 0, still.width, still.height);
     still.style.cssText =
-      'position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;will-change:transform,clip-path';
-    if (!room.calm && backThroughTheDoor(still)) return;
+      'position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;transform-origin:0 0;will-change:transform,clip-path';
     still.setAttribute('aria-hidden', 'true');
     document.body.append(still);
+    if (!room.calm && backThroughThePicture(still)) return;
     const logo = document.querySelector('.brand')?.getBoundingClientRect();
     const old = root.dataset.era === '1998' && logo && logo.bottom > 0;
     const out = room.calm

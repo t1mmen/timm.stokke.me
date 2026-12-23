@@ -76,7 +76,7 @@ export interface Level {
   right: number;
   /** The last line of the page. Under it there are only the hills. */
   foot: number;
-  /** The i in "tiny". */
+  /** The i he is, in what the button says. */
   letter: { word: Word; index: number };
 }
 
@@ -187,7 +187,7 @@ export function readLevel(old?: Level): Level {
   });
 
   const door = words.find(
-    word => word.text === 'tiny' && word.range.startContainer.parentElement?.closest('.door')
+    word => word.text.includes('i') && word.range.startContainer.parentElement?.closest('.door')
   )!;
   const photos = [...page.querySelectorAll<HTMLImageElement>('.photos img')].map(el => {
     // Where it hung before he knocked it.
@@ -212,7 +212,7 @@ export function readLevel(old?: Level): Level {
     left,
     right,
     foot: ledges.at(-1)!.y,
-    letter: { word: door, index: 1 },
+    letter: { word: door, index: door.text.indexOf('i') },
   };
 }
 

@@ -50,3 +50,96 @@ pre {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* One place on either side of a line: now to the left of it and 1998 to the right, like the page under the marker. */
+@property --split {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+.jungle1 {
+  position: relative;
+  aspect-ratio: 21 / 9;
+  overflow: clip;
+}
+.jungle1 > div {
+  position: absolute;
+  inset: 0;
+}
+.jungle1 > div + div {
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+.jungle1 img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.jungle1 span {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  padding: 0 0.5em;
+  background: #000a;
+  color: #fff;
+  font:
+    600 0.75rem/1.75 system-ui,
+    sans-serif;
+}
+.jungle1 > div + div span {
+  right: auto;
+  left: 0.5rem;
+}
+.jungle1::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 var(--split);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--mark);
+}
+
+/* Things to play. My two old levels are the large ones, and a card is one link all over. */
+.plays ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem 1.5rem;
+  margin-top: 2rem;
+}
+.plays li {
+  position: relative;
+}
+.plays .old {
+  grid-column: 1 / -1;
+}
+.plays li > img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.plays .old > img {
+  aspect-ratio: 21 / 9;
+}
+.plays li > * + * {
+  margin-top: 0.25rem;
+}
+.plays .made {
+  margin-top: 0.75rem;
+}
+.plays .go {
+  display: inline-block;
+  margin-top: 0.5rem;
+}
+.plays .go::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+@media (max-width: 43rem) {
+  .plays ul {
+    grid-template-columns: 100%;
+  }
+  .jungle1,
+  .plays .old > img {
+    aspect-ratio: 3 / 2;
+  }
+}

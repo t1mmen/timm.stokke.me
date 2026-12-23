@@ -1,5 +1,5 @@
 /**
- * The page said "@todo all this". Touch it, and nobody does.
+ * The page said "@todo all this". Tick the box, and nobody does.
  *
  * The show is one generator that reads top to bottom: every `yield` is a pause in
  * seconds. Whatever moves in between is moved by `frame`.

@@ -1,13 +1,13 @@
 /**
- * The door stands open and there are parrots in the jungle behind it. So now and then,
- * rarely, one of them flies out, crosses the page and is gone.
+ * There are parrots in the jungle. So now and then, rarely, one of them flies out of the
+ * picture of it, crosses the page and is gone.
  */
 import type { EraId } from '../data/eras';
 
 const root = document.documentElement;
 /** Belongs to this design, also when a newer one comes along. */
 const ERA = '2026' satisfies EraId;
-const door = document.querySelector<HTMLElement>('.door span')!;
+const place = document.querySelector<HTMLElement>('.place .jungle1')!;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 const FIRST = 9_000;
@@ -23,8 +23,8 @@ const drawing = `<svg viewBox="-30 -30 60 60" width="60" height="60" style="disp
 </svg>`;
 
 function fly() {
-  const { left, width, top, height } = door.getBoundingClientRect();
-  const from = { x: left + width * 3, y: top + height * 0.3 };
+  const { left, width, top, height } = place.getBoundingClientRect();
+  const from = { x: left + width * 0.4, y: top + height * 0.55 };
   const far = innerWidth - from.x + 40;
   const bird = document.createElement('div');
   bird.setAttribute('aria-hidden', 'true');
@@ -66,7 +66,7 @@ function fly() {
 
 function wait(ms: number) {
   setTimeout(() => {
-    const { top, bottom } = door.getBoundingClientRect();
+    const { top, bottom } = place.getBoundingClientRect();
     const isSeen = top > 80 && bottom < innerHeight - 120;
     const isQuiet = !document.hidden && !root.dataset.room && !('travelling' in root.dataset);
     if (root.dataset.era === ERA && isSeen && isQuiet && !calm.matches) {

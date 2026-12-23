@@ -54,34 +54,52 @@ html[data-era='2002'] {
     text-indent: -999em;
     overflow: hidden;
   }
-  .menu a + a {
+  .menu a:nth-child(2) {
     left: 55px;
+  }
+  .menu a:nth-child(3) {
+    left: 107px;
   }
   .menu a:hover {
     box-shadow: inset 0 0 0 2px #ff6522;
   }
 
-  /* The third tile. The row above the name was mostly empty, waiting for something. */
+  /* The first two tiles have their names in the picture. This is the same writing for the ones after them. */
+  @media (min-width: 56.01rem) {
+    :is(.menu a:nth-child(3), .door) {
+      padding: 0 2px 3px 0;
+      text-indent: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      color: #000;
+      font:
+        9px/9px Tahoma,
+        Verdana,
+        sans-serif;
+      letter-spacing: 0.8px;
+      text-align: right;
+      text-transform: uppercase;
+    }
+    /* The row above the name was mostly empty, waiting for something. Four tiles, and a word on each. */
+    .door {
+      position: absolute;
+      top: 89px;
+      left: 159px;
+      width: 206px;
+      height: 50px;
+    }
+    .door span {
+      width: 206px;
+      height: 9px;
+      columns: 4;
+      column-gap: 4px;
+      column-fill: auto;
+    }
+  }
   .door {
-    position: absolute;
-    top: 89px;
-    left: 107px;
-    width: 50px;
-    height: 50px;
-    padding: 0 2px 3px 0;
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
     border-radius: 5px;
-    color: #000;
-    font:
-      8px/8px Tahoma,
-      Verdana,
-      sans-serif;
-    letter-spacing: 0.8px;
-    text-align: right;
     text-decoration: none;
-    text-transform: uppercase;
   }
   .door:hover {
     box-shadow: inset 0 0 0 2px #ff6522;
@@ -429,6 +447,15 @@ html[data-era='2002'] {
     padding-block: 1px;
   }
 
+  .plays h2 {
+    color: orange;
+    font-size: 12px;
+    line-height: 16px;
+    text-transform: uppercase;
+  }
+  .plays :is(.jungle1, li > img) {
+    border: 4px solid #000;
+  }
   .photos ul {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -624,8 +651,6 @@ html[data-era='2002'] {
         700 13px/18px Verdana,
         sans-serif;
       text-indent: 0;
-      text-transform: none;
-      letter-spacing: 0;
     }
     .door {
       order: 1;

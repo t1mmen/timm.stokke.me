@@ -67,7 +67,7 @@ html[data-era='2023'] {
   .menu :is([aria-current], a:hover) {
     color: var(--strong);
   }
-  /* The third item in the menu, and the photo it belongs to. */
+  /* The last item in the menu, and the photo it belongs to. */
   .site {
     display: flex;
     align-items: start;
@@ -213,6 +213,14 @@ html[data-era='2023'] {
     text-decoration: underline;
   }
 
+  .plays :is(.jungle1, li > img) {
+    border-radius: 8px;
+  }
+  .plays h2 {
+    margin-bottom: 0;
+    font-size: 20px;
+    line-height: 28px;
+  }
   .writing li a {
     text-decoration: none;
   }
@@ -228,7 +236,8 @@ html[data-era='2023'] {
     color: var(--text);
   }
   .writing time,
-  .byline {
+  .byline,
+  .made {
     font-size: 14px;
     line-height: 20px;
     color: var(--quiet);

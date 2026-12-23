@@ -90,8 +90,11 @@ html[data-era='2000'] {
     text-indent: -999em;
     overflow: hidden;
   }
-  .menu a + a {
+  .menu a[href='/blog'] {
     background-image: url('../assets/eras/2000/rants.jpg');
+  }
+  .menu a[href='/play'] {
+    background-image: url('../assets/eras/2000/play.jpg');
   }
   .contact {
     grid-row: 3 / span 6;
@@ -121,10 +124,10 @@ html[data-era='2000'] {
   /* One more link under the other three, with the 88 by 31 button everybody had. */
   .door {
     position: absolute;
-    top: 312px;
+    top: 381px;
     left: 0;
     width: var(--band);
-    padding: 4px 0 6px;
+    padding: 4px 28px 6px;
     color: #fff;
     font: inherit;
     line-height: 17px;
@@ -154,7 +157,7 @@ html[data-era='2000'] {
   }
   /* The buttons below move down for it. */
   body[data-page='home'] .contact li:first-child {
-    margin-top: 82px;
+    margin-top: 116px;
   }
   .leave {
     padding: 0 1.5rem;
@@ -181,7 +184,7 @@ html[data-era='2000'] {
   }
   section > h2,
   .intro h1,
-  .writing > h1 {
+  :is(.writing, .plays) > h1 {
     margin-bottom: 17px;
     text-align: center;
   }
@@ -426,7 +429,7 @@ html[data-era='2000'] {
       position: static;
       order: 1;
       align-self: center;
-      width: 100px;
+      width: auto;
       margin-bottom: 28px;
       color: #00f;
     }

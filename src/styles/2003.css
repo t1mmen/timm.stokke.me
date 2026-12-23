@@ -52,7 +52,7 @@ html[data-era='2003'] {
     white-space: pre;
   }
 
-  /* The question sits where the text starts, on the menu's own line. */
+  /* The way in sits where the text starts, on the menu's own line. */
   .door {
     display: block;
     width: fit-content;
@@ -191,6 +191,18 @@ html[data-era='2003'] {
   .contact li {
     padding: 2px;
     text-align: left;
+  }
+
+  .plays ul {
+    text-align: left;
+  }
+  .plays :is(.jungle1, li > img) {
+    border: 1px solid #000;
+  }
+  @media (min-width: 56.01rem) {
+    .plays ul {
+      grid-template-columns: repeat(3, 1fr);
+    }
   }
 
   /* "My Multimedia Home": black-framed thumbnails with a caption in small caps */

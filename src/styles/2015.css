@@ -280,6 +280,16 @@ html[data-era='2015'] {
     border-radius: 0 0 5px 5px;
   }
 
+  /* Things to play */
+  .plays ul {
+    gap: 40px 30px;
+  }
+  @media (min-width: 56.01rem) {
+    .plays ul {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
   /* Timeline */
   .writing {
     --muted: #1f8f8f;
@@ -534,9 +544,14 @@ html[data-era='2015'] {
     .menu a {
       padding: 12px 14px;
     }
+    /* It has a line of its own here, and the bar is only as wide as the screen. */
+    .site:has(.door) {
+      flex-wrap: wrap;
+    }
     .door {
-      padding: 3px 8px 4px;
-      font-size: 14px;
+      order: 1;
+      flex: 1 0 100%;
+      margin-bottom: 10px;
     }
     .leave {
       top: 74px;

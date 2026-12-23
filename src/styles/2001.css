@@ -42,66 +42,29 @@ html[data-era='2001'] {
     overflow: hidden;
   }
 
-  /* The words are already in the picture. This makes them what they always said they were. */
+  /* "Click to continue", says the picture. So all of it is the way in, and under it stands where to. */
   .door {
     position: absolute;
-    top: 335px;
-    left: 62px;
-    width: 482px;
-    height: 32px;
-    padding: 0;
+    top: 24px;
+    left: 0;
+    width: 573px;
+    height: 366px;
+    padding: 0 0 2px 70px;
+    display: flex;
+    align-items: end;
+    color: #069;
     font: 16px/20px var(--pixel);
-    text-align: left;
-    text-decoration: none;
-    text-indent: 20px;
-    overflow: hidden;
-    /* The label is in the photo; this one is for those who can't see it. */
-    color: #0000;
   }
   .door::before {
     content: '>' / '';
-    position: absolute;
-    top: 6px;
-    left: 8px;
+    width: 12px;
     color: #f00;
-    font: 8px/14px var(--pixel);
-    text-indent: 0;
     animation: prompt 1.2s steps(2, jump-none) infinite;
-  }
-  .door::after {
-    content: '';
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    width: 126px;
-    height: 1px;
-    background: #069;
   }
   :is(.door, .leave, .skip, .sound):focus-visible {
     outline: 1px dotted #000;
     outline-offset: 2px;
     box-shadow: 0 0 0 2px #fff;
-  }
-  .door:hover::after {
-    width: 460px;
-    background: #f00;
-  }
-  /* At home "click to continue" means the picture. Elsewhere the picture still leads home. */
-  @media (min-width: 56.01rem) {
-    body[data-page='home'] .door {
-      top: 24px;
-      left: 0;
-      width: 573px;
-      height: 334px;
-    }
-    body[data-page='home'] .door::before {
-      top: 317px;
-      left: 70px;
-    }
-    body[data-page='home'] .door::after {
-      top: 331px;
-      left: 82px;
-    }
   }
   .leave,
   .skip,
@@ -116,6 +79,9 @@ html[data-era='2001'] {
   }
   /* A finger leaves its hover behind. */
   @media (hover: hover) {
+    .door:hover {
+      color: #f00;
+    }
     :is(.leave, .skip, .sound):hover {
       background: #000;
       color: #fff;
@@ -183,6 +149,7 @@ html[data-era='2001'] {
     margin-top: 40px;
   }
   body[data-page='home'] main {
+    margin-top: 64px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 180px;
     column-gap: 48px;
@@ -229,6 +196,10 @@ html[data-era='2001'] {
   }
   p + p {
     margin-top: 14px;
+  }
+  .plays h2 {
+    font-size: 12px;
+    line-height: 16px;
   }
   .philosophy p {
     font-style: italic;
@@ -409,20 +380,7 @@ html[data-era='2001'] {
       width: auto;
       height: auto;
       padding: 8px 0;
-      color: #069;
       line-height: 28px;
-      text-decoration: underline;
-      text-indent: 0;
-      overflow: visible;
-    }
-    .door::before {
-      position: static;
-      display: inline-block;
-      margin-right: 8px;
-      font-size: 16px;
-    }
-    .door::after {
-      content: none;
     }
     .leave,
     .skip,
@@ -437,15 +395,15 @@ html[data-era='2001'] {
       content: '< back' / '';
       font-size: 16px;
     }
-    body[data-page='home'] .door::after {
+    /* The picture opens it here too. */
+    .door::after {
       content: '';
+      position: absolute;
       top: 12px;
       left: 0;
       width: 100%;
       max-width: 573px;
-      height: auto;
       aspect-ratio: 573 / 334;
-      background: none;
     }
     .menu {
       position: static;
@@ -462,6 +420,7 @@ html[data-era='2001'] {
       margin-top: 20px;
     }
     body[data-page='home'] main {
+      margin-top: 20px;
       display: flex;
       flex-direction: column;
       align-items: stretch;

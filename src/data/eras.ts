@@ -15,13 +15,13 @@ export const eras = [
 ] as const;
 
 export type EraId = (typeof eras)[number]['id'];
-/** The newest one. `.hail` in time-machine.css names it too. */
+/** The newest one. time-machine.css names it too, for what only that page has. */
 export const NOW = '2026' satisfies EraId;
 
 type Words = Record<typeof NOW, string> & Partial<Record<EraId, string>>;
 
 /** The site's own labels, in the vocabulary of the time. */
-export const words: Record<'brand' | 'home' | 'blog' | 'note' | 'door', Words> = {
+export const words: Record<'brand' | 'home' | 'blog' | 'play' | 'note' | 'door', Words> = {
   brand: {
     '2000': "Timm's Homepage",
     '2001': 'timm.stokke.me',
@@ -48,17 +48,27 @@ export const words: Record<'brand' | 'home' | 'blog' | 'note' | 'door', Words> =
     '2015': 'Words',
     '2026': 'blog',
   },
-  /** What the hidden way in calls itself. In 2026 the stylesheet draws these words, so change them there too. */
+  play: {
+    '1998': 'games',
+    '2001': 'games',
+    '2003': 'games',
+    '2015': 'Play',
+    '2026': 'play',
+  },
+  /**
+   * What you get to do behind it. A stranger has to understand it without knowing what is there.
+   * 2002 has four tiles for it, one word on each, and in 2003 he is the first i.
+   */
   door: {
-    '1998': 'enter jungle1',
-    '2000': 'cs_desert',
-    '2001': 'click to continue',
-    '2002': 'do not shake',
-    '2003': 'where is tiny timm?',
-    '2015': 'more parallax',
-    '2018': '@todo all this',
-    '2023': 'my line is wide open',
-    '2026': 'step inside',
+    '1998': 'walk around in my Quake 2 level',
+    '2000': 'play my Counter-Strike map',
+    '2001': 'watch my Flash intro',
+    '2002': 'shake the letters loose',
+    '2003': 'play this page',
+    '2015': 'turn the parallax up to 11',
+    '2018': 'let this page finish itself',
+    '2023': 'answer the zucchini',
+    '2026': 'Walk around',
   },
   note: {
     '1998':

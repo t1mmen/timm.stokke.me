@@ -16,6 +16,12 @@ let open: { room: Room; close: AbortController; held?: Element } | undefined;
 
 const here = () => new URL(location.href);
 const isInside = () => here().searchParams.has('in');
+/** Picked from the list of things to play, so the way out is back to the list. Not in a tab of its own. */
+const fromList =
+  isInside() && history.length > 1 && document.referrer.startsWith(`${location.origin}/play`);
+/** A door may ask to leave again while the list is still loading. */
+let isLeaving = false;
+addEventListener('pageshow', () => (isLeaving = false));
 
 async function enter(thing: Element, asNewStep = true) {
   if (open) return;
@@ -80,6 +86,11 @@ function shut() {
 
 function leave() {
   if (!open) return;
+  if (fromList && !history.state) {
+    if (!isLeaving) history.back();
+    isLeaving = true;
+    return;
+  }
   const { era: id } = open.room;
   const mine = history.state?.door === id && era() === id;
   shut();

@@ -20,11 +20,11 @@ Web fonts are declared in `astro.config.mjs`. A browser only fetches the ones th
 
 #### The doors
 
-The pages stay true. Everything silly is behind one thing on each of them: the logo, a link, "click to continue". Escape, Back or the button leads out again.
+The pages stay true. Everything silly is behind one button on each of them, that says what it does. Escape, Back or the button leads out again. `/play` lists them all, with a picture and a few words about each.
 
 - `src/doors/index.ts` lists them, with what opens each one. `src/doors/<year>.ts` is what happens, loaded on the click.
 - `src/scripts/doors.ts` opens and closes them, and `/?era=2001&in` links straight inside.
-- The word on the door is `door` in `src/data/eras.ts`.
+- What the button says is `door` in `src/data/eras.ts`. The list is `src/pages/play.astro`, with its pictures in `src/assets/play`.
 
 1998, 2000 and now open onto real levels: jungle1 for Quake 2, and The Desert Hit (cs_desert) for Counter-Strike. `src/world` draws them, and `src/world/looks/<year>.ts` is how each year would have. To compile a level again:
 

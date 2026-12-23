@@ -77,9 +77,9 @@ html[data-era='2018'] {
     border-radius: 50%;
     background: url('../assets/eras/2015/timm.jpg') center / cover;
   }
-  /* On the front page these words can be touched, and are the door. */
+  /* What the page said, and what to do about it. */
   .door,
-  body:not([data-page='home']) .brand::after {
+  .brand::after {
     margin-top: 26px;
     padding: 0.2em 0.6em;
     background: hsl(0 0% 0% / 0.04);
@@ -92,7 +92,7 @@ html[data-era='2018'] {
       monospace;
     text-decoration: none;
   }
-  body:not([data-page='home']) .brand::after {
+  .brand::after {
     content: '@todo all this';
   }
   .door {
@@ -204,7 +204,8 @@ html[data-era='2018'] {
   .skills ul {
     margin-top: 2em;
   }
-  .skills h3 + p {
+  .skills h3 + p,
+  .plays h2 + p {
     margin-top: 0.4em;
   }
   .writing time,
@@ -212,6 +213,9 @@ html[data-era='2018'] {
     display: block;
     margin-top: 0.4em;
     font-size: 16px;
+  }
+  .plays h2 {
+    font-size: 1.2em;
   }
   .photos ul {
     display: grid;

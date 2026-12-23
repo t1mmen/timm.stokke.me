@@ -73,8 +73,12 @@ body {
   left: calc(var(--at) * 100%);
 }
 
-/* A menu item the older menus never had. */
+/* A menu item the older menus never had. It goes with the newest year. */
 html:not([data-era='2026']) .hail {
+  display: none !important;
+}
+/* The way in to 2026, and that is where it stays. The other years have theirs in the header. */
+html:not([data-era='2026']) .place {
   display: none !important;
 }
 

@@ -7,6 +7,7 @@ export const GET: APIRoute = async ({ site }) => {
   const urls = [
     { path: '/', changed: today },
     { path: '/blog', changed: today },
+    { path: '/play', changed: today },
     ...posts.map(post => ({
       path: `/blog/${post.id}`,
       changed: post.data.publishedAt.toISOString().slice(0, 10),

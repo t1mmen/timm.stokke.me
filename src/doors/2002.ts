@@ -1,5 +1,5 @@
 /**
- * "do not shake". So you shake it, and every letter on the page falls off,
+ * "shake the letters loose". So you do, and every letter on the page falls off,
  * except the two on my face. Whatever you spell with the rest ends in "me",
  * and some of it is an order. Keep shaking and nothing is stuck after all.
  */
@@ -737,7 +737,7 @@ export async function enter({ stage, exit, signal, from, calm, leave }: Room) {
   function carryOn() {
     if (clock > tellAt) {
       tellAt = Infinity;
-      say(understand(rack.text) === 'drop' ? 'you did ask.' : 'it did say do not shake.', 7000);
+      say(understand(rack.text) === 'drop' ? 'you did ask.' : 'you did shake it.', 7000);
     }
     if (clock < mineAt || (orders.doing && orders.doing !== 'lift' && !frozen) || jerks) return;
     mineAt = Infinity;

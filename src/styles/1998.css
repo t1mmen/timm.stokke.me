@@ -129,6 +129,7 @@ html[data-era='1998'] {
   .intro,
   .photos,
   .writing,
+  .plays,
   .philosophy,
   .about-line,
   .post,
@@ -138,7 +139,7 @@ html[data-era='1998'] {
   }
   .intro h1,
   .photos h2,
-  .writing > :is(h1, h2),
+  :is(.writing, .plays) > :is(h1, h2),
   .philosophy h2,
   .about-line h2,
   .post h1 {
@@ -165,7 +166,7 @@ html[data-era='1998'] {
   body:not([data-page='home']) .brand {
     grid-row: 1;
   }
-  body:not([data-page='home']) :is(.post, .writing, .intro) {
+  body:not([data-page='home']) :is(.post, .writing, .plays, .intro) {
     grid-row: 3;
   }
 
@@ -218,7 +219,7 @@ html[data-era='1998'] {
   .writing li {
     margin-bottom: 26px;
   }
-  .writing li :is(h2, h3) {
+  :is(.writing, .plays) li :is(h2, h3) {
     font-size: 13px;
     line-height: 16px;
     margin-bottom: 4px;
@@ -419,7 +420,7 @@ html[data-era='1998'] {
     }
     .intro h1,
     .photos h2,
-    .writing > :is(h1, h2),
+    :is(.writing, .plays) > :is(h1, h2),
     .philosophy h2,
     .about-line h2,
     .post h1 {

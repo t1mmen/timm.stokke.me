@@ -14,7 +14,7 @@ interface Props {
   image?: string;
   published?: Date;
   mark?: number;
-  page: 'home' | 'blog' | 'post' | 'lost';
+  page: 'home' | 'blog' | 'play' | 'post' | 'lost';
 }
 
 const sheets = import.meta.glob<string>('../styles/[0-9]*.css', {
@@ -108,11 +108,12 @@ const ids = eras.map(era => era.id);
       set:html={JSON.stringify({
         prefetch: [
           {
-            // Not the years: the marker takes those clicks. And not home from home, which is a door.
+            // Not the years: the marker takes those clicks. Not home from home, which is a door.
+            // And not the things to play, which are all the same page.
             where: {
               and: [
                 { href_matches: '/*' },
-                { not: { selector_matches: '[data-stop], [data-page="home"] a[href="/"]' } },
+                { not: { selector_matches: '[data-stop], [data-page="home"] a[href="/"], .go' } },
               ],
             },
             eagerness: 'moderate',
@@ -138,6 +139,9 @@ const ids = eras.map(era => era.id);
           </a>
           <a href="/blog" aria-current={here('/blog')}>
             <Word of="blog" />
+          </a>
+          <a href="/play" aria-current={here('/play')}>
+            <Word of="play" />
           </a>
           <a class="hail" href="mailto:timm@stokke.me?subject=Hi Timm!">
             email me
