@@ -106,7 +106,13 @@ const ids = eras.map(era => era.id);
       type="speculationrules"
       is:inline
       set:html={JSON.stringify({
-        prefetch: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }],
+        prefetch: [
+          {
+            // The years are links as well, but the marker takes those clicks and no page is loaded.
+            where: { and: [{ href_matches: '/*' }, { not: { selector_matches: '[data-stop]' } }] },
+            eagerness: 'moderate',
+          },
+        ],
       })}
     />
   </head>
