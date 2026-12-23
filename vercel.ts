@@ -7,17 +7,6 @@ const redirects = process.env.EDGE_CONFIG
   ? ((await get<VercelConfig['redirects']>('redirects')) ?? [])
   : [];
 
-const contentSecurityPolicy = [
-  "default-src 'self' vercel.live",
-  "script-src 'self' 'unsafe-inline' vercel.live giscus.app",
-  "style-src 'self' 'unsafe-inline' giscus.app",
-  "frame-src 'self' giscus.app",
-  'img-src * blob: data:',
-  "media-src 'none'",
-  'connect-src *',
-  "font-src 'self' data:",
-].join('; ');
-
 export const config: VercelConfig = {
   framework: 'astro',
   cleanUrls: true,
@@ -29,7 +18,12 @@ export const config: VercelConfig = {
     {
       source: '/(.*)',
       headers: [
-        { key: 'Content-Security-Policy', value: contentSecurityPolicy },
+        {
+          key: 'Content-Security-Policy',
+          // Vercel checks this file before it runs it. A value that is put together here counts as missing.
+          value:
+            "default-src 'self' vercel.live; script-src 'self' 'unsafe-inline' vercel.live giscus.app; style-src 'self' 'unsafe-inline' giscus.app; frame-src 'self' giscus.app; img-src * blob: data:; media-src 'none'; connect-src *; font-src 'self' data:",
+        },
         { key: 'Referrer-Policy', value: 'origin-when-cross-origin' },
         { key: 'X-Frame-Options', value: 'DENY' },
         { key: 'X-Content-Type-Options', value: 'nosniff' },
