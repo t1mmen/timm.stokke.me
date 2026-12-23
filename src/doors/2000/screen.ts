@@ -70,15 +70,7 @@ ${thumbstick}
   letter-spacing: -0.02em;
   text-shadow: 2px 2px 0 #000, 0 0 24px #7a2a0a;
 }
-.glass .hint {
-  bottom: 49px;
-  left: 16px;
-  right: 16px;
-  text-align: center;
-  font-weight: 400;
-  transition: opacity 0.6s;
-}
-.glass :is(.goal, .hint, .said) {
+.glass :is(.goal, .said) {
   box-sizing: border-box;
   width: fit-content;
   margin-inline: auto;
@@ -180,7 +172,7 @@ ${thumbstick}
 }
 @media (max-width: 40rem) {
   .mute { right: auto; left: 4px; top: max(0.75rem, env(safe-area-inset-top)); }
-  .glass .hint { bottom: 70px; text-wrap: balance; }
+  .stage { --keys-top: calc(max(0.75rem, env(safe-area-inset-top)) + 3.1rem); }
   .glass .said { bottom: 74px; }
   .end {
     top: auto;
@@ -224,7 +216,6 @@ export function makeGlass({ stage, signal, leave }: Room) {
   const caption = add(glass, 'p', 'said gone');
   caption.setAttribute('role', 'status');
   const title = add(glass, 'p', 'title gone');
-  const hint = add(glass, 'p', 'hint gone');
   const goal = add(glass, 'p', 'goal');
   const arrow = add(goal, 'i');
   const words = add(goal, 'span');
@@ -240,9 +231,7 @@ export function makeGlass({ stage, signal, leave }: Room) {
     up = 0;
     left = text ? 1.6 + text.length * 0.04 : 0;
     caption.classList.toggle('gone', !text);
-    if (!text) return;
-    caption.textContent = text;
-    hint.classList.add('gone');
+    if (text) caption.textContent = text;
   };
 
   return {
@@ -252,10 +241,6 @@ export function makeGlass({ stage, signal, leave }: Room) {
       title.textContent = '';
       add(title, 'b', '', name);
       title.append(line);
-    },
-    hint(text?: string) {
-      hint.classList.toggle('gone', !text);
-      if (text) hint.textContent = text;
     },
     /** What just happened, in the voice of a machine that has seen it all. */
     log(text: string) {

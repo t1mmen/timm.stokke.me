@@ -60,7 +60,8 @@ export function control(
   on('keydown', event => {
     const action = KEYS[event.code];
     // The marker has its own use for the arrows, and a button for the space bar.
-    const busy = event.target instanceof Element && event.target.closest('.marker, a, button');
+    const busy =
+      event.target instanceof Element && event.target.closest('.marker, a, button, summary');
     if (!action || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
     if (busy && !event.code.startsWith('Key')) return;
     event.preventDefault();

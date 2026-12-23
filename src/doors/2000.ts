@@ -1,6 +1,7 @@
 import type { Room } from '.';
 import { control } from '../world/controls';
 import { Engine } from '../world/engine';
+import { showKeys } from '../world/keys';
 import { halfAngle } from '../world/lens';
 import { Player, TALL } from '../world/player';
 import { makeBrain } from './2000/brain';
@@ -82,7 +83,9 @@ export async function enter(room: Room) {
   sizes.observe(stage);
   canvas.focus({ preventScroll: true });
 
-  const touch = matchMedia('(pointer: coarse)').matches;
+  let keys: HTMLElement | undefined;
+  let walked = () => {};
+  const moved = new Promise<void>(done => (walked = done));
   let state: 'flight' | 'out' | 'back' | 'tank' | 'end' = 'flight';
   let time = 0;
   /** Seconds since this state began. */
@@ -95,6 +98,7 @@ export async function enter(room: Room) {
   let faced = 0;
   const steer = control(you, canvas, signal, () => {
     if (state === 'flight') return void (since > 0.4 && land());
+    walked();
   });
   const land = () => {
     if (state !== 'flight') return;
@@ -102,11 +106,7 @@ export async function enter(room: Room) {
     since = round = 0;
     glass.title();
     glass.log('');
-    glass.hint(
-      touch
-        ? 'Left thumb walks, right thumb looks around. Tap on the right to jump.'
-        : 'Walk with W A S D or the arrows. Click to look with the mouse. Space jumps.'
-    );
+    keys = showKeys(stage, signal, moved);
   };
   addEventListener('pointerdown', () => since > 0.4 && land(), { signal });
   /** Whoever has seen the ending goes straight to the panel. */
@@ -134,6 +134,7 @@ export async function enter(room: Room) {
     host = undefined;
     state = 'out';
     since = round = 0;
+    keys!.hidden = false;
     canvas.focus({ preventScroll: true });
   };
 
@@ -145,7 +146,7 @@ export async function enter(room: Room) {
     state = 'tank';
     since = 0;
     glass.goal('', 0);
-    glass.hint();
+    keys!.hidden = true;
     glass.hush();
     if (document.pointerLockElement) document.exitPointerLock();
     crowd.seeMe = 1;
@@ -353,7 +354,6 @@ export async function enter(room: Room) {
     const out = state === 'back';
     const { way, metres, at } = ask(you.point[0], you.point[2], out);
     brain.think(lapse, at, out, !!host);
-    if (round > 9 || (round > 3 && you.walked > 900)) glass.hint();
     let text = `Three hostages are waiting in the bunker. ${metres}\u00a0m`;
     let turn = way;
     if (out) text = `Now walk them out, to the green smoke. ${metres}\u00a0m`;

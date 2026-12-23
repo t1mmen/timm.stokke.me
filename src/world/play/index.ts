@@ -2,6 +2,7 @@
 import { openWorld, type Arrival, type World } from '..';
 import type { Room } from '../../doors';
 import { hush } from '../../scripts/time-machine';
+import { showKeys } from '../keys';
 import { farewell, type Way } from './arrive';
 import { computer } from './computer';
 import { credits } from './credits';
@@ -12,28 +13,8 @@ import { signs, things } from './things';
 import { captions } from './captions';
 
 const style = /* css */ `
-.help {
-  position: absolute;
-  left: 1rem;
-  right: 1rem;
-  width: fit-content;
-  max-width: calc(100% - 2rem);
-  margin: 0 auto;
-  padding: 0.375rem 1rem;
-  border-radius: 0.5rem;
-  background: #000a;
-  text-align: center;
-  pointer-events: none;
-  bottom: calc(var(--strip) + 2.75rem);
-  color: #fff;
-  font-size: max(0.9375rem, 1em);
-  line-height: 1.4;
-  text-wrap: balance;
-}
-[data-era='1998'] .help {
-  background: none;
-  font: 400 16px/22px var(--font-2001), monospace;
-  text-shadow: 2px 2px 0 #000;
+.stage {
+  --keys-top: calc(max(0.75rem, env(safe-area-inset-top)) + 3.25rem);
 }
 .hear {
   position: absolute;
@@ -110,7 +91,6 @@ const hill: Arrival = { at: [1062, 290, 792], yaw: -0.61, pitch: -0.25 };
 
 export async function play(room: Room, way: (room: Room) => Way) {
   const { stage, signal, calm } = room;
-  const root = document.documentElement;
   const sheet = document.createElement('style');
   sheet.textContent = style;
   stage.append(sheet);
@@ -148,29 +128,12 @@ export async function play(room: Room, way: (room: Room) => Way) {
   computer(room, world, stuff, { sound, shake, tell });
   credits(room, world, stuff);
   signal.addEventListener('abort', () => hush(0));
-  void document.fonts.load(`400 24px ${getComputedStyle(root).getPropertyValue('--font-2001')}`);
   await open(world);
   if (signal.aborted) return;
 
   if (sound) mute(room, sound);
   void stuff.hang();
-  const help = document.createElement('p');
-  help.className = 'help';
-  help.textContent = matchMedia('(pointer: coarse)').matches
-    ? 'Left thumb walks, right thumb looks, tap to jump'
-    : 'WASD to walk, drag to look, space to jump';
-  stage.append(help);
-  void moved.then(() => {
-    if (signal.aborted) return;
-    const easing = root.dataset.era === '1998' ? 'steps(4)' : 'ease';
-    const duration = calm ? 1 : 700;
-    help
-      .animate({ opacity: [1, 0] }, { duration, delay: 2600, fill: 'both', easing })
-      .finished.then(
-        () => help.remove(),
-        () => {}
-      );
-  });
+  showKeys(stage, signal, moved, [['change the year', 'red marker']]);
   lesson(room, world);
 }
 
