@@ -108,8 +108,13 @@ const ids = eras.map(era => era.id);
       set:html={JSON.stringify({
         prefetch: [
           {
-            // The years are links as well, but the marker takes those clicks and no page is loaded.
-            where: { and: [{ href_matches: '/*' }, { not: { selector_matches: '[data-stop]' } }] },
+            // Not the years: the marker takes those clicks. And not home from home, which is a door.
+            where: {
+              and: [
+                { href_matches: '/*' },
+                { not: { selector_matches: '[data-stop], [data-page="home"] a[href="/"]' } },
+              ],
+            },
             eagerness: 'moderate',
           },
         ],
