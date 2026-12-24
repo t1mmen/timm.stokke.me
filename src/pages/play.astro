@@ -1,0 +1,118 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Jungle from '../components/Jungle.astro';
+import { words, type EraId } from '../data/eras';
+import Base from '../layouts/Base.astro';
+
+const stills = import.meta.glob<ImageMetadata>('../assets/play/[0-9]*.jpg', {
+  eager: true,
+  import: 'default',
+});
+
+interface Toy {
+  /** When it isn't what the button on the page says. */
+  title?: string;
+  text: string;
+  /** What the link says. It opens the door on that year's front page. */
+  go: string;
+  /** Mine from back then, not something made for this site. */
+  old?: true;
+  alt?: string;
+}
+const toys: Record<EraId, Toy> = {
+  '1998': {
+    text: "It's called jungle1, and I released it in August 1998. My computer needed 46 hours to work out what you can see from where. I always wanted a river in it, so now there is one. Drag the red marker in there and every year draws it its own way.",
+    go: 'Walk around',
+    old: true,
+  },
+  '2000': {
+    title: 'Rescue three hostages',
+    text: 'cs_desert was an official Counter-Strike map, from Beta 1.1 to Beta 3.1. This is that map. The hostages have been waiting since 1999.',
+    go: 'Go and get them',
+    old: true,
+    alt: 'A canyon at sunset with a tank parked in it',
+  },
+  '2001': {
+    text: 'The page said "click to continue to the millenniums biggest ego boost". Here is the boost.',
+    go: 'Play the intro',
+    alt: 'The word continue in huge red and white letters, flying down a black tunnel',
+  },
+  '2002': {
+    text: 'The logo was made of letter tiles. Knock them off, throw them about and spell things. Some words do something.',
+    go: 'Shake it',
+    alt: 'Letter tiles and photos from the page in a heap',
+  },
+  '2003': {
+    title: 'Play the page itself',
+    text: "A small platform game. The text is the level, and I'm the one in the woolly hat.",
+    go: 'Start',
+    alt: 'A little man in a woolly hat jumping across the lines of text on the page',
+  },
+  '2015': {
+    text: 'Every site had parallax in 2015. This one has a dial for it.',
+    go: 'Turn it up',
+    alt: 'The page flying through a canyon made of paper, with a dial from 0 to 11',
+  },
+  '2018': {
+    title: 'Let the page finish itself',
+    text: 'That design was one long to-do list. Tick the box and watch it get done, badly.',
+    go: 'Tick the box',
+    alt: 'A tall, leaning tower of web pages stacked on top of each other',
+  },
+  '2023': {
+    text: "There's a photo of me on the phone with one. It's for you.",
+    go: 'Pick up',
+    alt: 'A zucchini with a keypad and a cord that leads to the photo of me',
+  },
+  '2026': {
+    title: "Find out who's in charge",
+    text: 'There are more people on the front page than it looks, and somebody has to look after them. Keep zooming out.',
+    go: 'Zoom out',
+    alt: 'A French bulldog in a headset at a desk, in front of a wall of screens at sunset',
+  },
+};
+const list = Object.entries(toys) as [EraId, Toy][];
+const isLarge = (i: number) => !!list[i][1].old || i === list.length - 1;
+const label = (era: EraId) => words.door[era]!.replace(/^./, first => first.toUpperCase());
+---
+
+<Base
+  page="play"
+  title="Things to play"
+  description="A Quake 2 level and a Counter-Strike map I made back then, and seven more things to play, one for each year this site has had a new look."
+>
+  <section class="plays">
+    <h1>Things to play</h1>
+    <p class="lead">
+      This site has looked nine different ways since 1998, and there's something to play with in all
+      of them. Two are game levels I made back then. The rest is what those pages should have had.
+    </p>
+    <ul>
+      {list.map(([era, { title = label(era), text, go, old, alt }], i) => (
+        <li class={old && 'old'}>
+          {alt ? (
+            <Image
+              src={stills[`../assets/play/${era}.jpg`]}
+              alt={alt}
+              width={720}
+              widths={isLarge(i) ? [720, 1280] : [360, 720]}
+              sizes={`(min-width: 43rem) ${isLarge(i) ? 42 : 21}rem, 100vw`}
+              format="avif"
+            />
+          ) : (
+            <Jungle />
+          )}
+          <p class="made">
+            {era}, {old ? 'made back then' : 'made for this site'}
+          </p>
+          <h2>{title}</h2>
+          <p>{text}</p>
+          <a class="go" href={`/?era=${era}&in`}>
+            {go}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>

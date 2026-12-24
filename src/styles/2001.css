@@ -1,0 +1,484 @@
+/*
+ * 2001: timmstokke.com, "the millenniums biggest ego boost.. for me".
+ * The intro is the original. The pages behind it survived only as text, so their
+ * look is drawn from it: hairlines, grid paper, pixel capitals, one blue link list.
+ */
+html[data-era='2001'] {
+  color-scheme: light;
+  --mark: #f00;
+  --blue: #036;
+  --pixel: var(--font-2001), Verdana, sans-serif;
+  background: #fff;
+
+  body {
+    background: #fff;
+    color: #000;
+    font:
+      11px/16px Verdana,
+      Arial,
+      Helvetica,
+      sans-serif;
+  }
+  a {
+    color: #069;
+  }
+  .emoji {
+    display: none;
+  }
+  .page {
+    position: relative;
+    width: 720px;
+    max-width: calc(100% - 32px);
+    margin-inline: auto;
+    padding-top: 24px;
+  }
+  .brand {
+    display: block;
+    width: 573px;
+    max-width: 100%;
+    aspect-ratio: 573 / 334;
+    background: url('../assets/eras/2001/intro.jpg') center / contain no-repeat;
+    text-indent: -999em;
+    overflow: hidden;
+  }
+
+  /* "Click to continue", says the picture. So all of it is the way in, and under it stands where to. */
+  .door {
+    position: absolute;
+    top: 24px;
+    left: 0;
+    width: 573px;
+    height: 366px;
+    padding: 0 0 2px 70px;
+    display: flex;
+    align-items: end;
+    color: #069;
+    font: 16px/20px var(--pixel);
+  }
+  .door::before {
+    content: '>' / '';
+    width: 12px;
+    color: #f00;
+    animation: prompt 1.2s steps(2, jump-none) infinite;
+  }
+  :is(.door, .leave, .skip, .sound):focus-visible {
+    outline: 1px dotted #000;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #fff;
+  }
+  .leave,
+  .skip,
+  .sound {
+    min-height: 0;
+    padding: 9px 12px;
+    border: 1px solid #000;
+    background: #fff;
+    color: #000;
+    font: 16px/16px var(--pixel);
+    text-transform: uppercase;
+  }
+  /* A finger leaves its hover behind. */
+  @media (hover: hover) {
+    .door:hover {
+      color: #f00;
+    }
+    :is(.leave, .skip, .sound):hover {
+      background: #000;
+      color: #fff;
+    }
+  }
+  .leave::before {
+    content: '< ' / '';
+  }
+  /* On the left, where the photo has only paper: on a phone the button would cover his face. */
+  .leave {
+    right: auto;
+    left: max(12px, env(safe-area-inset-left));
+  }
+  /* The intro starts from the page and ends on it, so the page has to show until there is an intro. */
+  &[data-room='full'] > body > .stage {
+    background: none;
+  }
+  &[data-opening] .door::before {
+    animation-duration: 0.2s;
+  }
+  .stage canvas {
+    position: absolute;
+    inset: 0 auto auto 0;
+    transform-origin: top;
+  }
+  .stage canvas + canvas {
+    cursor: crosshair;
+  }
+  .skip,
+  .sound {
+    position: absolute;
+    /* The door knows how tall the time strip is today. */
+    bottom: calc(var(--strip) + 12px);
+    cursor: pointer;
+  }
+  .skip {
+    right: 12px;
+  }
+  .sound {
+    left: 12px;
+  }
+
+  /* "> hovedsiden", top right, over the grid's edge */
+  .menu {
+    position: absolute;
+    right: 0;
+    top: 74px;
+    width: 128px;
+  }
+  .menu a,
+  .contact li {
+    display: block;
+    padding: 3px 0 3px 14px;
+    line-height: 16px;
+  }
+  .menu a::before,
+  .contact li::before {
+    content: '>' / '';
+    float: left;
+    margin-left: -14px;
+    color: #000;
+  }
+
+  main {
+    margin-top: 40px;
+  }
+  body[data-page='home'] main {
+    margin-top: 64px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 180px;
+    column-gap: 48px;
+    row-gap: 44px;
+    grid-template-rows: auto auto auto 1fr;
+    align-items: start;
+  }
+  :is(.intro, .writing, .skills, .photos, .about-line) {
+    grid-column: 1;
+  }
+  :is(.tldr, .philosophy, .contact) {
+    grid-column: 2;
+    font-size: 10px;
+    line-height: 14px;
+  }
+  .contact {
+    grid-row: 1;
+  }
+  .philosophy {
+    grid-row: 2;
+  }
+  .tldr {
+    grid-row: 3;
+  }
+  .writing {
+    grid-row: 2;
+  }
+  .skills {
+    grid-row: 3 / span 2;
+  }
+
+  h1,
+  section > h2,
+  .prose h2 {
+    padding-bottom: 5px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #000;
+    font: 400 16px/16px var(--pixel);
+    text-transform: uppercase;
+  }
+  h3 {
+    font-size: 11px;
+    line-height: 16px;
+  }
+  p + p {
+    margin-top: 14px;
+  }
+  .plays h2 {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .philosophy p {
+    font-style: italic;
+  }
+  .work img {
+    height: 9px;
+    width: auto;
+  }
+  .writing li + li {
+    margin-top: 32px;
+  }
+  .writing li {
+    display: flex;
+    flex-direction: column;
+  }
+  .writing time,
+  .byline {
+    font: 400 8px/12px var(--pixel);
+    text-transform: uppercase;
+  }
+  .writing time {
+    order: -1;
+    margin-bottom: 8px;
+  }
+  .writing p {
+    margin-top: 6px;
+  }
+
+  .skills ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 28px;
+    margin-top: 16px;
+  }
+
+  /* On grid paper, like the intro */
+  .photos ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    padding: 18px;
+    border: 1px solid #ccc;
+    background:
+      linear-gradient(#e4e4e4 1px, #0000 1px) 0 -1px / 18px 18px,
+      linear-gradient(90deg, #e4e4e4 1px, #0000 1px) -1px 0 / 18px 18px;
+  }
+  .photos img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: var(--focus);
+    border: 1px solid #000;
+  }
+  .photos figcaption {
+    margin-top: 6px;
+    padding: 2px 4px;
+    background: #fff;
+    font-size: 10px;
+    line-height: 13px;
+  }
+
+  .post,
+  .comments,
+  body[data-page='blog'] main {
+    max-width: 541px;
+  }
+  .prose {
+    margin-top: 24px;
+    font-size: 12px;
+    line-height: 19px;
+  }
+  .prose > * + * {
+    margin-top: 14px;
+  }
+  .prose h2 {
+    margin-top: 36px;
+  }
+  .prose :is(ul, ol) {
+    list-style: revert;
+    padding-left: 24px;
+  }
+  .prose hr {
+    border: 0;
+    border-top: 1px solid #000;
+  }
+  .anchor {
+    opacity: 0.4;
+    text-decoration: none;
+  }
+  code {
+    font:
+      12px/17px 'Courier New',
+      Courier,
+      monospace;
+  }
+  pre {
+    padding: 10px;
+    --astro-code-background: #fff;
+    border: 1px solid #000;
+    --astro-code-foreground: #000;
+    --astro-code-token-comment: #666;
+    --astro-code-token-keyword: #069;
+    --astro-code-token-string: #555;
+    --astro-code-token-string-expression: #555;
+    --astro-code-token-function: #000;
+    --astro-code-token-constant: #069;
+    --astro-code-token-parameter: #000;
+    --astro-code-token-punctuation: #000;
+    --astro-code-token-inserted: #069;
+    --astro-code-token-deleted: #666;
+  }
+  .comments {
+    margin-top: 40px;
+  }
+  .note {
+    display: none;
+  }
+  summary {
+    color: #069;
+    cursor: pointer;
+    padding-block: 4px;
+  }
+  .about-line details {
+    margin-top: 10px;
+  }
+  th,
+  td {
+    padding: 0 24px 0 0;
+    text-align: left;
+    font-weight: 400;
+  }
+
+  /* Grid paper again: one square to the year */
+  .strip {
+    background: #fff;
+    border-top: 1px solid #000;
+    font: 8px/1 var(--pixel);
+    color: #000;
+  }
+  .plot {
+    background:
+      linear-gradient(#ddd 1px, #0000 1px) 0 0 / 100% 18px,
+      linear-gradient(90deg, #ddd 1px, #0000 1px) 0 0 / 18px 100%;
+  }
+  .trace {
+    stroke: #000;
+    stroke-width: 1;
+  }
+  .stops a {
+    color: #000;
+    font-size: 16px;
+  }
+  .stops [aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .published {
+    border-radius: 0;
+    background: #000;
+  }
+  .readout {
+    background: #fff;
+    border: 1px solid #000;
+    font: 16px/16px var(--pixel);
+  }
+
+  @media (max-width: 56rem) {
+    body,
+    h3 {
+      font-size: 14px;
+      line-height: 21px;
+    }
+    .page {
+      padding-top: 12px;
+    }
+    .door {
+      position: static;
+      width: auto;
+      height: auto;
+      padding: 8px 0;
+      line-height: 28px;
+    }
+    .leave,
+    .skip,
+    .sound {
+      min-height: 44px;
+    }
+    /* Here the photo is as wide as the screen, and the whole label would reach his pistol. */
+    .leave {
+      font-size: 0;
+    }
+    .leave::before {
+      content: '< back' / '';
+      font-size: 16px;
+    }
+    /* The picture opens it here too. */
+    .door::after {
+      content: '';
+      position: absolute;
+      top: 12px;
+      left: 0;
+      width: 100%;
+      max-width: 573px;
+      aspect-ratio: 573 / 334;
+    }
+    .menu {
+      position: static;
+      display: flex;
+      gap: 24px;
+      width: auto;
+      margin-top: 8px;
+    }
+    .menu a {
+      padding-block: 13px;
+      font-size: 14px;
+    }
+    main {
+      margin-top: 20px;
+    }
+    body[data-page='home'] main {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 40px;
+    }
+    :is(.tldr, .philosophy, .contact) {
+      font-size: 14px;
+      line-height: 21px;
+    }
+    .contact li {
+      padding-block: 4px;
+    }
+    .contact li::before {
+      line-height: 28px;
+    }
+    .writing time,
+    .byline {
+      font-size: 13px;
+      line-height: 18px;
+    }
+    .skills ul {
+      grid-template-columns: 1fr;
+    }
+    .photos ul {
+      grid-template-columns: 1fr 1fr;
+    }
+    .photos figcaption {
+      font-size: 12px;
+      line-height: 16px;
+    }
+    .prose {
+      font-size: 15px;
+      line-height: 24px;
+    }
+    .stops a,
+    .readout {
+      font:
+        11px/1 Verdana,
+        sans-serif;
+      text-transform: none;
+    }
+    .contact li a {
+      display: inline-block;
+      padding-block: 6px;
+    }
+  }
+}
+
+@keyframes prompt {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-era='2001'] .door::before {
+    animation: none;
+  }
+}

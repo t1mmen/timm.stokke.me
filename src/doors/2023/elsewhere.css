@@ -1,0 +1,111 @@
+/* What is left of the call in another year. It dresses for wherever it is. */
+.other-end {
+  position: fixed;
+  inset: 0 0 var(--strip);
+  z-index: 5;
+  overflow: clip;
+  pointer-events: none;
+}
+.other-end canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.other-end .spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.other-end .card {
+  position: absolute;
+  left: 50%;
+  bottom: 56px;
+  width: min(560px, 100% - 24px);
+  translate: -50%;
+  padding: 16px 20px;
+  border: 1px solid;
+  background: #fff;
+  color: #000;
+  font-size: 22px;
+  line-height: 1.35;
+  opacity: 0;
+}
+.other-end[data-talking] .card {
+  opacity: 1;
+}
+.other-end .card span:not([data-said], [data-now]) {
+  opacity: 0.4;
+}
+.other-end[data-year='1998'] .card {
+  border: 2px solid #f90;
+  background: #000;
+  color: #f90;
+  font:
+    700 17px/26px Verdana,
+    Geneva,
+    sans-serif;
+  letter-spacing: 0.12em;
+}
+.other-end[data-year='2000'] .card {
+  border: 4px ridge #fff;
+  border-radius: 50% / 48%;
+  padding: 26px 64px;
+  background: #a04545;
+  color: #fff;
+  font:
+    italic 700 17px/24px Verdana,
+    Geneva,
+    sans-serif;
+  text-align: center;
+}
+.other-end[data-year='2001'] .card {
+  width: min(400px, 100% - 24px);
+  border: 1px solid #000;
+  padding: 8px 12px;
+  font: 16px/20px var(--pixel, Verdana);
+  text-transform: uppercase;
+}
+.other-end[data-year='2002'] .card {
+  border: 2px solid #3d2a10;
+  border-radius: 6px;
+  background: #ad8040;
+  font:
+    700 19px/27px Verdana,
+    sans-serif;
+  box-shadow: inset 0 0 0 2px #d9ac66;
+}
+.other-end[data-year='2003'] .card {
+  border: 0;
+  border-bottom: 2px solid #000;
+  background: #f93;
+  font:
+    700 20px/28px 'Trebuchet MS',
+    Tahoma,
+    sans-serif;
+}
+.other-end[data-year='2015'] .card {
+  border: 0;
+  border-top: 7px solid #2ecc40;
+  background: #fff;
+  color: #333;
+  font: 700 24px/1.3 var(--head, sans-serif);
+  text-transform: uppercase;
+}
+.other-end[data-year='2018'] .card {
+  border: 1px dashed #333;
+  font:
+    17px/1.5 SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+}
+.other-end[data-year='2026'] .card {
+  border-color: var(--hair);
+  border-radius: var(--round);
+  background: var(--ground);
+  color: var(--ink);
+  font-weight: 700;
+}

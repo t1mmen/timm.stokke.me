@@ -1,0 +1,8 @@
+---
+const { href, ...rest } = Astro.props;
+const outside = /^https?:/.test(href);
+---
+
+<a href={href} {...rest} {...(outside && { target: '_blank', rel: 'noopener noreferrer' })}>
+  <slot />
+</a>

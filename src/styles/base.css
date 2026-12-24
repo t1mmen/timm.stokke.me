@@ -1,0 +1,169 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  /* Nothing that is tabbed or linked to ends up behind the time strip. */
+  scroll-padding-bottom: calc(var(--strip) + 0.5rem);
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+figure,
+table {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+pre {
+  overflow-x: auto;
+}
+.work img {
+  display: inline;
+}
+:focus-visible {
+  outline: 2px solid var(--ring, currentColor);
+  outline-offset: 3px;
+}
+:root[data-era] .anchor:focus-visible {
+  opacity: 1;
+}
+/* Read aloud, never seen. */
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* One place on either side of a line: now to the left of it and 1998 to the right, like the page under the marker. */
+@property --split {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+.jungle1 {
+  position: relative;
+  aspect-ratio: 21 / 9;
+  overflow: clip;
+}
+.jungle1 > div {
+  position: absolute;
+  inset: 0;
+}
+.jungle1 > div + div {
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+.jungle1 img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.jungle1 span {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  padding: 0 0.5em;
+  background: #000a;
+  color: #fff;
+  font:
+    600 0.75rem/1.75 system-ui,
+    sans-serif;
+}
+.jungle1 > div + div span {
+  right: auto;
+  left: 0.5rem;
+}
+.jungle1::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 var(--split);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--mark);
+}
+.jungle1 {
+  transition: --split 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.plays li:hover .jungle1 {
+  transition-duration: 0.12s;
+}
+/* With no pointer to follow, the line moves as the page goes by. */
+@supports (animation-timeline: view()) {
+  @media (hover: none) and (prefers-reduced-motion: no-preference) {
+    .jungle1 {
+      animation: scrolls linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes scrolls {
+  from {
+    --split: 15%;
+  }
+  to {
+    --split: 85%;
+  }
+}
+
+/* Things to play. My two old levels and the newest are the large ones, and a card is one link
+   all over. */
+.plays ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem 1.5rem;
+  margin-top: 2rem;
+}
+.plays li {
+  position: relative;
+}
+.plays li:is(.old, :last-child) {
+  grid-column: 1 / -1;
+}
+.plays li > img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.plays .old > img {
+  aspect-ratio: 21 / 9;
+}
+.plays li > * + * {
+  margin-top: 0.25rem;
+}
+.plays .made {
+  margin-top: 0.75rem;
+}
+.plays .go {
+  display: inline-block;
+  margin-top: 0.5rem;
+}
+.plays .go::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+@media (max-width: 43rem) {
+  .plays ul {
+    grid-template-columns: 100%;
+  }
+  .jungle1,
+  .plays .old > img {
+    aspect-ratio: 3 / 2;
+  }
+}

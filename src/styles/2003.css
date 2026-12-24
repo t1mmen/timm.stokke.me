@@ -1,0 +1,733 @@
+/* 2003: tinytimm.com, "because self irony kicks ass". From the capture of 2 August 2003. */
+html[data-era='2003'] {
+  color-scheme: light;
+  --mark: #f00;
+  background: #fff;
+
+  body {
+    background: #fff;
+    color: #000;
+    font:
+      11px/16px 'Trebuchet MS',
+      Tahoma,
+      Arial,
+      Helvetica,
+      sans-serif;
+  }
+  a {
+    color: maroon;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  .emoji {
+    display: none;
+  }
+  b,
+  .philosophy em {
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  /* Header: the original 966px banner, hard right */
+  .brand {
+    display: block;
+    height: 120px;
+    background:
+      url('../assets/eras/2003/logo.png') no-repeat right top,
+      linear-gradient(#000, #000) bottom / 100% 2px no-repeat,
+      #f93;
+    text-indent: -999em;
+    overflow: hidden;
+  }
+  .menu {
+    padding: 1px 4px 0;
+    text-align: right;
+    text-transform: uppercase;
+  }
+  .menu a + a::before {
+    content: ' | ';
+    color: #000;
+    white-space: pre;
+  }
+
+  /* The way in sits where the text starts, on the menu's own line. */
+  .door {
+    display: block;
+    width: fit-content;
+    margin: -2px 0 -22px max(1rem, 50% - 450px);
+    padding: 4px 0;
+    line-height: 16px;
+    color: maroon;
+    text-decoration: underline dotted #000;
+    text-underline-offset: 3px;
+  }
+  .door:hover {
+    text-decoration: underline solid maroon;
+  }
+
+  main {
+    width: 900px;
+    max-width: calc(100% - 2rem);
+    margin: 32px auto 0;
+    text-align: justify;
+  }
+  h1,
+  h2,
+  .post h1 {
+    font:
+      700 13px/18px 'Trebuchet MS',
+      Tahoma,
+      Arial,
+      sans-serif;
+    color: #f80;
+    text-align: left;
+  }
+
+  body[data-page='home'] main {
+    display: grid;
+    grid-template-columns: 541px 1fr;
+    gap: 40px 10px;
+  }
+  .intro,
+  .tldr,
+  .contact {
+    grid-column: 2;
+  }
+  .skills,
+  .writing,
+  .photos,
+  .about-line {
+    grid-column: 1;
+  }
+  .skills {
+    grid-row: 1;
+  }
+  .intro {
+    grid-row: 1;
+  }
+  .writing {
+    grid-row: 2;
+  }
+  .contact {
+    grid-row: 2;
+  }
+  .about-line {
+    grid-row: 3;
+  }
+  .philosophy {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .photos {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+  .tldr {
+    grid-row: 5;
+    grid-column: 1 / -1;
+  }
+
+  .intro h1 {
+    color: #000;
+    text-transform: uppercase;
+  }
+  .intro p + p,
+  .philosophy p + p {
+    margin-top: 16px;
+  }
+  .work img {
+    height: 10px;
+    width: auto;
+  }
+
+  /* Tables of status rows, ruled with dots */
+  .intro-line {
+    font-size: 10px;
+    padding-bottom: 6px;
+    background: radial-gradient(circle at 1px 50%, #000 0.6px, #0000 0.9px) 0 100% / 3px 1px
+      repeat-x;
+  }
+  .skills li,
+  body[data-page='home'] .writing li {
+    display: grid;
+    grid-template-columns: 146px 1fr;
+    gap: 8px;
+    padding: 2px;
+  }
+  .skills :is(h3, p) {
+    font-size: 11px;
+    line-height: 16px;
+    text-align: left;
+  }
+  .skills ul,
+  .writing ul {
+    margin-top: 4px;
+  }
+  .writing li {
+    padding: 2px;
+  }
+  .writing li h3 {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 11px;
+    text-align: left;
+  }
+  .writing li h2 {
+    font-size: 13px;
+  }
+  .writing li + li {
+    margin-top: 8px;
+  }
+  .writing li p {
+    grid-column: 2;
+  }
+  body[data-page='home'] .writing time {
+    grid-column: 1;
+    grid-row: 1;
+    font-weight: 700;
+  }
+  .contact li {
+    padding: 2px;
+    text-align: left;
+  }
+
+  .plays ul {
+    text-align: left;
+  }
+  .plays :is(.jungle1, li > img) {
+    border: 1px solid #000;
+  }
+  @media (min-width: 56.01rem) {
+    .plays ul {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* "My Multimedia Home": black-framed thumbnails with a caption in small caps */
+  .photos {
+    margin-inline: -1rem;
+    padding: 16px;
+    background: #f93;
+  }
+  .photos h2 {
+    color: #fff;
+  }
+  .photos ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+  }
+  .photos img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: var(--focus);
+    border: 1px solid #000;
+  }
+  .photos figcaption {
+    padding-top: 3px;
+    font:
+      9px/12px Tahoma,
+      Verdana,
+      Arial,
+      sans-serif;
+    text-transform: uppercase;
+    text-align: left;
+  }
+
+  /* Post */
+  .post,
+  .comments {
+    max-width: 541px;
+    margin-inline: auto;
+  }
+  .byline {
+    font-size: 10px;
+    padding-bottom: 6px;
+    background: radial-gradient(circle at 1px 50%, #000 0.6px, #0000 0.9px) 0 100% / 3px 1px
+      repeat-x;
+  }
+  .prose {
+    margin-top: 12px;
+    font:
+      13px/20px Tahoma,
+      Verdana,
+      Helvetica,
+      sans-serif;
+  }
+  .prose > * + * {
+    margin-top: 13px;
+  }
+  .prose h2 {
+    color: #000;
+    margin-top: 26px;
+    font-size: 13px;
+    text-transform: uppercase;
+    text-align: left;
+  }
+  .prose :is(ul, ol) {
+    list-style: revert;
+    padding-left: 24px;
+  }
+  .prose hr {
+    border: 0;
+    border-top: 1px solid #000;
+  }
+  .anchor {
+    opacity: 0.4;
+  }
+  code {
+    font:
+      12px/18px 'Courier New',
+      Courier,
+      monospace;
+  }
+  pre {
+    padding: 8px;
+    --astro-code-background: #f5f5f5;
+    border: 1px solid #003366;
+    text-align: left;
+    --astro-code-foreground: #000;
+    --astro-code-token-comment: #666;
+    --astro-code-token-keyword: #00f;
+    --astro-code-token-string: maroon;
+    --astro-code-token-string-expression: maroon;
+    --astro-code-token-function: #036;
+    --astro-code-token-constant: #036;
+    --astro-code-token-parameter: #000;
+    --astro-code-token-punctuation: #333;
+    --astro-code-token-inserted: #060;
+    --astro-code-token-deleted: maroon;
+  }
+  .comments {
+    margin-top: 32px;
+  }
+  .note {
+    display: none;
+  }
+  summary {
+    color: maroon;
+    cursor: pointer;
+    padding-block: 4px;
+  }
+  table {
+    border-spacing: 0;
+  }
+  th,
+  td {
+    padding: 0 24px 0 2px;
+    text-align: left;
+  }
+
+  /* The strip becomes the router graph that sat on this page */
+  .strip {
+    background: #f5f5f5;
+    border-top: 2px solid #ccc;
+    font:
+      11px/1 'Courier New',
+      Courier,
+      monospace;
+    color: #000;
+  }
+  .plot {
+    background: #fff;
+  }
+  .grid {
+    display: block;
+    stroke: #000;
+    stroke-width: 1;
+    stroke-dasharray: 1 2;
+    shape-rendering: crispEdges;
+  }
+  .area {
+    display: block;
+    fill: #0c0;
+  }
+  .trace {
+    stroke: #00f;
+    stroke-width: 1.5;
+  }
+  .years {
+    display: block;
+    height: 1em;
+    position: absolute;
+    inset: auto var(--gutter) 1.35rem;
+    text-align: left;
+  }
+  .stops {
+    height: 1.4rem;
+  }
+  .stops a {
+    font-weight: 700;
+    color: maroon;
+  }
+  .published {
+    border-radius: 0;
+    background: #f00;
+  }
+  .readout {
+    background: #fff;
+    border: 1px solid #000;
+    color: #000;
+    font:
+      700 13px/16px 'Courier New',
+      Courier,
+      monospace;
+  }
+
+  main p a {
+    text-decoration: underline;
+  }
+  /* Tiny Timm is out. He is drawn on the page itself, in front of the graph. */
+  ::highlight(timm-took) {
+    color: transparent;
+  }
+  &[data-room='page'] {
+    .stage {
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: auto;
+    }
+    .timm {
+      position: absolute;
+      inset: 0 auto auto 0;
+      z-index: 12;
+      pointer-events: none;
+      outline: 0;
+    }
+    /* A children's puzzle in the flat years, one dot at a time. */
+    .sketch {
+      position: fixed;
+      z-index: 11;
+      transition: opacity 1s;
+      pointer-events: none;
+    }
+    .pad {
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .leave,
+    .mute {
+      position: fixed;
+      top: max(8px, env(safe-area-inset-top));
+      right: auto;
+      left: max(8px, env(safe-area-inset-left));
+      z-index: 13;
+      min-height: 24px;
+      padding: 0 8px;
+      border: 1px solid #000;
+      background: #fff;
+      color: maroon;
+      font:
+        11px/22px 'Trebuchet MS',
+        Tahoma,
+        sans-serif;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .leave:hover,
+    .mute:hover {
+      background: maroon;
+      color: #fff;
+    }
+    .mute {
+      left: calc(max(8px, env(safe-area-inset-left)) + 122px);
+    }
+    .bubble {
+      position: absolute;
+      inset: 0 auto auto 0;
+      z-index: 14;
+      width: max-content;
+      max-width: 15rem;
+      white-space: pre-line;
+      padding: 3px 7px 4px;
+      border: 1px solid #000;
+      background: #fff;
+      color: #000;
+      font:
+        11px/15px Tahoma,
+        Verdana,
+        sans-serif;
+      pointer-events: none;
+    }
+    .bubble::after {
+      content: '';
+      position: absolute;
+      left: var(--tail);
+      bottom: -5px;
+      width: 8px;
+      height: 8px;
+      border: solid #000;
+      border-width: 0 1px 1px 0;
+      background: #fff;
+      rotate: 45deg;
+    }
+    .bubble[data-beside]::after {
+      display: none;
+    }
+    .sunset,
+    .nightfall {
+      position: fixed;
+      inset: 0;
+      z-index: 7;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .sunset {
+      background: linear-gradient(#8a2434 0%, #d9552f 40%, #f93 70%, #ffd08a 95%);
+    }
+    .nightfall {
+      background: linear-gradient(
+        #060816 0%,
+        #0f1838 45%,
+        #2d2658 70%,
+        #7a3a5c 84%,
+        #d9703f 93%,
+        #ffb36b 96%
+      );
+    }
+    .fin {
+      position: fixed;
+      inset: 0;
+      z-index: 8;
+      color: #ffe9c8;
+      pointer-events: none;
+    }
+    .fin > * {
+      position: absolute;
+      font:
+        700 34px/40px 'Trebuchet MS',
+        Tahoma,
+        sans-serif;
+      animation: come-out 1.6s backwards;
+    }
+    .fin i {
+      font-size: 24px;
+      line-height: 28px;
+      translate: 0 calc(-100% + 6px);
+      transition: opacity 0.6s;
+    }
+    .fin i[data-under] {
+      translate: -50% 8px;
+    }
+    .fin[data-away] i {
+      opacity: 0;
+    }
+    .fin b {
+      inset: 36% auto auto max(1rem, 50% - 450px);
+    }
+    .strip::before {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 2.25rem;
+      background: #0b0a16;
+      opacity: 0;
+    }
+    .strip,
+    .strip::before,
+    .plot,
+    .area,
+    .trace,
+    .grid,
+    .stops a {
+      transition: 1.6s;
+      transition-property: background-color, border-color, color, fill, stroke, opacity;
+    }
+  }
+  /* The graph becomes the hills he is sitting on. */
+  &[data-night] {
+    .strip,
+    .strip::before,
+    .plot,
+    .area,
+    .trace,
+    .grid,
+    .stops a {
+      transition-duration: 3s;
+    }
+    .strip {
+      background: #0000;
+      border-color: #0000;
+      color: #8d86a8;
+    }
+    .strip::before {
+      opacity: 1;
+    }
+    .plot {
+      background: #0000;
+    }
+    .area {
+      fill: #0b0a16;
+    }
+    .trace {
+      stroke: #ffb36b;
+    }
+    .grid,
+    .sketch {
+      opacity: 0;
+    }
+    .stops a {
+      color: #d6a98f;
+    }
+    &[data-room='page'] :is(.leave, .mute):not(:hover) {
+      border-color: rgb(214 169 143 / 0.5);
+      background: rgb(6 8 22 / 0.6);
+      color: #ffe9c8;
+    }
+  }
+  @media (prefers-contrast: more) {
+    :is(h1, h2, .post h1) {
+      color: #a34700;
+    }
+    .photos h2 {
+      color: #000;
+    }
+  }
+
+  @media (max-width: 56rem) {
+    body {
+      font-size: 14px;
+      line-height: 20px;
+    }
+    .brand {
+      height: 96px;
+      background-size:
+        auto 96px,
+        100% 2px,
+        auto;
+    }
+    .menu {
+      padding: 6px 12px;
+    }
+    .menu a {
+      display: inline-block;
+      padding-block: 8px;
+    }
+    .door {
+      margin: 6px 0 -42px 1rem;
+      padding-block: 8px;
+      line-height: 20px;
+    }
+    /* Two small signs in the corner, each as large to the thumb as it should be. */
+    &[data-room='page'] :is(.leave, .mute) {
+      top: env(safe-area-inset-top);
+      left: env(safe-area-inset-left);
+      width: 44px;
+      min-height: 44px;
+      padding: 0;
+      border: 0;
+      background: none;
+      font-size: 0;
+    }
+    &[data-room='page'] .mute {
+      left: calc(env(safe-area-inset-left) + 34px);
+    }
+    /* A thumb leaves its hover behind. */
+    &[data-room='page'] :is(.leave, .mute):hover {
+      background: none;
+      color: maroon;
+    }
+    &[data-night][data-room='page'] :is(.leave, .mute):hover {
+      color: #ffe9c8;
+    }
+    &[data-room='page'] :is(.leave, .mute)::after {
+      content: '\d7' / '';
+      display: block;
+      width: 26px;
+      margin: auto;
+      border: 1px solid #000;
+      background: #fff;
+      font:
+        18px/24px Tahoma,
+        Verdana,
+        sans-serif;
+    }
+    &[data-room='page'] .mute::after {
+      content: '\266a' / '';
+      font-size: 14px;
+    }
+    &[data-room='page'] .mute[data-off]::after {
+      background: linear-gradient(to top right, #fff 47%, maroon 47% 53%, #fff 53%);
+    }
+    &[data-night][data-room='page'] :is(.leave, .mute):not(:hover) {
+      background: none;
+    }
+    &[data-night] :is(.leave, .mute)::after {
+      border-color: rgb(214 169 143 / 0.5);
+      background: rgb(6 8 22 / 0.6);
+    }
+    &[data-room='page'] .fin b {
+      inset: 66% 0 auto;
+      font-size: 24px;
+      text-align: center;
+    }
+    &[data-room='page'] .bubble {
+      font-size: 14px;
+      line-height: 19px;
+    }
+    main {
+      margin-top: 20px;
+    }
+    body[data-page='home'] main {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+    main,
+    .prose {
+      text-align: left;
+    }
+    h1,
+    h2,
+    .post h1 {
+      font-size: 17px;
+      line-height: 22px;
+    }
+    .intro-line,
+    .byline {
+      font-size: 13px;
+    }
+    .skills :is(h3, p),
+    .writing li h3 {
+      font-size: 14px;
+      line-height: 20px;
+    }
+    .skills li {
+      grid-template-columns: 9rem 1fr;
+    }
+    .photos ul {
+      grid-template-columns: 1fr 1fr;
+    }
+    .contact li a {
+      display: block;
+      padding-block: 6px;
+    }
+    .photos figcaption {
+      font-size: 12px;
+      line-height: 15px;
+    }
+    .prose {
+      font-size: 16px;
+      line-height: 25px;
+    }
+    .years {
+      display: none;
+    }
+    .stops {
+      height: 2.25rem;
+    }
+  }
+}
+@keyframes come-out {
+  from {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,640 @@
+/* Only fetched with the door. Nothing in here applies until the page has been taken apart. */
+html[data-apart] {
+  --teal-edge: #2eb8b8;
+
+  .page {
+    position: fixed;
+    inset: 0;
+    overflow: clip;
+    padding-top: 7px;
+    background: #eee;
+    transition: background-color 0.8s;
+  }
+  .page::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 6;
+    height: 7px;
+    background: var(--green);
+    transition: translate 0.5s;
+  }
+  main {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+  main,
+  main > section,
+  main ul,
+  main li,
+  main figure,
+  main :is(h1, h2, h3),
+  .contact a,
+  .spelled,
+  .spelled span {
+    transform-style: preserve-3d;
+  }
+  main > section[class] {
+    position: relative;
+    background: none;
+  }
+  main > .intro {
+    transition: color 0.6s;
+  }
+
+  /* What moves, and nothing else */
+  [data-piece]:not(section),
+  .intro::before,
+  .skills h3::before {
+    transition:
+      transform var(--ms) var(--ease) var(--late, 0ms),
+      box-shadow 0.8s,
+      background-color 0.6s,
+      color 0.6s,
+      border-color 0.6s,
+      opacity 0.5s,
+      outline-color 0.4s;
+    will-change: transform;
+  }
+  .intro::before {
+    transform: var(--face-pose);
+    translate: var(--face-aside, none);
+  }
+  .skills h3::before {
+    transform: var(--icon-pose);
+  }
+  /* An inline box flattens what is in it, and then depth sorting stops at every word. */
+  .spelled {
+    display: block;
+  }
+  .spelled span {
+    display: inline-block;
+  }
+  .spelled i {
+    position: relative;
+    display: inline-block;
+    font-style: normal;
+  }
+  &:is([data-level='0'], [data-level='1'], [data-level='2'], [data-level='3']) .spelled i {
+    will-change: auto;
+  }
+  .sheet {
+    position: absolute;
+    inset: 0 -5vw;
+    z-index: -1;
+  }
+  &:not([data-level='0'], [data-level='1']) .sheet:not([data-front])::before {
+    /* Far bands trail behind the near ones, so they need some to spare. */
+    content: '';
+    position: absolute;
+    inset: -150px 0;
+    background: inherit;
+  }
+  &:not([data-level='0'], [data-level='1']) .about-line .sheet::before {
+    inset: -150px 0 -600px;
+  }
+  &:not([data-level='0']) .sheet[data-front] {
+    box-shadow: 0 0 70px rgb(0 0 0 / 0.38);
+  }
+  /* Two greens that are one band on the page, so no seam between them. */
+  .tldr .sheet[data-front] {
+    clip-path: inset(-120px 0 -90px);
+  }
+  .tldr .sheet[data-front]::before {
+    content: '';
+    position: absolute;
+    inset: -120px 0 0;
+    background: inherit;
+  }
+
+  /* 1. The hero every site had */
+  &[data-level] .intro .sheet::before {
+    content: '';
+    position: absolute;
+    inset: -40px -10% -190px;
+    background:
+      linear-gradient(rgb(20 10 5 / 0.45), rgb(20 10 5 / 0.3)),
+      url('./rock.avif') center / cover;
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+  &:not([data-level='0']) .intro .sheet::before {
+    opacity: 1;
+  }
+  &:not([data-level='0'], [data-level='8'], [data-level='9'], [data-level='10'], [data-level='11'])
+    .intro {
+    color: #fff;
+  }
+  &:not([data-level='0'], [data-level='8'], [data-level='9'], [data-level='10'], [data-level='11'])
+    .intro
+    :is(h1, .lead, .work, .work a) {
+    color: #fff;
+    border-color: rgb(255 255 255 / 0.4);
+  }
+  .intro::before {
+    box-shadow: 0 0 0 0 #fff0;
+  }
+  &:not([data-level='0']) .intro::before {
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+  }
+
+  /* 2. Cards lift off */
+  &:not([data-level='0'], [data-level='1']) :is(.photos figure, .writing li, .contact a) {
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.28);
+  }
+  &:not([data-level='0'], [data-level='1'], [data-level='2']) .photos figure {
+    box-shadow: none;
+  }
+  &:not([data-level='0'], [data-level='1'], [data-level='2']) .photos figure > * {
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.3);
+  }
+
+  /* 3. An icon in the air wants to be seen */
+  &:not([data-level='0'], [data-level='1'], [data-level='2']) .skills {
+    --muted: #fff;
+  }
+
+  /* 6. One nail left */
+  .site {
+    transform-origin: calc(var(--side) - 8px) 24px;
+    transition: transform 0.5s cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  &:is([data-level='6'], [data-level='7']) .site {
+    transform: rotateZ(5deg);
+    transition: transform 2.6s
+      linear(
+        0,
+        0.12 4%,
+        0.55 9%,
+        1.2 15%,
+        1.62 20%,
+        1.55 25%,
+        1.02 32%,
+        0.68 38%,
+        0.72 44%,
+        1 51%,
+        1.19 57%,
+        1.13 63%,
+        0.97 70%,
+        0.92 76%,
+        1 84%,
+        1.03 90%,
+        1
+      );
+    box-shadow: 0 20px 50px rgb(0 0 0 / 0.25);
+  }
+
+  /* 8. The inspector */
+  .tag {
+    display: none;
+    position: absolute;
+    left: 0;
+    bottom: 100%;
+    padding: 3px 7px;
+    border-radius: 2px;
+    background: #ffdc00;
+    color: #111;
+    font:
+      700 13px/1.3 Menlo,
+      Monaco,
+      Consolas,
+      monospace;
+    text-transform: none;
+    white-space: nowrap;
+  }
+  &[data-level='8'] {
+    .page {
+      background: #14202b;
+    }
+    .tag {
+      display: block;
+    }
+    main :is(h1, h2, [data-piece='text'], [data-piece='letter']) {
+      color: #7fdbff;
+    }
+    main :is(h1, h2, [data-piece='text'], [data-piece='card'], figure > *, h3, h3 + p) {
+      outline: 1px dashed #7fdbff;
+      outline-offset: 0;
+    }
+    [data-piece='card'],
+    :is(h1, h2)[data-piece] {
+      background: rgb(127 219 255 / 0.12);
+    }
+    .sheet {
+      outline: 2px solid #7fdbff;
+    }
+    .sheet::before {
+      inset: 0;
+    }
+  }
+
+  /* 9 and up. Off the page, everything needs its own bit of paper */
+  &:is([data-level='9'], [data-level='10'], [data-level='11']) {
+    :is(h1, h2)[data-piece],
+    :is(h1, h2)[data-piece]::before {
+      border-color: transparent;
+      color: transparent;
+    }
+    [data-piece='letter'] {
+      color: #fff;
+    }
+    .slip {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(400px, 76vw);
+      padding: 24px 28px;
+      translate: -50% -50%;
+      background: #fff;
+      color: #333;
+      font-size: 19px;
+      box-shadow: 0 30px 70px rgb(0 0 0 / 0.35);
+    }
+    .intro .work a {
+      color: #007ca8;
+    }
+    .tldr .slip {
+      background: var(--green);
+      color: #fff;
+    }
+    .about-line details {
+      visibility: hidden;
+    }
+    .skills [data-piece='card'] {
+      background: var(--green);
+      box-shadow:
+        0 0 0 24px var(--green),
+        0 24px 70px 20px rgb(0 0 0 / 0.35);
+    }
+    .writing ul {
+      border-color: transparent;
+    }
+    [data-piece='card'] h3::before {
+      background: #fff;
+    }
+    .sheet {
+      opacity: 0;
+    }
+    .writing li::after,
+    .writing li::before {
+      display: none;
+    }
+  }
+  .writing ul {
+    transition: border-color 0.4s;
+  }
+  &[data-level='9'] .page {
+    background: var(--teal);
+  }
+  &[data-level='10'] .page {
+    background: #001f3f;
+  }
+
+  /* 10 and 11. Drawn, behind the page and then instead of it */
+  .canyon {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 0;
+    width: 100%;
+    height: calc(100% - var(--strip));
+    visibility: hidden;
+  }
+  .canyon[data-link] {
+    cursor: pointer;
+  }
+  &[data-flying] {
+    .canyon {
+      z-index: 2;
+    }
+    main {
+      opacity: 0;
+      pointer-events: none;
+    }
+    [data-piece],
+    .intro::before,
+    .intro .sheet::before,
+    h3::before {
+      transition: none !important;
+    }
+    .intro .sheet::before {
+      opacity: 0;
+    }
+  }
+  &[data-level='11'] .site {
+    transform: translateY(-140%);
+    transition: transform 0.7s 0.4s ease-in;
+  }
+  &[data-level='11'] .page {
+    background: #f9a474;
+  }
+  &[data-level='11'] .page::before {
+    translate: 0 -100%;
+  }
+  /* On the way down */
+  &[data-level='11'][data-falling] .page {
+    background: #eee;
+    transition: none;
+  }
+  &[data-level='11'][data-falling] .page::before {
+    translate: 0;
+    transition-duration: 0.25s;
+  }
+  &[data-falling] .sheet {
+    opacity: 1;
+    transition-duration: var(--ms), 0s, 0s, 0s, 0s, 0.2s, 0s;
+  }
+  &[data-falling] .site {
+    transform: none;
+    transition: transform 0.43s cubic-bezier(0.75, 0, 0.9, 0.55);
+  }
+
+  /* ── The way out, small enough to fly past ── */
+  .leave {
+    transition:
+      top 0.5s,
+      opacity 0.4s;
+  }
+  &:is([data-level='10'], [data-level='11']) .leave {
+    right: 10px;
+    width: 44px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 0;
+    opacity: 0.8;
+  }
+  &:is([data-level='10'], [data-level='11']) .leave::before {
+    content: '\00d7' / '';
+    font-size: 26px;
+  }
+  &[data-level='11'] .leave {
+    top: 10px;
+  }
+  .leave:is(:hover, :focus-visible) {
+    opacity: 1 !important;
+  }
+  @media (max-width: 56rem) {
+    .leave {
+      right: 10px;
+      width: 44px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 0;
+      opacity: 0.8;
+    }
+    .leave::before {
+      content: '\00d7' / '';
+      font-size: 26px;
+    }
+  }
+
+  /* ── The dial ── */
+  .amp {
+    position: absolute;
+    right: max(18px, var(--side));
+    bottom: calc(var(--strip) + 18px);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font: 700 18px/1.3 var(--head);
+    font-variant-numeric: lining-nums;
+    animation: amp-in 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+  }
+  .stage .amp {
+    pointer-events: none;
+  }
+  .amp > div,
+  .amp > button {
+    pointer-events: auto;
+  }
+  .amp > div,
+  .amp > button {
+    flex: none;
+  }
+  .amp-plate {
+    position: relative;
+    order: 3;
+    width: 168px;
+    height: 168px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-bottom-width: 4px;
+    box-shadow: 0 14px 40px rgb(0 0 0 / 0.28);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .amp-plate:active {
+    cursor: grabbing;
+  }
+  .amp-plate b {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    margin: -13px;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    color: #767676;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .amp-plate b[data-on] {
+    color: #333;
+  }
+  .amp-plate b[data-mark='11'] {
+    color: var(--mark);
+    font-size: 19px;
+  }
+  .amp-knob {
+    position: absolute;
+    inset: 38px;
+    border-radius: 50%;
+    background: var(--teal);
+    border: 1px solid var(--teal-edge);
+    border-bottom-width: 4px;
+    overflow: hidden;
+    cursor: inherit;
+  }
+  .amp-knob::before {
+    /* Every flat icon had one of these. */
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 80px;
+    height: 12px;
+    background: #2eb8b8;
+    transform-origin: 0 50%;
+    transform: translateY(-6px) rotate(45deg);
+  }
+  .amp-knob i {
+    position: absolute;
+    inset: 0;
+    rotate: var(--turn);
+    transition: rotate 0.35s cubic-bezier(0.3, 1.9, 0.5, 1);
+  }
+  .amp-knob i::before {
+    content: '';
+    position: absolute;
+    left: calc(50% - 4px);
+    top: 7px;
+    width: 8px;
+    height: 32px;
+    border-radius: 4px;
+    background: #fff;
+  }
+  &[data-falling] .amp-knob i {
+    transition: rotate 0.43s cubic-bezier(0.7, 0, 0.9, 0.6);
+  }
+  &[data-level='11'] .amp-knob {
+    background: var(--mark);
+    border-color: #d62f25;
+  }
+  &[data-level='11'] .amp-knob::before {
+    background: #d62f25;
+  }
+  .amp-name {
+    order: 1;
+  }
+  .amp-name span {
+    display: block;
+    padding: 8px 14px;
+    background: #333;
+    border-radius: 4px;
+    color: #fff;
+    transform-origin: 100% 50%;
+    animation: amp-name 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+  }
+  .amp-name span:empty {
+    visibility: hidden;
+  }
+  .amp-mute {
+    order: 2;
+    width: 44px;
+    height: 44px;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-bottom-width: 3px;
+    border-radius: 50%;
+    color: #333;
+    cursor: pointer;
+  }
+  .amp-mute svg {
+    display: block;
+    fill: currentColor;
+  }
+  .amp-mute :is(.on, .off) {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+  .amp-mute[aria-pressed='false'] .off,
+  .amp-mute[aria-pressed='true'] .on {
+    display: none;
+  }
+  /* Up there the view matters more than what it is called. */
+  &[data-level='11'] .amp-name span {
+    animation:
+      amp-name 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) backwards,
+      amp-gone 0.6s 3.4s forwards;
+  }
+  .amp[data-level='10'] b[data-mark='11'] {
+    animation: amp-pulse 0.6s infinite alternate ease-in-out;
+  }
+  .amp[data-strain] .amp-plate {
+    animation: amp-shake 1s linear;
+  }
+  .amp[data-strain] .amp-knob i {
+    animation: amp-strain 1s cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+  }
+
+  @media (max-width: 56rem) {
+    .amp {
+      right: 12px;
+      bottom: calc(var(--strip) + 12px);
+      left: 12px;
+      justify-content: end;
+      gap: 10px;
+      font-size: 15px;
+    }
+    .amp-plate {
+      width: 132px;
+      height: 132px;
+    }
+    &[data-level='11'] .amp {
+      zoom: 0.8;
+      bottom: calc(var(--strip) / 0.8 + 12px);
+    }
+    .amp-plate b {
+      font-size: 12px;
+    }
+    .amp-plate b[data-mark='11'] {
+      font-size: 16px;
+    }
+    .amp-knob {
+      inset: 32px;
+    }
+    .amp-knob i::before {
+      top: 5px;
+      height: 24px;
+    }
+  }
+}
+@keyframes amp-in {
+  from {
+    transform: translateY(220px) rotate(-60deg);
+  }
+}
+@keyframes amp-name {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes amp-pulse {
+  to {
+    transform: scale(1.5);
+  }
+}
+@keyframes amp-strain {
+  to {
+    rotate: calc(var(--turn) + 17deg);
+  }
+}
+@keyframes amp-shake {
+  10%,
+  50%,
+  74%,
+  90% {
+    transform: translate(-1px, 1px) rotate(-0.7deg);
+  }
+  30%,
+  62%,
+  82%,
+  96% {
+    transform: translate(2px, -1px) rotate(1.2deg);
+  }
+  100% {
+    transform: translate(-4px, 3px) rotate(-3deg);
+  }
+}
+@keyframes amp-gone {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-apart] * {
+    animation: none !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}

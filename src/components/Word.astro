@@ -1,0 +1,13 @@
+---
+import { NOW, words } from '../data/eras';
+
+interface Props {
+  of: keyof typeof words;
+}
+const { [NOW]: now, ...then } = words[Astro.props.of];
+const attrs = Object.fromEntries(Object.entries(then).map(([era, word]) => [`data-${era}`, word]));
+---
+
+<span data-word={now} {...attrs}>
+  {now}
+</span>

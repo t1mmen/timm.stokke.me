@@ -1,0 +1,425 @@
+/* Loaded with the door and removed with it. */
+html[data-era='2023'] {
+  .stage {
+    --leaf: #2f6b2b;
+    --flower: #ffc526;
+    color: var(--strong);
+    font: inherit;
+  }
+  .stage > .ink {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Lights out, and then a jungle at dusk. The page wears it too, strip and all. */
+  &[data-dusk] {
+    color-scheme: dark;
+    --ground: #05120e;
+    --strong: #f1f6da;
+    --quiet: #8db298;
+    --line: #1b3a2d;
+  }
+  &[data-dusk] .page {
+    visibility: hidden;
+  }
+  &[data-dusk='out'] {
+    --ground: #000;
+    --line: #000;
+  }
+  &[data-dusk='out'] :is(.strip > *, .marker, .cursor, .leave, .ink, .zucchini, .choices, .sound) {
+    opacity: 0;
+  }
+  &[data-dusk='out'] .captions {
+    box-shadow: none;
+  }
+  .stage > .jungle {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    background: #000;
+  }
+  .stage > .jungle[hidden] {
+    display: none;
+  }
+
+  /* While the recording reads one part of the page, the rest steps back. */
+  main > section {
+    transition: opacity 0.4s;
+  }
+  main[data-on-air] > section:not([data-on-air]) {
+    opacity: 0.25;
+  }
+
+  /* 1. It rings. */
+  .stage > .rrring {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    font-size: clamp(56px, 9vw, 112px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    color: var(--strong);
+    paint-order: stroke fill;
+    -webkit-text-stroke: 0.16em var(--ground);
+    white-space: nowrap;
+    will-change: transform, opacity;
+  }
+  .stage > .answer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    min-height: 48px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 24px;
+    background: var(--strong);
+    color: var(--ground);
+    font: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 0 0 4px var(--ground);
+    outline-offset: 6px;
+  }
+  .stage > .answer:hover {
+    background: var(--leaf);
+    color: #fff;
+  }
+
+  /* 2. The zucchini. Its own units come from handset.ts. */
+  .zucchini {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(300 * var(--u));
+    height: calc(var(--h) * var(--u));
+    transform-origin: 50% 40%;
+    pointer-events: none !important;
+    will-change: transform;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .zucchini canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .zucchini .grip {
+    position: absolute;
+    inset: 9% 14% 2%;
+    border-radius: 40% 40% 30% 30% / 14%;
+    pointer-events: auto;
+    touch-action: none;
+    cursor: grab;
+  }
+  .zucchini .grip:active {
+    cursor: grabbing;
+  }
+  .zucchini[data-flat]::before {
+    content: '';
+    position: absolute;
+    inset: 9% 13% 2%;
+    z-index: -1;
+    border-radius: 40% 40% 34% 34% / 14%;
+    background: linear-gradient(90deg, #1d4a1f, #3b7a33 35%, #14351a);
+  }
+  .tip {
+    position: absolute;
+    left: calc(128 * var(--u));
+  }
+  .display {
+    position: absolute;
+    left: 50%;
+    translate: -50%;
+    width: calc(156 * var(--u));
+    height: calc(48 * var(--u));
+    padding: 0 calc(10 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    overflow: hidden;
+    border-radius: calc(7 * var(--u));
+    background: linear-gradient(#a9b98a, #c3d1a2);
+    box-shadow:
+      inset 0 2px 5px rgb(20 35 10 / 0.55),
+      0 0 0 calc(4 * var(--u)) #0c1c0d,
+      0 1px 0 calc(4.5 * var(--u)) rgb(190 220 150 / 0.35);
+    color: #1c2a12;
+    font:
+      600 calc(25 * var(--u)) / 1 ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      Consolas,
+      monospace;
+    white-space: nowrap;
+  }
+  .stage[data-half] .display {
+    height: calc(38 * var(--u));
+  }
+  .pad:focus {
+    outline: none;
+  }
+  .pad button {
+    position: absolute;
+    width: calc(var(--key) * 2 * var(--u));
+    height: calc(var(--key) * 2 * var(--u));
+    margin: calc(var(--key) * -1 * var(--u));
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: #1d3315;
+    font: inherit;
+    font-size: calc(25 * var(--u));
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    pointer-events: auto;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .zucchini[data-flat] .pad button {
+    background: #e6e9b8;
+  }
+  .pad button[data-letters]::after {
+    content: attr(data-letters) / '';
+    display: block;
+    margin-top: calc(1 * var(--u));
+    font-size: calc(10.5 * var(--u));
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #3c5a26;
+  }
+  .pad button:focus-visible {
+    outline: 3px solid var(--flower);
+    outline-offset: 2px;
+  }
+
+  /* 3. The captions, which are the whole thing when the sound is off. */
+  .captions {
+    position: absolute;
+    bottom: calc(var(--strip) + 16px);
+    left: 50%;
+    width: min(672px, 100% - 24px);
+    translate: -50%;
+    padding: 16px 20px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--ground);
+    box-shadow: 0 8px 30px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.6));
+    transition: opacity 0.3s;
+  }
+  .captions[hidden] {
+    display: none;
+  }
+  .said {
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    color: light-dark(#8a8a8a, #7a7a7a);
+    text-wrap: pretty;
+  }
+  .said [data-said] {
+    color: var(--strong);
+  }
+  .said p[data-said] {
+    color: var(--quiet);
+    font-weight: 400;
+  }
+  .said .drums {
+    white-space: nowrap;
+    overflow: hidden;
+    padding: 3px;
+    margin: -3px;
+  }
+  .said [data-now] {
+    border-radius: 3px;
+    background: var(--flower);
+    box-shadow: 0 0 0 3px var(--flower);
+    color: #000;
+  }
+  .said .players {
+    line-height: 34px;
+  }
+  .said .draft {
+    width: 100%;
+    color: var(--strong);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .said .draft::after {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 24px;
+    margin-left: 2px;
+    vertical-align: -4px;
+    background: var(--mark);
+    animation: blink 1s steps(2, jump-none) infinite;
+  }
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    align-items: center;
+    margin: 12px 0 0 -6px;
+    font-size: 15px;
+    line-height: 20px;
+    letter-spacing: -0.025em;
+  }
+  .choices button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 8px 0 5px;
+    border: 0;
+    border-radius: 16px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .choices button:hover {
+    background: light-dark(#f5f5f5, #262626);
+  }
+  .choices button[data-now] {
+    background: var(--flower);
+    color: #000;
+  }
+  .choices kbd {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--leaf);
+    border-radius: 50%;
+    background: #e9ecc0;
+    color: #1d3315;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .choices .hint {
+    padding: 0 6px;
+    color: var(--quiet);
+  }
+  .choices .hint[data-now] {
+    border-radius: 4px;
+    box-shadow: 0 0 0 2px var(--flower);
+    background: var(--flower);
+    color: #000;
+  }
+  .sound {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--ground);
+    color: var(--strong);
+    font: inherit;
+    font-size: 14px;
+    letter-spacing: -0.025em;
+    cursor: pointer;
+  }
+
+  /* Room for the zucchini next to the column. */
+  @media (min-width: 930px) {
+    &[data-lifted] .page {
+      translate: min(0px, 100vw - 672px - 266px - (100vw - 672px) / 2);
+    }
+    &[data-lifted] .captions {
+      margin-left: min(0px, 100vw - 672px - 266px - (100vw - 672px) / 2);
+    }
+  }
+  &[data-lifted]:has(.stage[data-half]) .leave,
+  .stage[data-half] > .sound {
+    position: fixed;
+    inset: auto 10px calc(var(--strip) + 18px) auto;
+    width: 60px;
+    min-height: 60px;
+    padding: 0;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 15px;
+  }
+  .stage[data-half] > .sound {
+    inset-inline: 10px auto;
+  }
+  /* The page fades out under the phone, so no half lines stick out from behind it. */
+  .stage[data-half]:not([data-beside])::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 var(--strip);
+    height: calc(var(--taken) + 90px);
+    background: linear-gradient(transparent, var(--ground) 100px);
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  &[data-lifted]:not([data-dusk]) .stage[data-half]::before {
+    opacity: 1;
+  }
+  .stage[data-half] .captions {
+    bottom: calc(var(--strip) + var(--taken) + 8px);
+    padding: 12px 14px;
+  }
+  .stage[data-half] .said {
+    min-height: 48px;
+    font-size: 19px;
+    line-height: 24px;
+  }
+  .stage[data-half] .choices {
+    gap: 0 2px;
+    margin-top: 6px;
+    font-size: 14px;
+  }
+}
+html[data-era='2023'] .stage[data-beside] {
+  .captions {
+    bottom: calc(var(--strip) + 8px);
+    left: 12px;
+    width: calc(100% - var(--taken) - 24px);
+    translate: none;
+  }
+  > .sound {
+    inset: auto 10px calc(var(--strip) + 90px) auto;
+  }
+}
+::highlight(on-air) {
+  background-color: #ffc526;
+  color: #000;
+}
+@keyframes blink {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .said .draft::after {
+    animation: none !important;
+  }
+}

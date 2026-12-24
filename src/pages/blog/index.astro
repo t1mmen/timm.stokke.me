@@ -1,0 +1,16 @@
+---
+import Posts from '../../components/Posts.astro';
+import Base from '../../layouts/Base.astro';
+---
+
+<Base
+  page="blog"
+  title="Blog"
+  description="Read my thoughts on software development, design, and more."
+>
+  <Posts level={1} />
+</Base>
+
+<script>
+  import '../../scripts/dates';
+</script>

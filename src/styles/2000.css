@@ -1,0 +1,495 @@
+/* 2000: "Timm's Homepage" at hjem.cybercity.no. From the captures of March to October 2000. */
+html[data-era='2000'] {
+  color-scheme: light;
+  --mark: #f00;
+  --blue: #069;
+  --red: #a04545;
+  --band: 153px;
+  background: #fff;
+
+  body {
+    background: #fff;
+    color: #000;
+    font:
+      13px/17px Verdana,
+      Geneva,
+      sans-serif;
+  }
+  a {
+    color: #00f;
+  }
+  .emoji {
+    display: none;
+  }
+  em {
+    font-style: italic;
+  }
+
+  /* A blue table cell, and next to it one with a wave repeating down the page */
+  .page {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--band) minmax(0, 560px);
+    column-gap: 110px;
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    min-height: calc(100vh - var(--strip));
+    background:
+      url('../assets/eras/2000/side.jpg') var(--band) 0 / 62px 609px repeat-y,
+      linear-gradient(var(--blue), var(--blue)) 0 0 / var(--band) 100% no-repeat;
+  }
+  body {
+    padding-bottom: var(--strip);
+  }
+  .site,
+  body[data-page='home'] main {
+    display: contents;
+  }
+  main {
+    grid-column: 2;
+    padding-bottom: 48px;
+  }
+  .brand,
+  .intro,
+  .tldr,
+  .photos,
+  .writing,
+  .philosophy,
+  .about-line {
+    grid-column: 2;
+  }
+  .brand {
+    justify-self: center;
+    width: 458px;
+    max-width: 100%;
+    height: 61px;
+    margin: 4px 0 44px;
+    background: url('../assets/eras/2000/logo.jpg') center / contain no-repeat;
+    text-indent: -999em;
+    overflow: hidden;
+  }
+
+  /* The buttons: hand-lettered, white on a red oval */
+  .menu,
+  .contact {
+    grid-column: 1;
+    justify-self: center;
+    width: 100px;
+  }
+  .menu {
+    grid-row: 1 / span 2;
+    padding-top: 12px;
+  }
+  .menu a,
+  .contact h2,
+  .contact li:first-child a {
+    display: block;
+    width: 100px;
+    height: 69px;
+    background: url('../assets/eras/2000/myself.jpg');
+    text-indent: -999em;
+    overflow: hidden;
+  }
+  .menu a[href='/blog'] {
+    background-image: url('../assets/eras/2000/rants.jpg');
+  }
+  .menu a[href='/play'] {
+    background-image: url('../assets/eras/2000/play.jpg');
+  }
+  .contact {
+    grid-row: 3 / span 6;
+    padding-bottom: 32px;
+  }
+  .contact h2 {
+    background-image: url('../assets/eras/2000/links.jpg');
+  }
+  .contact ul {
+    display: flex;
+    flex-direction: column;
+  }
+  .contact li:first-child {
+    order: 1;
+    margin-top: 12px;
+  }
+  .contact li:first-child a {
+    background-image: url('../assets/eras/2000/mail-me.jpg');
+  }
+  .contact li:not(:first-child) a {
+    display: block;
+    padding: 4px 0;
+    color: #fff;
+    text-align: center;
+  }
+
+  /* One more link under the other three, with the 88 by 31 button everybody had. */
+  .door {
+    position: absolute;
+    top: 381px;
+    left: 0;
+    width: var(--band);
+    padding: 4px 28px 6px;
+    color: #fff;
+    font: inherit;
+    line-height: 17px;
+    text-align: center;
+  }
+  .door::before {
+    content: '';
+    display: block;
+    box-sizing: border-box;
+    width: 88px;
+    height: 31px;
+    margin: 4px auto 5px;
+    border: 1px solid;
+    border-color: #ffe0a8 #5a2a16 #5a2a16 #ffe0a8;
+    /* The sun, two dunes and a tank, in that order. */
+    background:
+      linear-gradient(#2a1a1c, #2a1a1c) 57px 19px / 13px 3px no-repeat,
+      linear-gradient(#2a1a1c, #2a1a1c) 59px 16px / 7px 3px no-repeat,
+      radial-gradient(60px 14px at 74px 32px, #c9803c 98%, #0000),
+      radial-gradient(70px 13px at 12px 33px, #a4572c 98%, #0000),
+      radial-gradient(circle at 25px 17px, #fff3b8 5px, #ffb648 6px 7px, #0000 8px),
+      linear-gradient(#3b2f63, #b04a4c 45%, #ff9440 78%);
+    image-rendering: pixelated;
+  }
+  .door:hover::before {
+    border-color: #fff;
+  }
+  /* The buttons below move down for it. */
+  body[data-page='home'] .contact li:first-child {
+    margin-top: 116px;
+  }
+  .leave {
+    padding: 0 1.5rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--red);
+    font:
+      700 12px/1 Verdana,
+      Geneva,
+      sans-serif;
+  }
+  .leave:hover {
+    background: #b95656;
+  }
+
+  .intro {
+    grid-row: 2 / span 2;
+  }
+  h1,
+  h2,
+  h3 {
+    font-size: 13px;
+    line-height: 17px;
+  }
+  section > h2,
+  .intro h1,
+  :is(.writing, .plays) > h1 {
+    margin-bottom: 17px;
+    text-align: center;
+  }
+  section {
+    margin-bottom: 52px;
+  }
+  p + p {
+    margin-top: 17px;
+  }
+  /* Every paragraph began with one bold letter. */
+  :is(.intro, .skills, .about-line, .prose) > p::first-letter {
+    font-weight: 700;
+  }
+  .work img {
+    height: 10px;
+    width: auto;
+  }
+
+  .photos ul {
+    display: grid;
+    grid-template-columns: repeat(3, 156px);
+    justify-content: space-between;
+    gap: 28px 20px;
+  }
+  .photos img {
+    width: 156px;
+    height: 240px;
+    object-fit: cover;
+    object-position: var(--focus);
+  }
+  .photos figcaption {
+    padding-top: 8px;
+    font-style: italic;
+    text-align: center;
+  }
+
+  .skills {
+    grid-column: 2;
+  }
+  .skills ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 17px 28px;
+    margin-top: 17px;
+  }
+  .tldr {
+    font-style: italic;
+    text-align: center;
+  }
+  .writing li {
+    text-align: center;
+  }
+  .writing li + li {
+    margin-top: 34px;
+  }
+  .writing p {
+    margin-top: 8px;
+    text-align: left;
+  }
+  .writing time {
+    display: block;
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  .philosophy {
+    font-style: italic;
+    text-align: center;
+  }
+  .philosophy h2 {
+    width: 267px;
+    height: 36px;
+    margin-inline: auto;
+    background: url('../assets/eras/2000/random-quote.jpg');
+    text-indent: -999em;
+    overflow: hidden;
+  }
+
+  .post h1 {
+    margin-bottom: 8px;
+    font-size: 16px;
+    line-height: 21px;
+    text-align: center;
+  }
+  .byline {
+    font-style: italic;
+    text-align: center;
+  }
+  .prose {
+    margin-top: 28px;
+    line-height: 19px;
+  }
+  .prose > * + * {
+    margin-top: 17px;
+  }
+  .prose h2 {
+    margin-top: 32px;
+  }
+  .prose :is(ul, ol) {
+    list-style: revert;
+    padding-left: 32px;
+  }
+  .prose hr {
+    margin-block: 28px;
+  }
+  .anchor {
+    opacity: 0.5;
+    text-decoration: none;
+  }
+  code {
+    font:
+      13px/17px 'Courier New',
+      Courier,
+      monospace;
+  }
+  pre {
+    padding: 10px;
+    --astro-code-background: #e6eef3;
+    --astro-code-foreground: #000;
+    --astro-code-token-comment: #555;
+    --astro-code-token-keyword: #069;
+    --astro-code-token-string: #a04545;
+    --astro-code-token-string-expression: #a04545;
+    --astro-code-token-function: #000;
+    --astro-code-token-constant: #069;
+    --astro-code-token-parameter: #000;
+    --astro-code-token-punctuation: #333;
+    --astro-code-token-inserted: #069;
+    --astro-code-token-deleted: #a04545;
+  }
+  .comments {
+    margin-top: 40px;
+  }
+  .note {
+    display: none;
+  }
+  summary {
+    color: #00f;
+    text-decoration: underline;
+    cursor: pointer;
+    padding-block: 6px;
+  }
+  .about-line details {
+    margin-top: 12px;
+  }
+  th,
+  td {
+    padding: 1px 24px 1px 0;
+    text-align: left;
+  }
+
+  /* The band turns the corner, buttons and all. */
+  .strip {
+    background: var(--blue);
+    font:
+      12px/1 Verdana,
+      Geneva,
+      sans-serif;
+    color: #fff;
+  }
+  .trace {
+    stroke: #fff;
+    stroke-width: 2;
+  }
+  .plot,
+  .marker {
+    bottom: 2.625rem;
+  }
+  .stops {
+    bottom: 0.125rem;
+  }
+  .stops a {
+    color: #fff;
+    height: 1.75rem;
+    min-width: 3.25rem;
+    top: 0.125rem;
+    border: 2px solid #0000;
+    border-radius: 50%;
+  }
+  .stops :is([aria-current], a:hover) {
+    background: var(--red);
+    border-color: #fff;
+  }
+  .published {
+    background: #fff;
+  }
+  .readout {
+    padding: 0.5rem 1.25rem;
+    background: var(--red);
+    border: 2px solid #fff;
+    border-radius: 50%;
+    color: #fff;
+    font:
+      700 13px/17px Verdana,
+      Geneva,
+      sans-serif;
+  }
+
+  :is(.menu, .contact h2, .contact li:first-child) a {
+    --ring: #fff;
+  }
+  .marker::before {
+    box-shadow: 0 0 0 1px #fff;
+  }
+
+  @media (max-width: 56rem) {
+    --band: 12px;
+    body {
+      font-size: 15px;
+      line-height: 21px;
+    }
+    .page {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      padding: 0 16px 40px 52px;
+      background:
+        url('../assets/eras/2000/side.jpg') -8px 0 / 62px 609px repeat-y,
+        #fff;
+    }
+    .site {
+      display: flex;
+      flex-direction: column;
+    }
+    body[data-page='home'] main {
+      display: flex;
+      flex-direction: column;
+    }
+    .brand {
+      width: 100%;
+      margin: 8px 0 12px;
+    }
+    .menu {
+      display: flex;
+      gap: 12px;
+      width: auto;
+      padding: 0;
+      align-self: center;
+      margin-bottom: 28px;
+    }
+    .door {
+      position: static;
+      order: 1;
+      align-self: center;
+      width: auto;
+      margin-bottom: 28px;
+      color: #00f;
+    }
+    body[data-page='home'] .menu {
+      margin-bottom: 8px;
+    }
+    body[data-page='home'] .contact li:first-child {
+      margin-top: 12px;
+    }
+    .leave {
+      padding: 0 1.1rem;
+    }
+    /* Off the blue, the ovals keep only themselves. */
+    .menu a,
+    .contact h2,
+    .contact li:first-child a {
+      clip-path: ellipse(47px 30px at 50px 34px);
+    }
+    h1,
+    h2,
+    h3 {
+      font-size: 15px;
+      line-height: 21px;
+    }
+    .contact {
+      width: auto;
+      justify-self: stretch;
+    }
+    .contact h2 {
+      margin: 0 auto 8px;
+    }
+    .contact li:not(:first-child) a {
+      padding-block: 11px;
+      color: #00f;
+    }
+    .contact li:first-child a {
+      margin-inline: auto;
+    }
+    .skills ul {
+      grid-template-columns: 1fr;
+    }
+    .photos ul {
+      grid-template-columns: 1fr 1fr;
+      gap: 24px 16px;
+    }
+    .photos img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 156 / 240;
+    }
+    .prose {
+      line-height: 23px;
+    }
+    .stops a {
+      min-width: 2.625rem;
+      font-size: 12px;
+    }
+    :is(.menu, .contact li:first-child) a:focus-visible {
+      --ring: #00f;
+      clip-path: none;
+    }
+  }
+}

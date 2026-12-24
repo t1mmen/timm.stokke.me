@@ -1,0 +1,59 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Comments from '../../components/Comments.astro';
+import Heading from '../../components/Heading.astro';
+import Link from '../../components/Link.astro';
+import { at } from '../../lib/axis';
+import { ago, longDate } from '../../lib/dates';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map(post => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { title, summary, publishedAt, image = '/opengraph-image.jpg' } = post.data;
+const { Content } = await render(post);
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  datePublished: publishedAt.toISOString(),
+  dateModified: publishedAt.toISOString(),
+  description: summary,
+  image: new URL(image, Astro.site).href,
+  url: new URL(`/blog/${post.id}`, Astro.site).href,
+  author: { '@type': 'Person', name: 'Timm Stokke' },
+};
+---
+
+<Base
+  page="post"
+  title={title}
+  description={summary}
+  image={image}
+  published={publishedAt}
+  mark={at(publishedAt)}
+>
+  <script
+    slot="head"
+    type="application/ld+json"
+    is:inline
+    set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')}
+  />
+  <article class="post">
+    <header>
+      <h1>{title}</h1>
+      <p class="byline">
+        <time datetime={publishedAt.toISOString()}>{longDate(publishedAt)}</time> (
+        {ago(publishedAt)})
+      </p>
+    </header>
+    <div class="prose">
+      <Content components={{ h3: Heading, a: Link }} />
+    </div>
+  </article>
+  <Comments />
+</Base>

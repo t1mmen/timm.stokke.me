@@ -1,0 +1,5 @@
+User-Agent: *
+Allow: /
+
+Host: https://timm.stokke.me
+Sitemap: https://timm.stokke.me/sitemap.xml

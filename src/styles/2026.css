@@ -1,0 +1,860 @@
+/*
+ * 2026: the 2023 page, grown up. The same column in black and white, so the
+ * photos and the rooms behind it are the only colour on it.
+ */
+html[data-era='2026'] {
+  color-scheme: light dark;
+  --ground: light-dark(#fff, #111010);
+  --ink: light-dark(#111, #f4f4f4);
+  --text: light-dark(#333, #d2d2d2);
+  --quiet: light-dark(#6b6b6b, #a3a3a3);
+  --hair: light-dark(#e4e4e4, #2f2f2f);
+  --soft: light-dark(#f6f6f6, #1b1a1a);
+  --mark: light-dark(#e8002d, #ff3a4f);
+  --ring: var(--ink);
+
+  /* Four sizes. */
+  --small: 0.875rem;
+  --read: 1.0625rem;
+  --head: 1.5rem;
+  --title: 2.5rem;
+
+  --column: 42rem;
+  --above: 4rem;
+  --between: 4.5rem;
+  --round: 0.625rem;
+
+  background: var(--ground);
+
+  body {
+    color: var(--text);
+    font:
+      400 var(--read) / 1.6 var(--font-now),
+      sans-serif;
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--ink);
+    color: var(--ground);
+  }
+  .page {
+    max-width: calc(var(--column) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: 2.75rem var(--gutter) 0;
+  }
+  a {
+    color: var(--ink);
+    text-decoration-color: light-dark(#bbb, #666);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    transition: text-decoration-color 0.15s;
+  }
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+  h1,
+  h2,
+  h3,
+  b {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  h1 {
+    font-size: var(--title);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  h2 {
+    margin-bottom: 1rem;
+    font-size: var(--head);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+  h3 {
+    font-size: var(--read);
+    letter-spacing: -0.012em;
+  }
+  section + section {
+    margin-top: var(--between);
+  }
+
+  /* Header */
+  .site {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: var(--above);
+  }
+  .site a {
+    padding-block: 0.625rem;
+    color: var(--quiet);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.15s;
+  }
+  .site :is(.brand, [aria-current], a:hover) {
+    color: var(--ink);
+  }
+  .brand {
+    font-weight: 700;
+    letter-spacing: -0.012em;
+  }
+  .menu {
+    display: flex;
+    gap: clamp(0.75rem, 4vw, 1.25rem);
+  }
+
+  /* Opening */
+  .intro .emoji {
+    display: inline-block;
+    margin-right: 0.22em;
+    transform-origin: 70% 75%;
+  }
+  .lead {
+    margin-top: 1.25rem;
+    color: var(--ink);
+    font-size: var(--head);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.022em;
+  }
+  .work {
+    margin-top: 1rem;
+  }
+  .work a {
+    padding: 0.1em 0.35em;
+    border-radius: 0.3em;
+    background: var(--soft);
+    box-shadow: inset 0 0 0 1px var(--hair);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .work a:hover {
+    box-shadow: inset 0 0 0 1px var(--quiet);
+  }
+  .work img {
+    height: 0.85em;
+    width: auto;
+    margin-right: 0.2em;
+    vertical-align: -0.06em;
+  }
+
+  .jungle1,
+  .plays li > img {
+    border-radius: var(--round);
+  }
+  .jungle1 span {
+    border-radius: 0.25rem;
+  }
+
+  /* The way in: a picture of who runs this page, drawn by src/doors/2026. */
+  .charge figure {
+    display: grid;
+    grid-template-columns: 100%;
+  }
+  .charge :is(canvas, .door) {
+    grid-area: 1 / 1;
+  }
+  .charge canvas {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--round);
+    background: #54344f;
+    cursor: zoom-out;
+  }
+  .tally {
+    margin-top: 0.875rem;
+  }
+  .tally:empty {
+    display: none;
+  }
+  /* The button comes in from the header, and lies on the picture. */
+  .site .door {
+    display: none;
+  }
+  .door {
+    place-self: end center;
+    min-height: 2.75rem;
+    margin-bottom: 1rem;
+    padding: 0 1.25rem;
+    border-radius: var(--round);
+    background: var(--ink);
+    color: var(--ground);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .door:hover {
+    background: color-mix(in srgb, var(--ink) 80%, var(--ground));
+  }
+  /* The drawing of the page takes over from the page, so nothing may move or go dark until it does. */
+  &[data-room='full'] {
+    overflow: visible;
+  }
+  &[data-room='full'] .stage {
+    background: none;
+  }
+  /* The wall grows downwards, wherever the page is scrolled to. */
+  [data-page='home'] main {
+    overflow-anchor: none;
+  }
+
+  /*
+   * Photos. All six are 3:4 or 4:3, so every arrangement below is cut to fit them
+   * whole: the tracks are the real widths and heights at 672px, used as shares.
+   */
+  .photos {
+    --gap: 0.5rem;
+  }
+  .photos ul {
+    position: relative;
+    display: grid;
+    width: 100%;
+    gap: var(--gap);
+    aspect-ratio: 672 / 492;
+    grid-template: 292fr 192fr / 218.7fr 29.3fr 181.3fr 66.7fr 144fr;
+  }
+  .photos li {
+    grid-area: 1 / 1;
+  }
+  .photos li:nth-child(2) {
+    grid-area: 1 / 2 / auto / span 2;
+  }
+  .photos li:nth-child(3) {
+    grid-area: 1 / 4 / auto / span 2;
+  }
+  .photos li:nth-child(4) {
+    grid-area: 2 / 1 / auto / span 2;
+  }
+  .photos li:nth-child(5) {
+    grid-area: 2 / 3 / auto / span 2;
+  }
+  .photos li:nth-child(6) {
+    grid-area: 2 / 5;
+  }
+  .photos li,
+  .photos figure {
+    display: grid;
+    min-width: 0;
+    min-height: 0;
+  }
+  .photos figure > :is(img, button) {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border-radius: var(--round);
+  }
+  .photos img {
+    object-fit: cover;
+    object-position: var(--focus);
+    transform-origin: 0 0;
+  }
+  .photos button {
+    z-index: 1;
+    appearance: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+
+  /* The picked one leads. A tall photo stands beside the rest, a wide one lies on top of them. */
+  .photos ul[data-shown] {
+    aspect-ratio: 672 / 656;
+    /* On a short screen, a little cropped beats a caption behind the strip. */
+    max-height: max(20rem, 100svh - var(--strip) - var(--caption) - 3rem);
+  }
+  .photos ul:has([data-open] [data-shape='tall']) {
+    grid-template: 116fr 137fr 137fr 242fr / 487fr 84.5fr 84.5fr;
+  }
+  .photos ul:has([data-open] [data-shape='wide']) {
+    grid-template: 504fr 148fr / 9fr 9fr 9fr 16fr 9fr;
+  }
+  .photos ul[data-shown] li {
+    grid-area: auto;
+  }
+  .photos ul:has([data-open] [data-shape='tall']) li:has([data-shape='wide']),
+  .photos ul:has([data-open] [data-shape='tall']) li:nth-child(6),
+  .photos ul:has(li:nth-child(6)[data-open]) li:nth-child(3) {
+    grid-column: span 2;
+  }
+  .photos ul:has(li:nth-child(6)[data-open]) li:nth-child(3) {
+    order: 1;
+  }
+  .photos ul:has([data-open] [data-shape='tall']) li[data-open] {
+    grid-area: 1 / 1 / span 4 / auto;
+    z-index: 1;
+  }
+  .photos ul:has([data-open] [data-shape='wide']) li[data-open] {
+    grid-area: 1 / 1 / auto / -1;
+    z-index: 1;
+  }
+  .photos li[data-open] button {
+    cursor: zoom-out;
+  }
+
+  /* One line under the wall, for whichever photo is being looked at. */
+  .photos ul {
+    margin-bottom: 1rem;
+    --caption: 1.6em;
+  }
+  .photos figcaption {
+    position: absolute;
+    top: calc(100% + 0.875rem);
+    left: 0;
+    color: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  .photos time {
+    margin-left: 0.25em;
+    color: var(--quiet);
+  }
+  .photos ul:not([data-shown]) li:hover figcaption,
+  .photos ul:not([data-shown], :has(li:hover)) li:has(:focus-visible) figcaption,
+  .photos li[data-open] figcaption {
+    opacity: 1;
+    transition: opacity 0.35s 0.05s;
+  }
+  @media (min-width: 43.01rem) {
+    /* As wide as the photo it stands over, and a longer one grows towards the heading. */
+    .photos ul[data-above]:not([data-shown]) figcaption {
+      inset: auto 0 calc(100% + 1rem) auto;
+      min-width: 32.54%;
+      max-width: 53%;
+      text-wrap: balance;
+    }
+    .photos ul[data-above]:has(button:is(:hover, :focus-visible))::before {
+      opacity: 0;
+      transition: none;
+    }
+    /* It says what already stands there, and only adds the year. */
+    .photos ul[data-above] li:nth-child(3) figcaption {
+      transition: none !important;
+    }
+  }
+  /* Left alone, the zucchini speaks. */
+  .photos ul::before {
+    content: attr(data-line) / '';
+    position: absolute;
+    bottom: calc(100% + 1rem);
+    left: 67.46%;
+    color: var(--ink);
+    transition: opacity 0.35s 0.35s;
+  }
+  .photos ul[data-shown]::before {
+    opacity: 0;
+    transition: none;
+  }
+
+  /* The photos are being carried out through the side, and the page must not follow. */
+  &[data-bare],
+  &[data-bare] body {
+    overflow-x: clip;
+  }
+  /* The crew, on a sheet of glass over the page and under the time strip. */
+  .crew {
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: 4;
+    pointer-events: none;
+  }
+  ::highlight(crew-took) {
+    color: transparent;
+    text-decoration-color: transparent;
+  }
+  &[data-over-timm] :is(body, a, button) {
+    cursor: grab;
+  }
+  &[data-holding],
+  &[data-holding] * {
+    cursor: grabbing !important;
+    user-select: none;
+  }
+  /* When they have carried off the words, what goes with the words goes too. */
+  main .emoji,
+  .work a,
+  .work img,
+  .about-line details,
+  .charge,
+  .photos ul::before {
+    transition: opacity 0.4s;
+  }
+  &[data-bare] :is(main .emoji, .work img, .about-line details, .charge, .photos ul)::before,
+  &[data-bare] :is(main .emoji, .work img, .about-line details, .charge) {
+    opacity: 0;
+  }
+  &[data-bare] .work a {
+    background: none;
+    box-shadow: none;
+  }
+  &[data-bare] :is(main, .site) a {
+    text-decoration-color: transparent;
+  }
+  /* What somebody has read, and would like to show you. */
+  [data-page='home'] [data-act] {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  [data-page='home'] h2[data-act] {
+    width: fit-content;
+  }
+  /* On whoever is hiding, for as long as he is. */
+  .hideout {
+    position: absolute;
+    z-index: 5;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--round);
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* The one they took of themselves. */
+  .photos .everyone {
+    display: block;
+    margin-top: 1.5rem;
+  }
+  .everyone img {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+  }
+  .photos .everyone figcaption {
+    position: static;
+    margin-top: 0.875rem;
+    opacity: 1;
+  }
+  .skills li:hover .emoji {
+    animation: wave-again 1.7s ease-in-out;
+  }
+  .skills .emoji {
+    display: inline-block;
+  }
+
+  /* Skills */
+  .skills ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.75rem 2rem;
+    margin-top: 1.75rem;
+  }
+  .skills .emoji {
+    margin-right: 0.15em;
+  }
+  .tldr {
+    margin-top: 2.25rem;
+  }
+
+  /* Writing */
+  .writing li + li {
+    margin-top: 1.75rem;
+  }
+  .writing li a {
+    text-decoration-color: transparent;
+  }
+  .writing li a:hover {
+    text-decoration-color: currentColor;
+  }
+  .writing time,
+  .byline,
+  .made {
+    font-size: var(--small);
+    color: var(--quiet);
+  }
+  .writing h1 {
+    margin-bottom: 2.5rem;
+  }
+  .writing li h2 {
+    margin-bottom: 0.375rem;
+  }
+
+  /* Things to play */
+  .plays h2 {
+    margin-bottom: 0;
+    font-size: 1.25rem;
+  }
+  .plays .go {
+    font-weight: 600;
+  }
+
+  .philosophy p + p {
+    margin-top: 1rem;
+  }
+  .philosophy em {
+    color: var(--ink);
+  }
+
+  /* Quarters, so the third starts where the skills' second column does. */
+  .contact ul {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0 2rem;
+  }
+  .contact a {
+    display: inline-block;
+    padding-block: 0.375rem;
+  }
+
+  .about-line {
+    font-size: var(--small);
+    color: var(--quiet);
+  }
+  .about-line h2 {
+    margin-bottom: 0.25rem;
+    font-size: var(--small);
+    letter-spacing: 0;
+  }
+  summary {
+    padding-block: 0.75rem;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  table {
+    margin-bottom: 1rem;
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    padding: 0.125rem 2rem 0.125rem 0;
+    text-align: left;
+    font-weight: 400;
+  }
+
+  /* Post */
+  .byline {
+    margin-top: 1rem;
+  }
+  .prose {
+    margin-top: 2.5rem;
+    line-height: 1.7;
+  }
+  .prose > * + * {
+    margin-top: 1.25em;
+  }
+  .prose h2 {
+    margin: 3rem 0 0;
+  }
+  .prose h2 + * {
+    margin-top: 0.75rem;
+  }
+  .prose strong {
+    color: var(--ink);
+  }
+  .prose :is(ul, ol) {
+    list-style: revert;
+    padding-left: 2em;
+  }
+  .prose li::marker {
+    color: var(--quiet);
+  }
+  .prose li + li {
+    margin-top: 0.4em;
+  }
+  .prose hr {
+    border: 0;
+    border-top: 1px solid var(--hair);
+    margin-block: 3rem;
+  }
+  .anchor {
+    color: var(--quiet);
+    text-decoration: none;
+    opacity: 0;
+  }
+  :is(h2:hover, h2:focus-within) > .anchor {
+    opacity: 1;
+  }
+  code {
+    font:
+      0.875em/1.6 ui-monospace,
+      'SF Mono',
+      Menlo,
+      Consolas,
+      monospace;
+  }
+  :not(pre) > code {
+    padding: 0.125em 0.35em;
+    border-radius: 0.3em;
+    background: light-dark(#f0f0f0, #242323);
+    color: var(--ink);
+  }
+  pre {
+    padding: 1.125rem 1.25rem;
+    border: 1px solid var(--hair);
+    border-radius: var(--round);
+    --astro-code-background: var(--soft);
+    --astro-code-foreground: light-dark(#222, #e2e2e2);
+    --astro-code-token-comment: light-dark(#6b6b6b, #a3a3a3);
+    --astro-code-token-keyword: light-dark(#111, #fff);
+    --astro-code-token-string: var(--text);
+    --astro-code-token-string-expression: var(--text);
+    --astro-code-token-function: light-dark(#111, #fff);
+    --astro-code-token-constant: var(--ink);
+    --astro-code-token-parameter: var(--text);
+    --astro-code-token-punctuation: light-dark(#6b6b6b, #a3a3a3);
+    --astro-code-token-inserted: var(--ink);
+    --astro-code-token-deleted: var(--quiet);
+  }
+  .comments {
+    margin-top: var(--between);
+  }
+  .note {
+    display: none;
+  }
+
+  /* Strip */
+  .strip {
+    border-top: 1px solid var(--hair);
+    background: var(--ground);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .trace {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .published {
+    background: var(--ink);
+    outline: 3px solid var(--ground);
+  }
+  .stops a {
+    color: var(--quiet);
+  }
+  .stops :is([aria-current], a:hover) {
+    color: var(--ink);
+  }
+  .stops [aria-current] {
+    font-weight: 700;
+  }
+  .readout {
+    --lift: 0.375rem;
+    bottom: calc(100% + var(--lift));
+    border-radius: 0.375rem;
+    background: var(--ink);
+    color: var(--ground);
+    font:
+      600 var(--small) / 1.5 var(--font-now),
+      sans-serif;
+  }
+  .readout::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: calc(var(--at) * 100%);
+    width: 1px;
+    height: calc(var(--strip) - 2.25rem + var(--lift));
+    background: var(--ink);
+  }
+  /* The open photo's caption can reach the strip, so its date moves down onto the line. */
+  &:not([data-dragging], [data-travelling], [data-room]):has(.photos [data-open]) .readout {
+    --lift: -1.75rem;
+  }
+  &:is([data-dragging], [data-travelling]) .readout {
+    background: var(--mark);
+    color: light-dark(#fff, #111);
+  }
+  &:is([data-dragging], [data-travelling]) .readout::after {
+    display: none;
+  }
+  .leave {
+    border: 0;
+    border-radius: var(--round);
+    font-weight: 600;
+  }
+  &[data-opening] .leave {
+    background: var(--ink);
+    color: var(--ground);
+  }
+  /* Not at once: they have yet to see that the page has turned into a picture. */
+  &[data-room='full'] .leave {
+    animation: appears 0.4s 1s backwards;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .intro .emoji {
+      animation: wave 1.7s 0.5s ease-in-out;
+    }
+    h1:has(.name:hover) .emoji {
+      animation: wave-again 1.7s ease-in-out;
+    }
+  }
+
+  /* A short window still gets as far as the faces. */
+  @media (min-width: 43.01rem) and (max-height: 50rem) {
+    --above: 1.75rem;
+
+    .page {
+      padding-top: 1.25rem;
+    }
+  }
+
+  @media (max-width: 43rem) {
+    --title: 2.25rem;
+    --head: 1.375rem;
+    --above: 2.25rem;
+    --between: 3.5rem;
+
+    .page {
+      padding-top: 1rem;
+    }
+
+    .charge canvas {
+      aspect-ratio: 4 / 5;
+    }
+    .photos {
+      --gap: 0.375rem;
+    }
+    .photos ul {
+      aspect-ratio: 358 / 585;
+      grid-template: 235fr 169fr 169fr / 126.7fr 43.3fr 43.3fr 126.7fr;
+      margin-bottom: calc(0.875rem + var(--caption));
+      --caption: 3.2em;
+      reading-flow: grid-rows;
+    }
+    .photos ul::before {
+      inset: calc(100% + 0.875rem) auto auto 0;
+    }
+    .photos ul:has(button:is(:hover, :focus-visible))::before {
+      opacity: 0;
+      transition: none;
+    }
+    .photos li:nth-child(1) {
+      grid-area: 1 / 1 / auto / span 2;
+    }
+    .photos li:nth-child(2) {
+      grid-area: 1 / 3 / auto / span 2;
+    }
+    .photos li:nth-child(4) {
+      grid-area: 2 / 1 / auto / span 3;
+    }
+    .photos li:nth-child(6) {
+      grid-area: 2 / 4;
+    }
+    .photos li:nth-child(3) {
+      grid-area: 3 / 1;
+    }
+    .photos li:nth-child(5) {
+      grid-area: 3 / 2 / auto / span 3;
+    }
+    .photos ul:has([data-open] [data-shape='tall']) {
+      aspect-ratio: 358 / 556;
+      grid-template: 477fr 70fr / 9fr 9fr 16fr 16fr 9fr;
+    }
+    .photos ul:has([data-open] [data-shape='wide']) {
+      aspect-ratio: 358 / 603;
+      grid-template: 268fr 154fr 169fr / 115.3fr 104fr 5.4fr 115.3fr;
+    }
+    .photos ul:has([data-open] [data-shape='tall']) li:not([data-open]),
+    .photos ul:has(li:nth-child(6)[data-open]) li:nth-child(3) {
+      grid-column: auto;
+    }
+    .photos ul:has([data-open] [data-shape='tall']) li[data-open] {
+      grid-area: 1 / 1 / auto / -1;
+    }
+    .photos ul:has([data-open] [data-shape='wide']) li {
+      &:nth-child(2) {
+        grid-column: 2;
+      }
+      &:nth-child(3) {
+        grid-column: 3 / span 2;
+      }
+      &:is(:nth-child(4), :nth-child(5)):not([data-open]) {
+        grid-column: 1 / span 2;
+      }
+      &:nth-child(6) {
+        grid-column: 3 / span 2;
+      }
+    }
+    .skills ul {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    .contact ul {
+      display: flex;
+      justify-content: space-between;
+      gap: 0;
+    }
+    .contact a {
+      padding-block: 0.625rem;
+    }
+  }
+  /* With no script nothing opens, so the way in goes and every photo says its own line. */
+  @media (scripting: none) {
+    .charge {
+      display: none;
+    }
+    .photos ul,
+    .photos figure {
+      display: block;
+      aspect-ratio: auto;
+      margin: 0;
+    }
+    .photos ul {
+      columns: 3 9rem;
+      column-gap: 1rem;
+    }
+    .photos li {
+      display: block;
+      break-inside: avoid;
+      padding-bottom: 1.25rem;
+    }
+    .photos figure > img {
+      height: auto;
+    }
+    .photos figcaption {
+      position: static;
+      margin-top: 0.5rem;
+      opacity: 1;
+    }
+  }
+  /* Marley takes three lines here. */
+  @media (max-width: 22rem) {
+    .photos ul {
+      --caption: 4.8em;
+    }
+  }
+  @media (max-width: 24rem) {
+    .site {
+      font-size: var(--small);
+    }
+    .stops a {
+      font-size: 11px;
+    }
+  }
+}
+
+@keyframes wave {
+  15%,
+  45%,
+  75% {
+    rotate: 16deg;
+  }
+  30%,
+  60% {
+    rotate: -8deg;
+  }
+}
+@keyframes appears {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wave-again {
+  12%,
+  44%,
+  76% {
+    rotate: 16deg;
+  }
+  28%,
+  60% {
+    rotate: -9deg;
+  }
+}

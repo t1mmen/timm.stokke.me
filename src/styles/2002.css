@@ -1,0 +1,789 @@
+/* 2002: juvik.org, "Version àla Sto.Kx2.e". From its own stylesheet of 10 December 2002. */
+html[data-era='2002'] {
+  color-scheme: light;
+  --mark: #f00;
+  --ring: #fff;
+  --tile: #ad8040;
+  background: #757575;
+
+  body {
+    background: #757575;
+    color: #000;
+    font:
+      11px/15px Tahoma,
+      Verdana,
+      Arial,
+      Helvetica,
+      sans-serif;
+  }
+  a {
+    color: #d4c0aa;
+    text-decoration: none;
+  }
+  a:hover {
+    box-shadow: 0 1px #ff9400;
+  }
+  .emoji {
+    display: none;
+  }
+  .page {
+    position: relative;
+    width: 765px;
+    margin-left: clamp(16px, 50vw - 382px, 150px);
+    padding-top: 18px;
+  }
+
+  /* The logo is a row of tiles: the domain is as long as the row, and the cube is the dot. */
+  .brand {
+    display: block;
+    height: 176px;
+    background: url('../assets/eras/2002/logo.png') no-repeat;
+    text-indent: -999em;
+    overflow: hidden;
+  }
+  .brand:hover {
+    box-shadow: none;
+  }
+  .menu a {
+    position: absolute;
+    top: 89px;
+    left: 3px;
+    width: 50px;
+    height: 50px;
+    border-radius: 5px;
+    text-indent: -999em;
+    overflow: hidden;
+  }
+  .menu a:nth-child(2) {
+    left: 55px;
+  }
+  .menu a:nth-child(3) {
+    left: 107px;
+  }
+  .menu a:hover {
+    box-shadow: inset 0 0 0 2px #ff6522;
+  }
+
+  /* The first two tiles have their names in the picture. This is the same writing for the ones after them. */
+  @media (min-width: 56.01rem) {
+    :is(.menu a:nth-child(3), .door) {
+      padding: 0 2px 3px 0;
+      text-indent: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      color: #000;
+      font:
+        9px/9px Tahoma,
+        Verdana,
+        sans-serif;
+      letter-spacing: 0.8px;
+      text-align: right;
+      text-transform: uppercase;
+    }
+    /* The row above the name was mostly empty, waiting for something. Four tiles, and a word on each. */
+    .door {
+      position: absolute;
+      top: 89px;
+      left: 159px;
+      width: 206px;
+      height: 50px;
+    }
+    .door span {
+      width: 206px;
+      height: 9px;
+      columns: 4;
+      column-gap: 4px;
+      column-fill: auto;
+    }
+  }
+  .door {
+    border-radius: 5px;
+    text-decoration: none;
+  }
+  .door:hover {
+    box-shadow: inset 0 0 0 2px #ff6522;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .door {
+      animation: tile-twitch 9s 4s infinite;
+    }
+    .door:hover {
+      animation: tile-tremble 0.12s 5;
+    }
+  }
+
+  /* Everything has come off the page. */
+  &[data-room] {
+    overflow: hidden;
+  }
+  &[data-loose] {
+    .page {
+      visibility: hidden;
+    }
+    /* The letters lie on the line, so they have to show through behind it. */
+    .strip {
+      background: none;
+      transition: background 0.4s;
+      pointer-events: none;
+    }
+    .stops a {
+      pointer-events: auto;
+    }
+    /* Only its arrow, or its stem would be in the way of the pile. */
+    .marker {
+      pointer-events: none;
+    }
+    .marker::after {
+      pointer-events: auto;
+    }
+  }
+  &[data-rattle] .stops a {
+    animation: tile-tremble 0.09s 9;
+  }
+  /* They lie in the pile now. */
+  &[data-yearless] .stops a {
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* It jumped up to see who called. */
+  .stops a[data-out] {
+    opacity: 0;
+  }
+  &[data-tidying] .leave {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  &[data-yearless] .stops a:focus-visible,
+  &[data-tidying] .stops a {
+    opacity: 1;
+  }
+  /* The page is a tile as well. */
+  &[data-turning] .letters-loose {
+    outline: 3px solid #222;
+    border-radius: 10px;
+  }
+  &[data-tidying] .strip {
+    background: #757575;
+    transition: background 0.5s;
+  }
+  .letters-loose {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    outline: none;
+    cursor: grab;
+    touch-action: none;
+    transition: opacity 0.3s;
+  }
+  /* The picture that is on its way out. */
+  .letters-loose + .letters-loose {
+    pointer-events: none;
+  }
+  .letters-loose[data-over='page'] {
+    cursor: move;
+  }
+  .letters-loose[data-grip] {
+    cursor: grabbing;
+  }
+  .leave,
+  .toys button {
+    min-height: 0;
+    height: 24px;
+    padding: 0 9px 1px;
+    background: var(--tile);
+    border: 1.5px solid #222;
+    border-radius: 5px;
+    color: #000;
+    font:
+      700 11px/1 Verdana,
+      Arial,
+      sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .leave:hover,
+  .toys button:hover {
+    box-shadow: inset 0 0 0 2px #ff6522;
+  }
+  .leave {
+    --left: clamp(16px, 50vw - 382px, 150px);
+    top: 202px;
+    right: auto;
+    left: calc(var(--left) + 3px);
+    width: 72px;
+    padding-inline: 0;
+  }
+  &[data-opening] {
+    .leave {
+      visibility: hidden;
+    }
+    .door {
+      animation: tile-tremble 0.12s infinite;
+    }
+  }
+  /* Out of the way until the page under them has gone. */
+  .leave,
+  .stage .toys {
+    animation: tile-arrive 0.3s 0.95s backwards;
+  }
+  .stage .toys {
+    position: absolute;
+    top: 202px;
+    left: calc(clamp(16px, 50vw - 382px, 150px) + 79px);
+    display: flex;
+    gap: 4px;
+    transition: opacity 0.2s;
+  }
+  .toys [aria-pressed='false'] {
+    text-decoration: line-through;
+    opacity: 0.7;
+  }
+  .stage .hint {
+    position: absolute;
+    top: 232px;
+    left: calc(clamp(16px, 50vw - 382px, 150px) + 3px);
+    padding: 3px 5px 4px;
+    margin: 0 -5px;
+    border-radius: 5px;
+    background: #757575;
+    font-size: 11px;
+    line-height: 20px;
+    text-transform: lowercase;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .hint[data-on] {
+    opacity: 1;
+  }
+  .stage[data-tidy] :is(.toys, .hint) {
+    opacity: 0;
+  }
+  /* The word to try is already lying there, in tiles. */
+  .hint button {
+    display: inline-flex;
+    gap: 1px;
+    padding: 8px 6px;
+    margin: -8px -4px;
+    border: 0;
+    background: none;
+    vertical-align: middle;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .hint b {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding-bottom: 2px;
+    background: var(--tile);
+    border: 1.5px solid #222;
+    border-radius: 4px;
+    color: #000;
+    font:
+      700 14px/1 Verdana,
+      Arial,
+      sans-serif;
+  }
+  .hint button:hover b {
+    box-shadow: inset 0 0 0 2px #ff6522;
+  }
+  .hint:not([data-on]) button {
+    visibility: hidden;
+  }
+  .stage .field {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    font-size: 16px;
+    pointer-events: none;
+  }
+
+  main {
+    margin-top: 32px;
+  }
+  body[data-page='home'] main {
+    display: grid;
+    grid-template-columns: 509px 1fr;
+    grid-template-rows: auto auto 1fr;
+    gap: 48px 36px;
+    align-items: start;
+  }
+  :is(.intro, .writing, .photos, .about-line) {
+    grid-column: 1;
+  }
+  .photos {
+    grid-row: 3;
+  }
+  :is(.skills, .philosophy, .contact) {
+    grid-column: 2;
+    font-size: 10px;
+    line-height: 13px;
+  }
+  .skills {
+    grid-row: 1 / span 2;
+  }
+  .philosophy {
+    grid-row: 3;
+  }
+  .contact {
+    grid-row: 4;
+  }
+
+  /* Where it said "last touched.. 56d, 6t og 49m. 1 surfer (0 reg) online" */
+  .tldr {
+    position: absolute;
+    top: 65px;
+    left: 4px;
+    font-size: 10px;
+    line-height: 13px;
+    text-transform: lowercase;
+  }
+  .tldr b {
+    font-weight: 400;
+  }
+
+  h1,
+  .writing li :is(h2, h3),
+  .prose h2 {
+    font:
+      700 17px/20px Verdana,
+      Arial,
+      Helvetica,
+      sans-serif;
+    text-transform: uppercase;
+    color: orange;
+  }
+  .writing li a {
+    color: orange;
+  }
+  .writing li a:hover {
+    box-shadow: none;
+    text-decoration: underline;
+  }
+  section > h2,
+  .writing > h1 {
+    margin-bottom: 8px;
+    font:
+      700 10px/14px Tahoma,
+      Verdana,
+      Arial,
+      sans-serif;
+    letter-spacing: 3px;
+    text-transform: lowercase;
+    color: orange;
+  }
+  .intro p,
+  .writing li p,
+  .about-line p,
+  .about-line details {
+    margin: 8px 6px 0;
+    font-family: Verdana, Helvetica, sans-serif;
+    text-align: justify;
+  }
+  .writing li {
+    display: flex;
+    flex-direction: column;
+  }
+  .writing li + li {
+    margin-top: 56px;
+  }
+  .writing p {
+    order: 1;
+  }
+  .writing time,
+  .byline {
+    font:
+      10px/14px Verdana,
+      Arial,
+      sans-serif;
+    text-transform: uppercase;
+  }
+  .writing time::before {
+    content: 'Timm Stokke, ';
+    color: #d4c0aa;
+  }
+  .work img {
+    height: 9px;
+    width: auto;
+    filter: brightness(0);
+  }
+
+  .skills h3,
+  .contact li {
+    padding-left: 18px;
+    font: inherit;
+    text-transform: lowercase;
+  }
+  .skills h3 {
+    color: #d4c0aa;
+  }
+  :is(.skills h3, .contact li)::before {
+    content: '#' / '';
+    float: left;
+    margin-left: -11px;
+    color: #aaa;
+  }
+  .skills p {
+    padding-left: 18px;
+    margin-bottom: 10px;
+  }
+  .skills .intro-line {
+    padding-left: 7px;
+  }
+  .philosophy p {
+    padding-left: 7px;
+    margin-bottom: 10px;
+  }
+  .contact li {
+    padding-block: 1px;
+  }
+
+  .plays h2 {
+    color: orange;
+    font-size: 12px;
+    line-height: 16px;
+    text-transform: uppercase;
+  }
+  .plays :is(.jungle1, li > img) {
+    border: 4px solid #000;
+  }
+  .photos ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .photos img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: var(--focus);
+    border: 4px solid #000;
+  }
+  .photos figure:hover img {
+    outline: 2px solid #ff6522;
+    outline-offset: -4px;
+  }
+  .photos figcaption {
+    padding-top: 4px;
+    font-size: 10px;
+    line-height: 12px;
+    text-transform: lowercase;
+  }
+
+  .post,
+  .comments,
+  body[data-page='blog'] main {
+    width: 509px;
+  }
+  .prose {
+    margin: 12px 6px 0;
+    font:
+      12px/18px Verdana,
+      Helvetica,
+      sans-serif;
+  }
+  .prose > * + * {
+    margin-top: 14px;
+  }
+  .prose h2 {
+    margin-top: 32px;
+    font-size: 13px;
+    line-height: 17px;
+  }
+  .prose :is(ul, ol) {
+    list-style: revert;
+    padding-left: 24px;
+  }
+  .prose hr {
+    border: 0;
+    border-top: 1px solid #606060;
+  }
+  .anchor {
+    opacity: 0.6;
+  }
+  code {
+    font:
+      12px/16px 'Courier New',
+      Courier,
+      monospace;
+  }
+  pre {
+    padding: 8px;
+    --astro-code-background: #888;
+    border: 1px solid #ccc;
+    --astro-code-foreground: #000;
+    --astro-code-token-comment: #ddd;
+    --astro-code-token-keyword: #000;
+    --astro-code-token-string: #fff;
+    --astro-code-token-string-expression: #fff;
+    --astro-code-token-function: #000;
+    --astro-code-token-constant: #fff;
+    --astro-code-token-parameter: #000;
+    --astro-code-token-punctuation: #000;
+    --astro-code-token-inserted: #fff;
+    --astro-code-token-deleted: #000;
+  }
+  .comments {
+    margin-top: 40px;
+  }
+  .note {
+    display: none;
+  }
+  summary {
+    color: #d4c0aa;
+    cursor: pointer;
+    padding-block: 4px;
+  }
+  th,
+  td {
+    padding: 0 24px 0 0;
+    text-align: left;
+    font-weight: 400;
+  }
+
+  /* More tiles */
+  .strip {
+    background: #757575;
+    font:
+      700 11px/1 Verdana,
+      Arial,
+      sans-serif;
+  }
+  .plot {
+    bottom: 2.75rem;
+  }
+  .area {
+    display: block;
+    fill: var(--tile);
+  }
+  .trace {
+    stroke: #222;
+    stroke-width: 1.5;
+  }
+  .stops {
+    bottom: 0.25rem;
+  }
+  .stops a {
+    color: #000;
+    min-width: 2.5rem;
+    background: var(--tile);
+    border: 1.5px solid #222;
+    border-radius: 5px;
+  }
+  .stops a:hover {
+    box-shadow: inset 0 0 0 2px #ff6522;
+  }
+  .stops [aria-current] {
+    background: #dcb27a;
+  }
+  .marker {
+    bottom: 2.75rem;
+  }
+  .published {
+    border-radius: 0;
+    background: #ff6522;
+  }
+  .readout {
+    background: var(--tile);
+    border: 1.5px solid #222;
+    border-radius: 5px;
+    font:
+      700 12px/16px Verdana,
+      Arial,
+      sans-serif;
+  }
+
+  .marker::before {
+    box-shadow: 0 0 0 1px #fff;
+  }
+  @media (prefers-contrast: more) {
+    :is(h1, h2, h3, a, time, summary, .byline) {
+      color: #fff !important;
+    }
+  }
+
+  @media (max-width: 56rem) {
+    body {
+      font-size: 14px;
+      line-height: 20px;
+    }
+    .page {
+      width: auto;
+      margin: 0;
+      padding: 0 16px;
+    }
+    .brand {
+      height: auto;
+      aspect-ratio: 765 / 176;
+      background-size: 100%;
+      margin-inline: -8px;
+    }
+    .site {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .brand {
+      flex: 0 0 calc(100% + 16px);
+    }
+    .menu {
+      display: flex;
+      gap: 4px;
+    }
+    :is(.menu a, .door) {
+      position: static;
+      width: auto;
+      height: auto;
+      padding: 11px 14px;
+      background: var(--tile);
+      border: 1.5px solid #222;
+      color: #000;
+      font:
+        700 13px/18px Verdana,
+        sans-serif;
+      text-indent: 0;
+    }
+    .door {
+      order: 1;
+    }
+    main {
+      margin-top: 24px;
+    }
+    body[data-page='home'] main {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 44px;
+    }
+    .tldr {
+      position: static;
+      order: -1;
+    }
+    :is(.intro p, .writing li p, .about-line p, .about-line details) {
+      margin-inline: 0;
+      text-align: left;
+    }
+    :is(.skills, .philosophy, .contact, .tldr),
+    :is(.writing time, .byline, .photos figcaption) {
+      font-size: 13px;
+      line-height: 19px;
+    }
+    section > h2,
+    .writing > h1 {
+      font-size: 13px;
+      line-height: 18px;
+    }
+    .skills p {
+      margin-bottom: 14px;
+    }
+    .contact li {
+      padding-block: 0;
+    }
+    .contact li::before {
+      line-height: 33px;
+    }
+    .contact li a {
+      display: block;
+      padding-block: 7px;
+    }
+    .photos ul {
+      grid-template-columns: 1fr 1fr;
+    }
+    .post,
+    .comments,
+    body[data-page='blog'] main {
+      width: auto;
+    }
+    .prose {
+      margin-inline: 0;
+      font-size: 15px;
+      line-height: 23px;
+    }
+    .prose h2 {
+      font-size: 16px;
+      line-height: 21px;
+    }
+    .stops a {
+      min-width: 2.375rem;
+      font-size: 11px;
+      letter-spacing: -0.05em;
+    }
+    .stops a:last-child {
+      min-width: 2.125rem;
+      translate: calc(-100% + 0.875rem);
+    }
+    .leave,
+    .toys button {
+      height: 44px;
+      padding: 0 13px 1px;
+      font-size: 13px;
+    }
+    .leave,
+    .stage .toys {
+      top: calc((100vw - 16px) * 0.23 + 8px);
+    }
+    .leave {
+      left: 8px;
+      width: 82px;
+      padding-inline: 0;
+    }
+    .stage .toys {
+      left: 94px;
+    }
+    .stage .hint {
+      top: calc((100vw - 16px) * 0.23 + 60px);
+      left: 10px;
+      max-width: calc(100vw - 20px);
+      font-size: 13px;
+      line-height: 24px;
+    }
+    .hint b {
+      width: 30px;
+      height: 30px;
+      font-size: 18px;
+    }
+  }
+}
+
+@keyframes tile-twitch {
+  0%,
+  94%,
+  100% {
+    rotate: 0deg;
+  }
+  95% {
+    rotate: -4deg;
+  }
+  96% {
+    rotate: 5deg;
+  }
+  97% {
+    rotate: -4deg;
+  }
+  98% {
+    rotate: 3deg;
+  }
+}
+@keyframes tile-arrive {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tile-tremble {
+  0%,
+  100% {
+    translate: -0.5px 0.5px;
+  }
+  50% {
+    translate: 0.5px -0.5px;
+  }
+}

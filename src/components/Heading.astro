@@ -1,0 +1,10 @@
+---
+const { id } = Astro.props;
+---
+
+<h2 id={id}>
+  <slot />{' '}
+  <a class="anchor" href={`#${id}`} aria-label="Link to this section">
+    #
+  </a>
+</h2>

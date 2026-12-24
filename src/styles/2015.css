@@ -1,0 +1,636 @@
+/* 2015: the first timm.stokke.me. Bootstrap, Readable, Font Awesome. From its source, last touched 26 November 2015. */
+html[data-era='2015'] {
+  color-scheme: light;
+  --mark: #ff4136;
+  --green: #2ecc40;
+  --teal: #39cccc;
+  --head: var(--font-2015), 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --side: max(15px, (100vw - 1140px) / 2);
+  background: #eee;
+  scroll-padding-top: 80px;
+
+  body {
+    background: #eee;
+    border-top: 7px solid var(--green);
+    color: #333;
+    font:
+      18px/1.428571429 Georgia,
+      'Times New Roman',
+      Times,
+      serif;
+  }
+  .emoji {
+    display: none;
+  }
+  a {
+    color: #007ca8;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+
+  .site {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    padding-inline: var(--side);
+    background: rgb(255 255 255 / 0.95);
+    border-bottom: 1px solid #eee;
+    font: 700 18px/1.428571429 var(--head);
+  }
+  .brand {
+    padding-block: 20px;
+    color: #333;
+  }
+  .brand:hover {
+    text-decoration: none;
+  }
+  .menu {
+    display: flex;
+    border-left: 1px solid #eee;
+  }
+  .menu a {
+    padding: 20px;
+    border-right: 1px solid #eee;
+  }
+  .menu a:hover {
+    background: #7fdbff;
+    color: #fff;
+    text-decoration: none;
+  }
+  .menu [aria-current] {
+    color: #333;
+  }
+
+  /* The ghost button every hero had. Point at it and it starts to come apart. */
+  .door {
+    align-self: center;
+    margin: 0;
+    padding: 6px 14px 7px;
+    border: 2px solid #1f8f8f;
+    border-radius: 4px;
+    background: #fff;
+    color: #1f7f7f;
+    font-size: 16px;
+    text-decoration: none;
+    transition:
+      translate 0.25s,
+      box-shadow 0.25s;
+  }
+  .door:is(:hover, :focus-visible) {
+    translate: -4px -4px;
+    box-shadow:
+      4px 4px 0 var(--teal),
+      8px 8px 0 var(--green),
+      12px 12px 0 #ffdc00;
+  }
+  .door:active {
+    translate: 0;
+    box-shadow: none;
+  }
+  .leave {
+    top: 92px;
+    right: var(--side);
+    padding: 0 16px;
+    border: 1px solid #222;
+    border-bottom-width: 3px;
+    border-radius: 4px;
+    background: #333;
+    color: #fff;
+    font: 700 16px/1 var(--head);
+  }
+  .leave:hover {
+    background: #222;
+  }
+
+  main {
+    display: flex;
+    flex-direction: column;
+  }
+  main > * {
+    padding: 40px var(--side);
+    background: #fff;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--head);
+    font-weight: 700;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+  h1,
+  section > h2 {
+    margin-bottom: 26px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eee;
+    font-size: 46px;
+  }
+  section > h2::before {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 30px;
+    color: var(--muted, #bbb);
+  }
+  h3 {
+    font-size: 23px;
+  }
+  p + p {
+    margin-top: 1.4em;
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: 25% 1fr;
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    padding-block: 72px;
+  }
+  .intro::before {
+    content: '';
+    grid-row: 1 / 4;
+    width: 200px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: url('../assets/eras/2015/timm.jpg') center / cover;
+  }
+  .lead {
+    font-size: 27px;
+    line-height: 1.4;
+    color: #555;
+  }
+  .work img {
+    height: 14px;
+    width: auto;
+  }
+
+  /* Areas of expertise */
+  .skills {
+    --muted: #1f8f33;
+    background: var(--green);
+    color: #fff;
+  }
+  .skills h2 {
+    border-color: var(--muted);
+  }
+  .skills h2::before {
+    content: 'What I do' / '';
+  }
+  .skills ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px 30px;
+    margin-top: 40px;
+  }
+  .skills h3 {
+    margin-bottom: 12px;
+    font-size: 27px;
+  }
+  .skills h3::before {
+    content: '';
+    display: block;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 8px;
+    background: var(--muted);
+    mask: var(--icon) left / contain no-repeat;
+  }
+  .skills li:nth-child(1) {
+    --icon: url('../assets/eras/2015/compass.svg');
+  }
+  .skills li:nth-child(2) {
+    --icon: url('../assets/eras/2015/bullhorn.svg');
+  }
+  .skills li:nth-child(3) {
+    --icon: url('../assets/eras/2015/lightbulb.svg');
+  }
+  .skills li:nth-child(4) {
+    --icon: url('../assets/eras/2015/eye.svg');
+  }
+  .skills li:nth-child(5) {
+    --icon: url('../assets/eras/2015/code.svg');
+  }
+  .skills li:nth-child(6) {
+    --icon: url('../assets/eras/2015/cog.svg');
+  }
+  .tldr {
+    order: 0;
+    background: var(--green);
+    color: #fff;
+    padding-top: 0;
+    font-size: 23px;
+  }
+  .tldr a {
+    color: #fff;
+    text-decoration: underline;
+  }
+
+  /* Samples: every screenshot sat in a little browser */
+  .photos {
+    order: 1;
+  }
+  .photos h2::before {
+    content: 'samples' / '';
+  }
+  .photos ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+  }
+  .photos figure {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .photos figcaption {
+    order: -1;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 7px 7px 7px 74px;
+    border-radius: 5px 5px 0 0;
+    background:
+      radial-gradient(circle at 17px 50%, #ff4136 7px, #0000 7.5px),
+      radial-gradient(circle at 38px 50%, #ffdc00 7px, #0000 7.5px),
+      radial-gradient(circle at 59px 50%, #2ecc40 7px, #0000 7.5px),
+      linear-gradient(90deg, #ddd 74px, #0000 74px),
+      linear-gradient(#fff, #fff) 74px 7px / calc(100% - 81px) calc(100% - 14px) no-repeat,
+      #ddd;
+    font: 700 13px/1.35 var(--head);
+    color: #555;
+  }
+  .photos figcaption {
+    padding-left: 82px;
+    min-height: 58px;
+  }
+  .photos time {
+    display: none;
+  }
+  .photos img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: var(--focus);
+    border: 7px solid #ddd;
+    border-top: 0;
+    border-radius: 0 0 5px 5px;
+  }
+
+  /* Things to play */
+  .plays ul {
+    gap: 40px 30px;
+  }
+  @media (min-width: 56.01rem) {
+    .plays ul {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* Timeline */
+  .writing {
+    --muted: #1f8f8f;
+    order: 2;
+    background: var(--teal);
+  }
+  .writing > :is(h1, h2) {
+    color: #fff;
+    border-color: var(--muted);
+  }
+  .writing > h2::before {
+    content: 'Timeline' / '';
+  }
+  .writing ul {
+    margin-left: 28px;
+    padding-block: 12px;
+    border-left: 5px solid #2eb8b8;
+  }
+  .writing li {
+    position: relative;
+    margin-left: 60px;
+    max-width: 620px;
+    padding: 18px 20px;
+    background: #fff;
+    border: 1px solid #2eb8b8;
+    border-radius: 4px;
+  }
+  .writing li + li {
+    margin-top: 24px;
+  }
+  .writing li::before {
+    content: attr(data-year) / '';
+    position: absolute;
+    left: -92px;
+    top: 16px;
+    width: 58px;
+    height: 58px;
+    border: 1px solid #2eb8b8;
+    border-bottom-width: 3px;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #fff;
+    font: 700 17px/54px var(--head);
+    text-align: center;
+  }
+  .writing li::after {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    right: 100%;
+    top: 42px;
+    width: 34px;
+    height: 5px;
+    background: #2eb8b8;
+  }
+  .writing li :is(h2, h3) {
+    font-size: 21px;
+    margin-bottom: 8px;
+  }
+  .writing time,
+  .byline {
+    display: block;
+    margin-top: 8px;
+    font-size: 16px;
+    color: #6b6b6b;
+  }
+
+  .philosophy,
+  .contact,
+  .about-line {
+    order: 3;
+  }
+  .contact h2::before {
+    content: 'Want to say hi?' / '';
+  }
+  .contact ul {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 30px;
+  }
+  .contact a {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 14px 8px 12px;
+    background: var(--teal);
+    border: 1px solid #2eb8b8;
+    border-bottom-width: 3px;
+    border-radius: 4px;
+    color: #fff;
+    font: 700 18px/1.4 var(--head);
+    text-transform: uppercase;
+  }
+  .contact a::before {
+    content: '';
+    width: 36px;
+    height: 36px;
+    background: #fff;
+    mask: var(--icon) center / contain no-repeat;
+  }
+  .contact a:hover {
+    background: #2eb8b8;
+    text-decoration: none;
+  }
+  .contact li:nth-child(1) {
+    --icon: url('../assets/eras/2015/envelope.svg');
+  }
+  .contact li:nth-child(2) {
+    --icon: url('../assets/eras/2015/linkedin.svg');
+  }
+  .contact li:nth-child(3) {
+    --icon: url('../assets/eras/2015/github.svg');
+  }
+  .contact li:nth-child(4) {
+    --icon: url('../assets/eras/2015/comments.svg');
+  }
+  .about-line {
+    border-top: 1px solid #ddd;
+  }
+
+  .post,
+  .comments {
+    padding-inline: max(15px, (100vw - 750px) / 2);
+  }
+  .post {
+    padding-top: 64px;
+  }
+  .post h1 {
+    margin-bottom: 0;
+    font-size: 40px;
+  }
+  .prose {
+    margin-top: 32px;
+    line-height: 1.6;
+  }
+  .prose > * + * {
+    margin-top: 1.2em;
+  }
+  .prose h2 {
+    margin-top: 1.8em;
+    font-size: 24px;
+  }
+  .prose :is(ul, ol) {
+    list-style: revert;
+    padding-left: 28px;
+  }
+  .prose hr {
+    border: 0;
+    border-top: 1px solid #ddd;
+  }
+  .anchor {
+    opacity: 0.35;
+  }
+  code {
+    font:
+      0.85em/1.6 Menlo,
+      Monaco,
+      Consolas,
+      'Courier New',
+      monospace;
+  }
+  :not(pre) > code {
+    padding: 2px 4px;
+    background: #f9f2f4;
+    border-radius: 4px;
+    color: #c7254e;
+  }
+  pre {
+    padding: 12px;
+    --astro-code-background: #f5f5f5;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    --astro-code-foreground: #333;
+    --astro-code-token-comment: #6b6b6b;
+    --astro-code-token-keyword: #a71d5d;
+    --astro-code-token-string: #183691;
+    --astro-code-token-string-expression: #183691;
+    --astro-code-token-function: #795da3;
+    --astro-code-token-constant: #0b6484;
+    --astro-code-token-parameter: #333;
+    --astro-code-token-punctuation: #333;
+    --astro-code-token-inserted: #1d6e2b;
+    --astro-code-token-deleted: #b31d28;
+  }
+  .note {
+    display: none;
+  }
+  summary {
+    color: #007ca8;
+    cursor: pointer;
+    padding-block: 10px;
+  }
+  th,
+  td {
+    padding: 6px 40px 6px 0;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+  }
+
+  .strip {
+    background: #fff;
+    border-top: 1px solid #ddd;
+    font: 700 15px/1 var(--head);
+    font-variant-numeric: lining-nums;
+  }
+  .area {
+    display: block;
+    fill: var(--green);
+  }
+  .trace {
+    stroke: #22a836;
+    stroke-width: 1.5;
+  }
+  .stops a {
+    color: #007ca8;
+  }
+  .stops [aria-current] {
+    color: #333;
+  }
+  .published {
+    background: #ff4136;
+  }
+  .readout {
+    background: var(--teal);
+    border: 1px solid #2eb8b8;
+    border-bottom-width: 3px;
+    border-radius: 4px;
+    color: #fff;
+    font: 700 17px/1.4 var(--head);
+    font-variant-numeric: lining-nums;
+  }
+
+  main {
+    --ring: #333;
+  }
+  main p a {
+    text-decoration: underline;
+  }
+  @media (prefers-contrast: more) {
+    :is(.skills, .tldr, .writing, .contact) :is(h1, h2, h3, p, a) {
+      color: #222;
+    }
+  }
+
+  @media (max-width: 56rem) {
+    .site {
+      font-size: 16px;
+    }
+    .brand {
+      padding-block: 12px;
+    }
+    .menu a {
+      padding: 12px 14px;
+    }
+    /* It has a line of its own here, and the bar is only as wide as the screen. */
+    .site:has(.door) {
+      flex-wrap: wrap;
+    }
+    .door {
+      order: 1;
+      flex: 1 0 100%;
+      margin-bottom: 10px;
+    }
+    .leave {
+      top: 74px;
+    }
+    main > * {
+      padding-block: 32px;
+    }
+    .intro {
+      display: block;
+      padding-block: 40px;
+    }
+    .intro::before {
+      display: block;
+      width: 140px;
+      margin-bottom: 24px;
+    }
+    h1,
+    section > h2,
+    .post h1 {
+      font-size: 32px;
+    }
+    section > h2::before {
+      font-size: 21px;
+    }
+    .lead {
+      font-size: 22px;
+    }
+    .skills ul,
+    .photos ul,
+    .contact ul {
+      grid-template-columns: 1fr 1fr;
+      gap: 24px 16px;
+    }
+    .skills h3 {
+      font-size: 19px;
+      hyphens: auto;
+    }
+    .skills h3::before {
+      width: 52px;
+      height: 52px;
+    }
+    .skills li p {
+      font-size: 16px;
+    }
+    .photos figcaption {
+      padding: 26px 13px 13px;
+      align-items: flex-start;
+      background:
+        radial-gradient(circle at 14px 12px, #ff4136 5px, #0000 5.5px),
+        radial-gradient(circle at 29px 12px, #ffdc00 5px, #0000 5.5px),
+        radial-gradient(circle at 44px 12px, #2ecc40 5px, #0000 5.5px),
+        linear-gradient(#fff, #fff) 7px 22px / calc(100% - 14px) calc(100% - 29px) no-repeat,
+        #ddd;
+    }
+    .writing ul {
+      margin-left: 20px;
+    }
+    .writing li {
+      margin-left: 34px;
+    }
+    .writing li::before {
+      left: -60px;
+      width: 46px;
+      height: 46px;
+      font-size: 14px;
+      line-height: 42px;
+    }
+    .writing li::after {
+      width: 14px;
+    }
+    .stops a {
+      font-size: 13px;
+    }
+  }
+
+  @media (max-width: 24rem) {
+    .stops a {
+      font-size: 11px;
+      letter-spacing: 0;
+    }
+  }
+}

@@ -1,0 +1,442 @@
+/* 2023: the site this one replaces, in Inter and Tailwind's neutrals. */
+html[data-era='2023'] {
+  color-scheme: light dark;
+  --mark: #ef4444;
+  --ground: light-dark(#fff, #111010);
+  --strong: light-dark(#000, #fff);
+  --text: light-dark(#262626, #e5e5e5);
+  --quiet: light-dark(#6b6b6b, #a3a3a3);
+  --line: light-dark(#e5e5e5, #333);
+  background: var(--ground);
+
+  body {
+    background: var(--ground);
+    color: var(--strong);
+    font:
+      16px/24px var(--font-2023),
+      sans-serif;
+  }
+  .page {
+    max-width: 672px;
+    margin: 0 auto;
+    padding-top: 56px;
+  }
+  a {
+    color: inherit;
+    text-decoration-color: var(--quiet);
+    text-underline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    letter-spacing: -0.05em;
+  }
+  h1 {
+    font-size: 30px;
+    line-height: 36px;
+    margin-bottom: 24px;
+  }
+  h2 {
+    font-size: 24px;
+    line-height: 32px;
+    margin-bottom: 16px;
+  }
+  h3 {
+    font-size: 20px;
+    line-height: 28px;
+    margin-bottom: 8px;
+  }
+  section {
+    margin-bottom: 40px;
+  }
+
+  .brand {
+    display: none;
+  }
+  .menu {
+    display: flex;
+    margin: 0 0 64px -8px;
+    letter-spacing: -0.025em;
+  }
+  .menu a {
+    padding: 4px 8px;
+    color: var(--quiet);
+    text-decoration: none;
+  }
+  .menu :is([aria-current], a:hover) {
+    color: var(--strong);
+  }
+  /* The last item in the menu, and the photo it belongs to. */
+  .site {
+    display: flex;
+    align-items: start;
+  }
+  .site .menu {
+    order: -1;
+  }
+  .door {
+    padding: 4px 8px;
+    color: var(--quiet);
+    letter-spacing: -0.025em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .door::before {
+    content: '🥒' / '';
+    display: inline-block;
+    margin-right: 6px;
+    animation: 7s 2s infinite ring-ring;
+  }
+  .door:hover {
+    color: var(--strong);
+  }
+  .door:hover::before {
+    animation-duration: 1.6s;
+    animation-delay: 0s;
+  }
+  .photos li:nth-child(3) figure {
+    cursor: pointer;
+  }
+  .photos li:nth-child(3) figure:hover {
+    animation: 1.6s infinite ring-ring;
+  }
+  &[data-room] :is(.door::before, .photos li:nth-child(3) figure) {
+    animation: none;
+  }
+  .leave {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 22px;
+    background: #dc2626;
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .lead {
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .work a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 4px;
+    background: light-dark(#f5f5f5, #262626);
+    border: 1px solid light-dark(#e5e5e5, #404040);
+    border-radius: 4px;
+    font-size: 14px;
+    line-height: 20px;
+    text-decoration: none;
+  }
+
+  /* Masonry, in the order it had: dogs on top, landscapes below */
+  .photos ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 160px);
+    gap: 16px;
+  }
+  .photos li:nth-child(1) {
+    grid-area: 2 / 3 / span 2;
+  }
+  .photos li:nth-child(2) {
+    grid-area: 1 / 3;
+  }
+  .photos li:nth-child(3) {
+    grid-area: 1 / 2 / span 2;
+  }
+  .photos li:nth-child(4) {
+    grid-area: 1 / 1;
+  }
+  .photos li:nth-child(5) {
+    grid-area: 3 / 2;
+  }
+  .photos li:nth-child(6) {
+    grid-area: 2 / 1 / span 2;
+  }
+  .photos :is(figure, img) {
+    width: 100%;
+    height: 100%;
+  }
+  .photos img {
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  .photos figcaption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .intro-line {
+    margin-bottom: 32px;
+  }
+  .skills ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .skills li p {
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+  .philosophy p {
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+  .tldr a,
+  .contact a {
+    text-decoration: none;
+  }
+  :is(.tldr a, .contact a)::after {
+    content: ' ↗' / '';
+  }
+  .contact ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    color: light-dark(#525252, #d4d4d4);
+  }
+  .contact a {
+    display: inline-block;
+    padding-block: 4px;
+  }
+  :is(.contact, .tldr, .writing) a:hover {
+    color: var(--strong);
+    text-decoration: underline;
+  }
+
+  .plays :is(.jungle1, li > img) {
+    border-radius: 8px;
+  }
+  .plays h2 {
+    margin-bottom: 0;
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .writing li a {
+    text-decoration: none;
+  }
+  .writing li + li {
+    margin-top: 24px;
+  }
+  .writing li :is(h2, h3) {
+    font-size: 20px;
+    line-height: 28px;
+    margin-bottom: 4px;
+  }
+  .writing li p {
+    color: var(--text);
+  }
+  .writing time,
+  .byline,
+  .made {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--quiet);
+  }
+  .about-line {
+    color: var(--quiet);
+  }
+  .about-line h2 {
+    color: var(--strong);
+  }
+
+  .prose {
+    margin-top: 32px;
+    line-height: 28px;
+    color: light-dark(#404040, #d4d4d4);
+  }
+  .prose > * + * {
+    margin-top: 20px;
+  }
+  .prose h2 {
+    margin-top: 32px;
+    font-size: 20px;
+    line-height: 32px;
+    font-weight: 600;
+    letter-spacing: normal;
+    color: var(--strong);
+  }
+  .prose h2 + * {
+    margin-top: 12px;
+  }
+  .prose :is(strong, a) {
+    color: var(--strong);
+    font-weight: 600;
+  }
+  .prose :is(ul, ol) {
+    list-style: revert;
+    padding-left: 26px;
+  }
+  .prose li::marker {
+    color: var(--quiet);
+  }
+  .prose li + li {
+    margin-top: 8px;
+  }
+  .prose hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin-block: 48px;
+  }
+  .anchor {
+    opacity: 0;
+  }
+  :is(h2:hover, :focus-visible) > .anchor,
+  .anchor:focus-visible {
+    opacity: 0.4;
+  }
+  code {
+    padding: 2px 4px;
+    background: light-dark(#f5f5f5, #171717);
+    border: 1px solid light-dark(#f0f0f0, #262626);
+    border-radius: 8px;
+    font:
+      14px/1.5 ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      Consolas,
+      monospace;
+  }
+  pre {
+    padding: 12px 16px;
+    --astro-code-background: #282c34;
+    border-radius: 6px;
+    line-height: 24px;
+    --astro-code-foreground: #abb2bf;
+    --astro-code-token-comment: #9097a3;
+    --astro-code-token-keyword: #c678dd;
+    --astro-code-token-string: #98c379;
+    --astro-code-token-string-expression: #98c379;
+    --astro-code-token-function: #61afef;
+    --astro-code-token-constant: #d19a66;
+    --astro-code-token-parameter: #e06c75;
+    --astro-code-token-punctuation: #abb2bf;
+    --astro-code-token-inserted: #98c379;
+    --astro-code-token-deleted: #e06c75;
+  }
+  pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    line-height: inherit;
+  }
+  .comments {
+    margin-top: 48px;
+  }
+  .note {
+    display: none;
+  }
+  summary {
+    cursor: pointer;
+    padding-block: 8px;
+  }
+  .about-line details p {
+    margin-top: 8px;
+  }
+  th,
+  td {
+    padding: 2px 32px 2px 0;
+    text-align: left;
+    font-weight: 400;
+  }
+
+  .strip {
+    background: var(--ground);
+    border-top: 1px solid var(--line);
+    font:
+      14px/1 var(--font-2023),
+      sans-serif;
+    letter-spacing: -0.025em;
+  }
+  .trace {
+    stroke: var(--quiet);
+    stroke-width: 1.5;
+  }
+  .stops a {
+    color: var(--quiet);
+  }
+  .stops :is([aria-current], a:hover) {
+    color: var(--strong);
+  }
+  .readout {
+    background: light-dark(#f5f5f5, #262626);
+    border: 1px solid light-dark(#e5e5e5, #404040);
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  pre {
+    --ring: var(--strong);
+  }
+
+  @media (max-width: 43rem) {
+    .page {
+      margin-inline: 16px;
+      padding-top: 24px;
+    }
+    .menu {
+      margin-bottom: 40px;
+    }
+    :is(.menu a, .door) {
+      padding-block: 10px;
+    }
+    .photos ul {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(5, 160px);
+    }
+    .photos li:nth-child(1) {
+      grid-area: 4 / 2 / span 2;
+    }
+    .photos li:nth-child(2) {
+      grid-area: 3 / 2;
+    }
+    .photos li:nth-child(5) {
+      grid-area: 4 / 1;
+    }
+    .skills ul {
+      grid-template-columns: 1fr;
+    }
+    .contact a {
+      padding-block: 10px;
+    }
+    .stops a {
+      font-size: 13px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.door::before, .photos li:nth-child(3) figure) {
+      animation: none !important;
+    }
+  }
+}
+@keyframes ring-ring {
+  0%,
+  26%,
+  to {
+    rotate: 0deg;
+  }
+  2%,
+  6%,
+  10%,
+  16%,
+  20% {
+    rotate: -7deg;
+  }
+  4%,
+  8%,
+  12%,
+  18%,
+  22% {
+    rotate: 7deg;
+  }
+}
