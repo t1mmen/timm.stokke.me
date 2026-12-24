@@ -41,7 +41,8 @@ const here = (path: string) =>
     : canonical.pathname.startsWith(path + '/')
       ? 'true'
       : undefined;
-const ids = eras.map(era => era.id);
+const skins = eras.map(({ id }) => [id, sheets[`../styles/${id}.css`]]);
+const current = skins.find(([id]) => id === NOW)![1];
 const font = fontData['--font-now'][0].src[0].url;
 ---
 
@@ -51,8 +52,9 @@ const font = fontData['--font-now'][0].src[0].url;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {/* Pick the era before anything paints, and before the stylesheets, which would hold it up. */}
-    <script is:inline define:vars={{ ids, font, NOW }}>
+    <script is:inline define:vars={{ skins, font, NOW }}>
       (() => {
+        const root = document.documentElement;
         let era = new URLSearchParams(location.search).get('era');
         // Links within the site stay in the same year. Going back, or typing the address, doesn't.
         const [visit] = performance.getEntriesByType('navigation');
@@ -60,27 +62,22 @@ const font = fontData['--font-now'][0].src[0].url;
           try {
             era ??= sessionStorage.getItem('era');
           } catch {}
-        if (ids.includes(era)) document.documentElement.dataset.era = era;
+        if (skins.some(([id]) => id === era)) root.dataset.era = era;
+        // Written here, and not switched on later, or the page would show without it first.
+        for (const [id, href] of skins)
+          if (id !== NOW)
+            document.write(
+              `<link rel="stylesheet" href="${href}" data-skin="${id}" media="${id === root.dataset.era ? 'all' : 'not all'}">`
+            );
         // The other years don't use this one, so they shouldn't have to wait for it.
-        if (document.documentElement.dataset.era !== NOW) return;
+        if (root.dataset.era !== NOW) return;
         const preload = document.createElement('link');
         Object.assign(preload, { rel: 'preload', as: 'font', type: 'font/woff2', href: font });
         preload.crossOrigin = '';
         document.head.append(preload);
       })();
     </script>
-    {/* The years that aren't showing load without holding up the page. */}
-    {eras.map(({ id }) => (
-      <link
-        rel="stylesheet"
-        href={sheets[`../styles/${id}.css`]}
-        data-skin={id}
-        media={id === NOW ? 'all' : 'not all'}
-      />
-    ))}
-    <script is:inline>
-      document.querySelector(`[data-skin="${document.documentElement.dataset.era}"]`).media = 'all';
-    </script>
+    <link rel="stylesheet" href={current} data-skin={NOW} />
     <title>{title ? `${title} | Timm Stokke` : 'Timm Stokke'}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

@@ -49,6 +49,26 @@ test('only this year waits for its font', async ({ page }) => {
   expect(fetched).toContain(font);
 });
 
+for (const year of ['2001', '2023'])
+  test(`${year} never shows without its own style`, async ({ page }) => {
+    const sheet = new RegExp(`/_astro/${year}\\.[^/]*css`);
+    let sentAt = 0;
+    await page.route(sheet, async route => {
+      const response = await route.fetch();
+      await new Promise(then => setTimeout(then, 1200));
+      sentAt = Date.now();
+      await route.fulfill({ response });
+    });
+    await page.goto(`/?era=${year}`);
+    const painted = await page.waitForFunction(() => {
+      const [first] = performance.getEntriesByName('first-contentful-paint');
+      return first && performance.timeOrigin + first.startTime;
+    });
+    expect(sentAt).toBeGreaterThan(0);
+    // The clocks of the browser and of this test can be a few milliseconds apart.
+    expect(await painted.jsonValue()).toBeGreaterThan(sentAt - 50);
+  });
+
 test('the line stops at the last whole month', () => {
   const { updated, firstYear, days } = JSON.parse(read('../src/data/line.json'));
   const counted = new Date(updated);
