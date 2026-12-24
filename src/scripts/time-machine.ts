@@ -316,7 +316,8 @@ function riding(now: number): boolean {
   const t = clamp((now - ride!.start) / ms);
   const eased = (ms > 600 ? inOut : glideOut)(t) * far;
   put(mix(from, stops[to].at, eased));
-  if (trip) slide(mix(seam, to >= trip.newer ? 1 : 0, eased));
+  // Half open, the cut is at the marker, as it is under a hand.
+  if (trip) slide(far < 1 ? cutAt(position) : mix(seam, to >= trip.newer ? 1 : 0, eased));
   if (t < 1) return true;
   if (far < 1) {
     ride = undefined;
@@ -432,8 +433,12 @@ function wishAt(p: number): Wish {
   const into = room - older;
   if (into < REST) return { rest: older };
   if (into > 1 - REST) return { rest: older + 1 };
+  return { older, seam: cutAt(p) };
+}
+/** Where the marker is, as a part of the window. */
+function cutAt(p: number) {
   const { left, width } = plot.getBoundingClientRect();
-  return { older, seam: (left + p * width) / innerWidth };
+  return (left + p * width) / innerWidth;
 }
 
 function pullTo(p: number) {
@@ -713,7 +718,7 @@ function tease() {
       tugged = true;
       depart(to);
       demo = trip;
-      ride = { to, ms: 1100, far: 0.52, position, seam: 1 };
+      ride = { to, ms: 1100, far: 0.74, position, seam: 1 };
       run();
       teasing = window.setTimeout(() => {
         tugged = false;
