@@ -1,6 +1,5 @@
 ---
 import { Font, fontData } from 'astro:assets';
-import Analytics from '@vercel/analytics/astro';
 import TimeStrip from '../components/TimeStrip.astro';
 import Word from '../components/Word.astro';
 import { eras, NOW } from '../data/eras';
@@ -165,6 +164,10 @@ const font = fontData['--font-now'][0].src[0].url;
     <script>
       import '../scripts/time-machine';
     </script>
-    <Analytics />
+    <script>
+      import { inject } from '@vercel/analytics';
+      // Not their component for Astro: it counts visits to the file, /index.html, and not to the page.
+      inject({ framework: 'astro' }, import.meta.env.PUBLIC_VERCEL_OBSERVABILITY_CLIENT_CONFIG);
+    </script>
   </body>
 </html>
