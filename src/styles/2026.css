@@ -23,7 +23,6 @@ html[data-era='2026'] {
   --above: 4rem;
   --between: 4.5rem;
   --round: 0.625rem;
-  --settle: cubic-bezier(0.3, 0.05, 0.1, 1);
 
   background: var(--ground);
 

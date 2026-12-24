@@ -3,7 +3,8 @@
 One site, shown the way I built it in 1998, 2000, 2001, 2002, 2003, 2015, 2018, 2023, or now. Drag the red marker.
 
 - `yarn dev` runs it, `yarn build` builds it, `yarn check` type-checks it.
-- `yarn line` recounts the days behind the line (`src/data/line.json`).
+- `yarn test` builds it and tries it in Chrome, Firefox and Safari's engine. See [Tests](#tests).
+- `yarn line` recounts the days behind the line (`src/data/line.json`), up to the last whole month.
 
 #### Adding an era
 
@@ -20,13 +21,13 @@ Web fonts are declared in `astro.config.mjs`. A browser only fetches the ones th
 
 #### The doors
 
-The pages stay true. Everything silly is behind one button on each of them, that says what it does. Escape, Back or the button leads out again. `/play` lists them all, with a picture and a few words about each.
+Every year has something to play, behind a button that says what it does. Escape, Back or the button leads out again. `/play` lists them all, with a picture and a few words about each.
 
 - `src/doors/index.ts` lists them, with what opens each one. `src/doors/<year>.ts` is what happens, loaded on the click.
 - `src/scripts/doors.ts` opens and closes them, and `/?era=2001&in` links straight inside.
 - What the button says is `door` in `src/data/eras.ts`. The list is `src/pages/play.astro`, with its pictures in `src/assets/play`.
 
-1998, 2000 and now open onto real levels: jungle1 for Quake 2, and The Desert Hit (cs_desert) for Counter-Strike. `src/world` draws them, and `src/world/looks/<year>.ts` is how each year would have. To compile a level again:
+1998 and 2000 open onto real levels: jungle1 for Quake 2, and The Desert Hit (cs_desert) for Counter-Strike. `src/world` draws them, and `src/world/looks/<year>.ts` is how each year would have. To compile a level again:
 
 ```
 node scripts/world/compile.mjs path/to/jungle1.bsp path/to/cs_desert.bsp
@@ -36,6 +37,27 @@ node src/doors/2000/pack.mjs
 The second line packs the desert to half its size.
 
 Only my own geometry and light go in. No textures, sounds or art from either game are in here.
+
+#### The crew
+
+On the 2026 page someone small hides behind one of the lines. Touch him, or the line, and a crew of tiny Timms acts out what it says. There is one of them for every day I made something in the past year.
+
+- What has `data-act="<name>"` in `src/pages/index.astro` can be touched. The scene with that name is in `src/crew/life.ts`, `skills.ts` or `album.ts`.
+- `src/crew/index.ts` runs them, `stage.ts` moves and draws them, and `cue.ts` is what the scenes have in common.
+- `hide.ts` picks where he hides, and `portrait.ts` takes the group photo once the nine main scenes are found.
+- A scene may move and hide words, but never changes the text. Whatever it does goes through `cue.undo`, so the page is itself again when the scene ends or is interrupted.
+- With reduced motion there is no crew, only a homepage.
+
+#### Tests
+
+`tests` holds what has to stay true: everything there is to play opens and leaves the page as it was, every scene ends and does the same, and the marker, the keyboard and Back get you where they say. It uses the Chrome you have. The other two are downloaded once, with `npx playwright install firefox webkit`.
+
+```
+yarn test                       everything, a few minutes
+yarn test --project=chrome      one browser
+yarn test -g hats               what has "hats" in its name
+SITE=https://… yarn test        a site that is deployed already
+```
 
 #### How true are they?
 
