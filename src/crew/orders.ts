@@ -1,7 +1,4 @@
-/**
- * What the crew knows how to do. Nobody in here understands language: an order is a few
- * words to look for, and a play. The rest is confidence.
- */
+/** What the crew knows how to do. The rest is confidence. */
 import { clamp, dice, inOut, mix, soft } from '../lib/math';
 import { everyday, type HatName } from './hats';
 import type { Ledge, Word } from './read';
@@ -14,19 +11,12 @@ export interface Cue {
   slot: Slot;
   /** The one who talks to you. He insists he isn't in charge. */
   lead: Timm;
-  /** As they were typed. */
-  said: string;
   /** How many of them there are: one for each day something got made this year. */
   crew: number;
   /** Undone when it is all put back. */
   undo(how: () => void): void;
 }
-export interface Order {
-  /** What to ask for, to get it. */
-  chip?: string;
-  match: RegExp;
-  play(cue: Cue): Promise<Receipt>;
-}
+export type Play = (cue: Cue) => Promise<Receipt>;
 
 const pick = <T>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
 const root = document.documentElement;
@@ -57,10 +47,29 @@ function share<T>(things: T[], hands: number): T[][] {
     things.slice(i * size, (i + 1) * size)
   );
 }
-const inView = (stage: Stage) =>
-  stage.page.words.filter(({ y, height }) => stage.seen(y + height, -10));
-const linesInView = (stage: Stage): Ledge[] =>
-  stage.page.ledges.filter(({ y }) => y > stage.view.top + TALL && y < stage.view.bottom - 4);
+/** The list they work from. They write in it themselves, so none of its words are theirs to take. */
+const list = document.querySelector<HTMLElement>('.todo')!;
+
+/** On a phone on its side the list may be all there is to see. Then it is what is just above. */
+function inView({ page, view }: Stage) {
+  const from = (top: number) =>
+    page.words.filter(({ y, height }) => y + height > top && y + height < view.bottom - 10);
+  const near = from(view.top + 10);
+  return near.length > 12 ? near : from(view.top - innerHeight);
+}
+/** Somewhere to stand: on the text, or on the list and the bottom of the screen without any. */
+function linesInView({ boxOf, page, view }: Stage): Ledge[] {
+  const isIn = ({ y }: Ledge) => y > view.top + TALL && y < view.bottom - 4;
+  const lines = page.ledges.filter(isIn);
+  if (lines.length > 2) return lines;
+  const rows = [...list.querySelectorAll('legend, label')]
+    .filter(row => row.checkVisibility())
+    .map(row => boxOf(row))
+    .map(({ left, right, bottom }) => ({ left, right, y: bottom - 4 }));
+  return [...lines, ...rows, { left: page.left, right: page.right, y: view.bottom - 5 }].filter(
+    isIn
+  );
+}
 
 /** The one with the wig. Nothing is done before he says so. */
 export async function judge(cue: Cue, x: number, y: number) {
@@ -118,22 +127,20 @@ function readable(color: string, ground: Rgb, ink: Rgb) {
   }
   return `rgb(${ink.join(' ')})`;
 }
-/** Any colour the browser has a name for, which is more than anyone needs. */
-export function colorIn(said: string) {
-  return said
-    .toLowerCase()
-    .split(/[\s,.!?"']+/)
-    .find(
-      word =>
-        (/^#([\da-f]{3}){1,2}$/.test(word) || /^[a-z]{3,}$/.test(word)) &&
-        CSS.supports('color', word) &&
-        !/^(snow|inherit|initial|unset|revert|currentcolor|transparent|canvas\w*|field\w*|mark\w*|button\w*|link\w*|highlight\w*|menu|window|text)$/.test(
-          word
-        )
-    );
+/**
+ * Where something this tall can stand and be seen: at the bottom of the screen. On a phone that
+ * can be where it says how it went. Then it is on top of the list, or of that line at least.
+ */
+export function floorFor({ boxOf, view }: Stage, tall: number) {
+  const low = view.bottom - 5;
+  const said = boxOf(list.querySelector('.slot')!);
+  if (said.top > low || said.bottom < low - tall) return low;
+  const { top } = boxOf(list);
+  return top - tall > view.top ? top - 4 : said.top;
 }
 
-async function paint(cue: Cue, color: string): Promise<Receipt> {
+async function pink(cue: Cue): Promise<Receipt> {
+  const color = 'pink';
   const { stage, scene, slot, lead } = cue;
   const { words } = stage.page;
   const inThisLight = () => readable(color, rgb(stage.colors.ground), rgb(stage.colors.ink));
@@ -149,6 +156,10 @@ async function paint(cue: Cue, color: string): Promise<Receipt> {
   await scene.wait(0.7);
   plan.next();
   stage.openPot(color, inThisLight);
+  cue.undo(() => {
+    stage.scrub();
+    list.style.removeProperty('--ink');
+  });
   const near = inView(stage);
   const far = words.filter(word => !near.includes(word));
   // Somebody always misses one, and it is always a small one.
@@ -194,6 +205,7 @@ async function paint(cue: Cue, color: string): Promise<Receipt> {
   }
   const hands = await Promise.all(busy);
   const slow = hands[0];
+  list.style.setProperty('--ink', 'var(--crew-ink)');
   plan.next();
   stage.say(lead, `done. all ${words.length} of them.`, 2);
   if (missed) {
@@ -221,8 +233,8 @@ async function paint(cue: Cue, color: string): Promise<Receipt> {
   const took = Math.round(stage.clock - began);
   return {
     text: fits
-      ? `Done in ${took} seconds, by ${hands.length} of me. You did the hard part.`
-      : `Done in ${took} seconds, by ${hands.length} of me. It's a ${color} you can read.`,
+      ? `Pink, in ${took} seconds, by ${hands.length} of me. You did the hard part.`
+      : `Pink, in ${took} seconds, by ${hands.length} of me. The kind you can read.`,
   };
 }
 
@@ -329,12 +341,10 @@ async function flip(cue: Cue): Promise<Receipt> {
   stage.say(lead, 'sure. why not.', 1.6);
   await scene.wait(0.8);
   plan.next();
-  const up = words[0]?.turn ? 0 : Math.PI;
   for (const word of words)
     if (!near.includes(word)) {
-      if (up) stage.lift(word);
-      else stage.drop(word);
-      word.turn = up;
+      stage.lift(word);
+      word.turn = Math.PI;
     }
   const hands = await Promise.all(
     share(near, 60).map(async (batch, i) => {
@@ -346,10 +356,9 @@ async function flip(cue: Cue): Promise<Receipt> {
         let t = 0;
         await scene.each(dt => {
           t = Math.min(1, t + dt * 5);
-          word.turn = up ? inOut(t) * Math.PI : Math.PI * (1 + inOut(t));
+          word.turn = inOut(t) * Math.PI;
           return t === 1;
         });
-        if (!up) stage.drop(word);
       }
       return timm;
     })
@@ -357,11 +366,8 @@ async function flip(cue: Cue): Promise<Receipt> {
   for (const timm of hands) stage.leave(timm);
   plan.next();
   await scene.wait(0.4);
-  stage.say(lead, up ? "it's a feature now." : 'you could have said so.', 2);
-  return {
-    text: up ? 'Upside down, as requested. Nobody asked why.' : 'The right way up again.',
-    clean: !up,
-  };
+  stage.say(lead, "it's a feature now.", 2);
+  return { text: 'Upside down, as requested. Nobody asked why.' };
 }
 
 /** A copy of everything, which is more than most people have. */
@@ -378,6 +384,7 @@ async function deleteAll(cue: Cue): Promise<Receipt> {
     return {
       text: 'Nothing was deleted. You read it before you pressed it, which is rare.',
       clean: true,
+      undone: true,
     };
   }
   if (answer !== 'Yes') stage.say(lead, "we'll remember you said that.", 2.2);
@@ -674,6 +681,10 @@ async function moreDogs(cue: Cue): Promise<Receipt> {
   await scene.wait(1.2);
   plan.next();
   let out = 0;
+  const dogs: Timm[] = [];
+  cue.undo(() => {
+    for (const dog of dogs) if (stage.everyone.includes(dog)) stage.leave(dog);
+  });
   const run = Array.from({ length: many }, async (_, i) => {
     await scene.wait(i * 0.09 + Math.random() * 0.1);
     const line = pick(lines);
@@ -685,7 +696,8 @@ async function moreDogs(cue: Cue): Promise<Receipt> {
       scene,
       speed: 260 + Math.random() * 190,
     });
-    plan.say(`open the door: ${count(++out, 'dog')}`);
+    dogs.push(dog);
+    plan.say(`let ${count(++out, 'dog')} in`);
     const stays = i % 8 === 3;
     const there = pick(lines);
     await stage.go(
@@ -726,7 +738,7 @@ async function moreDogs(cue: Cue): Promise<Receipt> {
 export async function haul(cue: Cue, long: number, hands: number) {
   const { stage, scene } = cue;
   const { width } = stage.page;
-  const y = stage.view.bottom - 6;
+  const y = floorFor(stage, TALL + long * 0.25);
   const middle = clamp(width / 2, long / 2 + 10, width - long / 2 - 10);
   let x = width + long / 2 + 40;
   let rings = false;
@@ -1498,18 +1510,7 @@ const drafts = [
   "It's Not Just a Zucchini. It's a Paradigm",
   '10 Lessons My Dogs Taught Me About Synergy',
 ];
-const about = [
-  (it: string) => `What ${it} Taught Me About Leadership`,
-  (it: string) => `${it} Is Dead. Long Live ${it}`,
-  (it: string) => `I Replaced My Team With ${it}. Here Is What Happened`,
-];
 let draft = 0;
-/** What it should be about, if that was part of the order. */
-const topicOf = (said: string) =>
-  said
-    .match(/\b(?:about|on|om)\s+(?:the |an? )?([\p{L}\p{N}' -]{2,28})/iu)?.[1]
-    .trim()
-    .replace(/(^|\s)\p{L}/gu, first => first.toUpperCase());
 /** Someone would like to help with the writing. */
 export async function ghostwrite(cue: Cue, tell?: Plan) {
   const { stage, scene } = cue;
@@ -1521,11 +1522,7 @@ export async function ghostwrite(cue: Cue, tell?: Plan) {
   }
   await scene.wait(0.6);
   const { left, bottom } = stage.boxOf(writing);
-  const topic = topicOf(cue.said);
-  const n = draft++;
-  const title = topic
-    ? about[n % about.length](topic)
-    : drafts[n % drafts.length].replace('350', String(cue.crew));
+  const title = drafts[draft++ % drafts.length].replace('350', String(cue.crew));
   const y = bottom + 40;
   const { width, right } = stage.page;
   const style = getComputedStyle(writing.querySelector('h3')!);
@@ -1614,27 +1611,6 @@ export async function ghostwrite(cue: Cue, tell?: Plan) {
   tell?.next();
 }
 
-async function sayThanks({ stage, scene, slot, lead }: Cue): Promise<Receipt> {
-  slot.plan(['take a moment']);
-  lead.pose = 'wave';
-  stage.say(lead, 'oh.', 1);
-  await scene.wait(1.2);
-  await scene.wait(stage.say(lead, "that's the nicest thing anyone typed today.", 2.6));
-  lead.pose = undefined;
-  return {
-    text: "You're welcome. Being nice to them makes no difference at all. Keep doing it.",
-    clean: true,
-  };
-}
-async function whoAreYou({ stage, scene, slot, lead, crew }: Cue): Promise<Receipt> {
-  slot.plan(['look inside']);
-  await scene.wait(stage.say(lead, "I'm Timm.", 1.4) + 0.2);
-  await scene.wait(stage.say(lead, 'a small one.', 1.6));
-  return {
-    text: `No AI in here, just ${crew} small men and a list of words they know. The big one does use a lot of them.`,
-    clean: true,
-  };
-}
 /** The room goes quiet. */
 async function addAi(cue: Cue): Promise<Receipt> {
   const { stage, scene, slot, lead } = cue;
@@ -1672,46 +1648,8 @@ async function ship({ stage, scene, slot, lead }: Cue): Promise<Receipt> {
       ? `Not on a ${day}. Everyone here has made that mistake once.`
       : 'Shipped. You have been testing in production all along.',
     clean: true,
+    undone: late,
   };
-}
-async function rest(cue: Cue): Promise<Receipt> {
-  const { stage, scene, slot, lead } = cue;
-  const plan = slot.plan(['put the kettle on', 'sit down']);
-  const line = linesInView(stage).toSorted(
-    (a, b) => Math.abs(a.y - lead.y) - Math.abs(b.y - lead.y)
-  )[0];
-  const team = await Promise.all(
-    [0, 1, 2, 3].map(async i => {
-      const timm = await enlist(cue, i * 5, line);
-      await stage.go(timm, clamp(line.left + 20 + i * 34, 12, line.right), line.y);
-      timm.pose = pick(['sit', 'gaze'] as const);
-      return timm;
-    })
-  );
-  plan.next();
-  await scene.wait(stage.say(team[1], 'this is my favourite order so far.', 2.6) + 2);
-  for (const timm of team) stage.leave(timm);
-  plan.next();
-  return { text: 'Five minutes, taken in nine seconds. You should have one too.', clean: true };
-}
-/** He has been told not to show this to anyone. */
-async function zoomOut({ stage, scene, slot, lead }: Cue): Promise<Receipt> {
-  const plan = slot.plan(['look over his shoulder', 'zoom out']);
-  await scene.wait(stage.say(lead, "I'm not supposed to show you this.", 1.8));
-  plan.next();
-  const charge = document.querySelector('.charge')!;
-  charge.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  await scene.wait(1.3);
-  document.querySelector<HTMLElement>('.door')!.click();
-  return { text: 'It goes further than you would think.', clean: true };
-}
-async function smaller({ stage, scene, slot, lead }: Cue): Promise<Receipt> {
-  slot.plan(['read it again']);
-  lead.pose = 'peer';
-  await scene.wait(stage.say(lead, 'smaller?', 1.5));
-  lead.pose = undefined;
-  await scene.wait(stage.say(lead, 'nobody has ever asked for that.', 2.2));
-  return { text: "They're framing it.", clean: true };
 }
 async function snow(cue: Cue): Promise<Receipt> {
   const { stage, scene, slot, lead } = cue;
@@ -1751,127 +1689,34 @@ async function snow(cue: Cue): Promise<Receipt> {
   return { text: 'Snow. It never settles, and neither do they.' };
 }
 
-export const refuse = /\b(manager|boss|in charge of|supervisor|ceo)\b/i;
-export const sorry = /\b(sorry|apolog\w*|forgive|unlad|beklager|please)\b/i;
-
-/** Some of them would only ever be found by asking. */
-export const orders: Order[] = [
-  {
-    chip: 'delete everything',
-    match: /\b(delete|remove|erase|clear|wipe|rm|burn|destroy|nothing)\b/i,
-    play: deleteAll,
-  },
-  {
-    chip: 'more dogs',
-    match: /\b(dogs?|indy|marley|pupp\w+|woof|hund\w*|bulldogs?)\b/i,
-    play: moreDogs,
-  },
-  {
-    chip: 'the short version',
-    match: /\b(tl;?dr|short\w*|summar\w*|brief\w*|compress|gist)\b/i,
-    play: shorten,
-  },
-  {
-    chip: 'make the logo bigger',
-    match: /\b(logo|bigger|larger|huge|big|enlarge)\b/i,
-    play: biggerLogo,
-  },
-  {
-    chip: 'knock everything over',
-    match: /\b(knock|mess\w*|break|smash|gravity|drop|chaos|shake|earthquake)\b/i,
-    play: knockOver,
-  },
-  {
-    chip: 'get everyone in here',
-    match:
-      /\b(every(one|body)|all of (you|them)|faster|scale|more (people|of you|timms?|help|hands)|swarm|army)\b/i,
-    play: everybody,
-  },
-  { chip: 'find the bug', match: /\b(bugs?|broken|fix|tests?|debug|error)\b/i, play: findBug },
-  { chip: 'make it pop', match: /\b(pop|wow|jazz\w*|exciting|sexy|pizz?azz?)\b/i, play: pop },
-  {
-    chip: 'turn it upside down',
-    match: /\b(upside|flip|turn (it|this|them)|rotate|australia)\b/i,
-    play: flip,
-  },
-  {
-    chip: 'write a blog post',
-    match: /\b(write|blog|post|article|content|linkedin|poem|haiku|essay|story|song)\b/i,
-    async play(cue) {
-      const plan = cue.slot.plan(['have an opinion', 'write it down', 'have it read']);
-      await ghostwrite(cue, plan);
-      const topic = topicOf(cue.said);
-      const other = cue.said.match(/\b(poem|haiku|essay|story|song)\b/i)?.[0].toLowerCase();
-      return {
-        text: other
-          ? `You asked for a ${other}. They wrote a blog post. It doesn't rhyme.`
-          : `Someone wrote a post${topic ? ` about ${topic.toLowerCase()}` : ''}. Someone else read it. You were spared.`,
-        clean: true,
-      };
-    },
-  },
-  {
-    chip: 'ring the zucchini',
-    match: /\b(zucchini|courgette|squash|phone|call|ring|vegetable)\b/i,
-    play: zucchini,
-  },
-  {
-    chip: 'turn the lights off',
-    match: /\b(dark|night|lights?|lamp|bright|switch)\b/i,
-    play: lights,
-  },
-  { chip: 'dance', match: /\b(danc\w+|party|celebrate|music|disco)\b/i, play: dance },
-  { chip: 'lead the way', match: /\b(lead\w*|follow|march|walk)\b/i, play: leadThem },
-  {
-    chip: 'pass it on',
-    match: /\b(communicat\w*|pass it|tell|telephone|whisper|say)\b/i,
-    play: passItOn,
-  },
-  {
-    chip: 'sketch it first',
-    match: /\b(sketch\w*|napkin|concept|idea|draw|wireframe|simpler|simple)\b/i,
-    play: napkin,
-  },
-  {
-    chip: 'move it one pixel',
-    match: /\b(pixels?|ux|design\w*|align\w*|cent(er|re)|nudge|move|left|right|spacing)\b/i,
-    play: nudge,
-  },
-  { chip: 'one small fix', match: /\b(small|front-?end|css|tweak|quick)\b/i, play: whack },
-  {
-    chip: 'touch production',
-    match: /\b(back-?end|prod\w*|server|database|sql|outage|down)\b/i,
-    play: outage,
-  },
-  {
-    chip: 'zoom out',
-    match: /\b(zoom|charge|in control|behind (this|all)|who runs)\b/i,
-    play: zoomOut,
-  },
-  { match: /\b(smaller|less|minimal\w*|tiny)\b/i, play: smaller },
-  { match: /\b(ship|deploy|release|launch|publish|live)\b/i, play: ship },
-  { match: /\b(coffee|tea|break|rest|sleep|lunch|pause|nap|relax)\b/i, play: rest },
-  { match: /\b(snow|christmas|xmas|jul|santa|winter|holiday\w*)\b/i, play: snow },
-  {
-    match:
-      /\b(thanks?|thank you|takk|nice|great|good job|love (it|this|you)|well done|awesome|cool)\b/i,
-    play: sayThanks,
-  },
-  { match: /\b(who|what) (are|is) (you|they|this)\b|\bare you\b|\breal\b/i, play: whoAreYou },
-  { match: /\b(ai|a\.i\.|agents?|gpt|claude|llm|robots?|copilot|vibe\w*)\b/i, play: addAi },
-];
-
-/** Which play it is. A colour wins, since that is the only thing they are really good at. */
-export function find(said: string): Order | undefined {
-  // Longer ideas first, where one word means two things.
-  if (/\b(coffee|lunch|tea) break|take a break\b/i.test(said))
-    return orders.find(({ play }) => play === rest);
-  if (/\bsmaller\b/i.test(said)) return orders.find(({ play }) => play === smaller);
-  const asked = orders.find(({ chip }) => chip === said);
-  if (asked) return asked;
-  // The sky may be blue without anybody having to paint.
-  if (/^(why|when|where|how (?!about)|hvorfor|hvordan|når|hvor)\b/i.test(said)) return;
-  const color = colorIn(said);
-  if (color) return { match: /./, play: cue => paint(cue, color) };
-  return orders.find(({ match }) => match.test(said));
+async function blog(cue: Cue): Promise<Receipt> {
+  await ghostwrite(cue, cue.slot.plan(['have an opinion', 'write it down', 'have it read']));
+  return { text: 'Someone wrote a post. Someone else read it. You were spared.', clean: true };
 }
+
+/** By the names they have in src/data/todo. */
+export const plays = {
+  pink,
+  delete: deleteAll,
+  dogs: moreDogs,
+  shorter: shorten,
+  logo: biggerLogo,
+  pop,
+  bug: findBug,
+  ai: addAi,
+  everyone: everybody,
+  ship,
+  knock: knockOver,
+  lights,
+  flip,
+  blog,
+  zucchini,
+  snow,
+  dance,
+} satisfies Record<string, Play>;
+
+/** One for each skill, in the order they are on the page. */
+export const skills: Play[] = [leadThem, passItOn, napkin, nudge, whack, outage];
+
+/** They take words off the page, and there is one of each. */
+export const carriers = new Set<Play>([deleteAll, shorten, knockOver, flip, pop, napkin]);

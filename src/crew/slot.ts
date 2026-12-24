@@ -1,9 +1,13 @@
-/** The few lines under the box: what to ask for, how it is going, and what it cost. */
+/** The line under the list: how it is going, and how it went. */
 
 export interface Plan {
   /** On to the next step, or to a new text for the one they are at. */
   next(): void;
   say(text: string): void;
+}
+export interface Press {
+  text: string;
+  then: () => void;
 }
 export interface Receipt {
   text: string;
@@ -12,91 +16,84 @@ export interface Receipt {
   clean?: boolean;
   /** It goes on until there is something else to do. */
   passing?: boolean;
+  /** They didn't do it, so it is still to do. */
+  undone?: boolean;
+  /** What to do about it, when that isn't putting it back. */
+  press?: Press;
+  /** What comes of it once it is off the list. They may not be here to see it. */
+  after?: () => void;
 }
 
 export type Slot = ReturnType<typeof makeSlot>;
 
-export function makeSlot(box: HTMLElement, field: HTMLElement, ask: (text: string) => void) {
+/** `home` is where someone with a keyboard goes when the button they were on is gone. */
+export function makeSlot(box: HTMLElement, home: () => HTMLElement) {
   const make = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className = '') => {
     const el = document.createElement(tag);
     el.textContent = text;
     if (className) el.className = className;
     return el;
   };
-  const press = (text: string, then: () => void) => {
-    const button = make('button', text);
-    button.type = 'button';
-    button.addEventListener('click', then);
-    return button;
+  const button = ({ text, then }: Press) => {
+    const el = make('button', text);
+    el.type = 'button';
+    el.addEventListener('click', then);
+    return el;
   };
   /** Said out loud once, not every time a number moves. */
   const spoken = make('p', '', 'spoken');
   spoken.role = 'status';
   const shown = make('div', '', 'shown');
   box.replaceChildren(shown, spoken);
-  let reply: ((said: string) => boolean) | undefined;
 
   function show(...what: HTMLElement[]) {
-    // Pressed with the keyboard, the button that is about to go is where someone is.
     const isHere = shown.querySelector(':focus-visible');
     shown.replaceChildren(...what);
-    reply = undefined;
-    if (isHere) field.focus({ preventScroll: true });
+    if (isHere) home().focus({ preventScroll: true });
   }
 
   return {
-    offer(orders: string[], news = '') {
-      show(make('span', 'Try'), ...orders.map(order => press(order, () => ask(order))));
-      spoken.textContent = news;
+    /** Nothing going on. The first time nobody needs to hear it, it was there already. */
+    rest(text: string, isNews = true) {
+      show(make('p', text));
+      spoken.textContent = isNews ? text : '';
     },
 
+    /** Only the step they are at. The list above is list enough. */
     plan(steps: string[]): Plan {
-      const list = make('ol');
-      const items = steps.map(step => make('li', step));
-      list.append(...items);
-      show(list);
+      const line = make('p', steps[0], 'step');
+      show(line);
       spoken.textContent = 'Working on it.';
       let at = 0;
-      items[0].dataset.is = 'now';
       return {
         next() {
-          if (items[at]) items[at].dataset.is = 'done';
-          at++;
-          if (items[at]) items[at].dataset.is = 'now';
+          at = Math.min(at + 1, steps.length - 1);
+          line.textContent = steps[at];
         },
         say(text) {
-          if (items[at]) items[at].textContent = text;
+          line.textContent = text;
         },
       };
     },
 
-    /** The first answer is the yes, and the last one is the no. */
     question(text: string, answers: string[]) {
       spoken.textContent = text;
-      return new Promise<string>(then => {
-        show(make('span', text), ...answers.map(answer => press(answer, () => then(answer))));
-        reply = said => {
-          const isYes = /^(y|yes|yeah|yep|ja|ok|okay|sure|do it|go)\b/i.test(said);
-          const isNo = /^(n|no|nope|nei|don'?t|wait|never)\b/i.test(said);
-          if (isYes || isNo) then(isYes ? answers[0] : answers.at(-1)!);
-          return isYes || isNo;
-        };
-      });
+      return new Promise<string>(then =>
+        show(
+          make('p', text),
+          ...answers.map(answer => button({ text: answer, then: () => then(answer) }))
+        )
+      );
     },
-    /** Some would rather type it. */
-    answer: (said: string) => !!reply?.(said),
 
-    receipt({ text, link, clean }: Receipt, undo: () => void, more: string[]) {
+    receipt({ text, link }: Receipt, presses: Press[]) {
       const line = make('p', `${text} `);
       if (link) {
         const a = make('a', link.text);
         a.href = link.href;
         line.append(a);
       }
-      const row = make('div');
-      if (!clean) row.append(press('put it back', undo));
-      row.append(...more.map(order => press(order, () => ask(order))));
-      show(line, row);
+      show(line, ...presses.map(button));
       spoken.textContent = text;
     },
 

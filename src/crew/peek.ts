@@ -10,4 +10,4 @@ export const peek: {
 } = {};
 
 /** What on the page they keep their hands off: what they write themselves, and what is no text. */
-export const NOT_THEIRS = '.ask, .tally, button, figure, [hidden], details';
+export const NOT_THEIRS = '.todo, .tally, button, figure, [hidden], details';

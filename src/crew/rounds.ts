@@ -145,7 +145,7 @@ async function wakeUp(cue: Round) {
   lead.pose = 'wave';
   await wait(cue, 'psst.', 1.1);
   lead.pose = undefined;
-  await wait(cue, 'anything you want changed?', 2.6);
+  await wait(cue, 'tick one. somebody will do it.', 2.6);
   lead.pose = 'sit';
   await scene.wait(9);
   stage.say(lead, "I'm not busy.", 1.8);
@@ -202,10 +202,10 @@ async function review(cue: Round) {
   await scene.wait(stage.say(wig, 'anything to report?', 1.6));
   const { orders } = tally;
   if (!orders) {
-    await wait(cue, 'nobody has asked us for anything.', 2.2);
+    await wait(cue, 'nobody has ticked anything.', 2.2);
     await scene.wait(stage.say(wig, 'then nothing got worse.', 2));
   } else {
-    await wait(cue, orders === 1 ? 'one order.' : `${orders} orders.`, 1.4);
+    await wait(cue, orders === 1 ? 'one thing.' : `${orders} things.`, 1.4);
     await scene.wait(stage.say(wig, 'better or worse?', 1.5));
     await wait(cue, '…different.', 1.6);
   }

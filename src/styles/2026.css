@@ -352,91 +352,102 @@ html[data-era='2026'] {
   }
 
   /* The box that takes orders, and the few lines under it that say how it goes. */
-  .ask {
+  /* A list to tick. Each line is as wide as a thumb needs it to be. */
+  .todo {
+    position: relative;
     margin-top: 1.75rem;
-  }
-  .ask label {
-    display: block;
-    width: fit-content;
-    margin-bottom: 0.5rem;
     color: var(--ink);
+  }
+  .todo fieldset {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
+    column-gap: 1rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .todo fieldset[hidden] {
+    display: none;
+  }
+  .todo legend {
+    margin-bottom: 0.375rem;
+    padding: 0;
     font-weight: 600;
   }
-  .ask > div:not(.slot) {
+  .todo label {
     display: flex;
-    max-width: 30rem;
-    border-radius: var(--round);
-    box-shadow: inset 0 0 0 1.5px var(--ink);
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.25rem;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
-  .ask > div:has(input:focus-visible) {
+  .todo input {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    border: 1.5px solid var(--ink);
+    border-radius: 0.3125rem;
+    appearance: none;
+    cursor: inherit;
+  }
+  .todo input:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 3px;
   }
-  .ask input {
-    flex: 1;
-    min-width: 0;
-    height: 2.75rem;
-    padding: 0 0.875rem;
-    border: 0;
-    outline: 0;
-    background: none;
-    color: var(--ink);
-    /* Any smaller and an iPhone zooms in on it. */
-    font: inherit;
-    font-size: max(1rem, 16px);
-  }
-  .ask > div > button {
-    margin: 0.25rem;
-    padding: 0 1rem;
-    border: 0;
-    border-radius: calc(var(--round) - 0.25rem);
+  .todo input:checked {
     background: var(--ink);
-    color: var(--ground);
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
   }
-  /* It is always this tall, so the page stands still while they work on it. */
-  .slot {
-    min-height: 3.75rem;
-    margin-top: 0.625rem;
+  .todo input:checked::before {
+    width: 0.375rem;
+    height: 0.6875rem;
+    margin-top: -0.1875rem;
+    border: solid var(--ground);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    content: '';
+  }
+  .todo input:checked + span {
+    color: var(--quiet);
+    text-decoration: line-through;
+  }
+  /* Asked for, and not done yet. */
+  .todo [data-is] input {
+    background: none;
+  }
+  .todo [data-is] input:checked::before {
+    width: 0.625rem;
+    height: 0.625rem;
+    margin: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--quiet);
+    rotate: none;
+  }
+  .todo [data-is='now'] input:checked::before {
+    background: var(--mark);
+    animation: at-work 0.9s ease-in-out infinite alternate;
+  }
+  .todo [data-is] input:checked + span {
+    color: inherit;
+    text-decoration: none;
+  }
+  .turn {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
     color: var(--quiet);
     font-size: var(--small);
+    font-variant-numeric: tabular-nums;
   }
-  @media (max-width: 43rem) {
-    .slot {
-      min-height: 6.75rem;
-    }
+  .turn button {
+    margin-left: 0.5rem;
   }
-  /* The photos are being carried out through the side, and the page must not follow. */
-  &[data-bare],
-  &[data-bare] body {
-    overflow-x: clip;
-  }
-  @media (scripting: none) {
-    .ask {
-      display: none;
-    }
-  }
-  .slot :is(.shown, .shown > div, ol) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.125rem 1rem;
-  }
-  .slot ol {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .slot p {
-    flex-basis: 100%;
-    color: var(--ink);
-  }
-  .slot .spoken {
-    flex-basis: auto;
-  }
-  .slot button {
+  :is(.turn, .slot) button {
     padding: 0.25rem 0;
     border: 0;
     background: none;
@@ -447,27 +458,63 @@ html[data-era='2026'] {
     text-underline-offset: 0.22em;
     cursor: pointer;
   }
-  .slot button:hover {
+  :is(.turn, .slot) button:hover {
     text-decoration-color: currentColor;
   }
-  .slot li {
+  /* It is always this tall, so the page stands still while they work on it. */
+  .slot {
+    min-height: 3.875rem;
+    margin-top: 0.375rem;
+    color: var(--quiet);
+    font-size: var(--small);
+  }
+  .slot .shown {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 1rem;
+  }
+  .slot p {
+    flex-basis: 100%;
+    margin: 0;
     padding-block: 0.25rem;
+  }
+  .slot .step {
+    color: var(--ink);
     font-variant-numeric: tabular-nums;
   }
-  .slot li::before {
-    content: '○ ' / '';
+  .slot .spoken {
+    padding: 0;
   }
-  .slot li[data-is='now'] {
-    color: var(--ink);
+  @media (max-width: 43rem), (pointer: coarse) {
+    .todo label {
+      min-height: 2.75rem;
+    }
+    :is(.turn, .slot) button {
+      padding-block: 0.625rem;
+    }
+    .turn button {
+      margin-block: -0.625rem;
+    }
+    .slot {
+      min-height: 4.625rem;
+    }
   }
-  .slot li[data-is='now']::before {
-    content: '● ' / '';
-    color: var(--mark);
+  @media (max-width: 43rem) {
+    .slot {
+      min-height: 6rem;
+    }
   }
-  .slot li[data-is='done']::before {
-    content: '✓ ' / '';
+  @media (scripting: none) {
+    .todo {
+      display: none;
+    }
   }
-
+  /* The photos are being carried out through the side, and the page must not follow. */
+  &[data-bare],
+  &[data-bare] body {
+    overflow-x: clip;
+  }
   /* The crew, on a sheet of glass over the page and under the time strip. */
   .crew {
     position: absolute;
@@ -926,6 +973,11 @@ html[data-era='2026'] {
   30%,
   60% {
     rotate: -8deg;
+  }
+}
+@keyframes at-work {
+  from {
+    scale: 0.6;
   }
 }
 @keyframes appears {

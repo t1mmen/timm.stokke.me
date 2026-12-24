@@ -516,7 +516,11 @@ export function makeStage(signal: AbortSignal, lost: () => void) {
   const signs = new Set<() => { x: number; y: number; w: number; h: number }>();
   /** What is there to read apart from the words they may carry. */
   const print = () =>
-    [...document.querySelectorAll('.ask label, .ask .shown > *, .tally, .photos figcaption')]
+    [
+      ...document.querySelectorAll(
+        '.todo :is(legend, label), .turn, .todo .shown > *, .tally, .photos figcaption'
+      ),
+    ]
       .filter(el => el.checkVisibility({ opacityProperty: true }))
       .map(boxOf);
   /** Over his head, or next to it if that leaves more of the page to read. */
@@ -625,6 +629,7 @@ export function makeStage(signal: AbortSignal, lost: () => void) {
   // ── The loop ─────────────────────────────────────────────────────────────
 
   let last = performance.now();
+  let pace = 1;
   let frame = 0;
   let drawn = 0;
   function tick(now: number) {
@@ -640,7 +645,7 @@ export function makeStage(signal: AbortSignal, lost: () => void) {
       view.top < canvasTop + (canvasTop ? SPARE * 0.4 : 0) ||
       view.top + innerHeight > canvasTop + canvasTall - SPARE * 0.4;
     if (!busy && !drifts && now - drawn < 200) return;
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = Math.min(0.05, ((now - last) / 1000) * pace);
     last = drawn = now;
     clock += dt;
     if (drifts && from !== canvasTop) {
@@ -861,6 +866,8 @@ export function makeStage(signal: AbortSignal, lost: () => void) {
     relight,
     recheck,
     halt,
+    /** There is more to do after this. */
+    hurry: (isOn: boolean) => (pace = isOn ? 3 : 1),
     signs,
     boxOf,
     /** Everything on the page is this colour now, so the picture of the page may be too. */

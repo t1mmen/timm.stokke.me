@@ -6,7 +6,7 @@ const root = document.documentElement;
 const ERA = '2026' satisfies EraId;
 /** The page shows one of them by itself on a first visit, and that is no visit. */
 const STAY = 5000;
-const form = document.querySelector<HTMLFormElement>('.ask')!;
+const form = document.querySelector<HTMLFormElement>('.todo')!;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 /** They move words by asking the browser to hide them, which it has to be able to. */
 const able = 'highlights' in CSS && 'checkVisibility' in root;
@@ -17,8 +17,8 @@ let from: string | undefined;
 let left = 0;
 let allowed = !calm.matches;
 
-/** Asked for before anyone was up to hear it. */
-let order: string | undefined;
+/** Ticked before anyone was up to see it. */
+let waiting: HTMLInputElement[] = [];
 let isUp = false;
 
 async function wake() {
@@ -29,18 +29,18 @@ async function wake() {
   if (!crew) {
     rest();
     // Nobody has to know, unless they are waiting for something.
-    if (order) tell("They didn't turn up. It may be the connection. ", 'Try again');
+    if (waiting.length) tell("They didn't turn up. It may be the connection. ", 'Try again');
     return;
   }
   const { start, onReturn } = crew;
-  onReturn(said => {
+  onReturn(boxes => {
     rest();
-    order = said;
+    waiting = boxes;
     wake();
   });
   isUp = true;
-  start(signal, order, from);
-  order = from = undefined;
+  start(signal, waiting.splice(0), from);
+  from = undefined;
 }
 function rest() {
   shift?.abort();
@@ -48,7 +48,7 @@ function rest() {
   isUp = false;
 }
 
-/** Under the box, for as long as there is nobody else to say it. */
+/** Under the list, for as long as there is nobody else to say it. */
 function tell(text: string, press: string) {
   const line = document.createElement('p');
   line.role = 'status';
@@ -65,11 +65,25 @@ function tell(text: string, press: string) {
 }
 
 form.hidden = !able;
-// Asked before they are up, or by someone who would rather that nothing moved.
-form.addEventListener('submit', event => {
-  event.preventDefault();
+const lists = [...form.querySelectorAll('fieldset')];
+const [count, name] = form.querySelectorAll('.turn span span');
+form.querySelector('.turn button')!.addEventListener('click', () => {
+  const at = (lists.findIndex(list => !list.hidden) + 1) % lists.length;
+  lists.forEach((list, i) => (list.hidden = i !== at));
+  count.textContent = `${at + 1} of ${lists.length}`;
+  name.textContent = lists[at].querySelector('legend')!.textContent;
+});
+
+form.addEventListener('submit', event => event.preventDefault());
+form.addEventListener('change', event => {
   if (isUp) return;
-  order = form.querySelector('input')!.value.trim();
+  // Ticked before they are up, or by someone who would rather that nothing moved.
+  const box = event.target as HTMLInputElement;
+  waiting = waiting.filter(other => other !== box);
+  if (box.checked) {
+    waiting.push(box);
+    box.closest('label')!.dataset.is = 'next';
+  } else box.closest('label')!.removeAttribute('data-is');
   if (allowed) return void wake();
   tell('It takes a lot of running about, and your device asks for less motion. ', 'Do it anyway');
 });

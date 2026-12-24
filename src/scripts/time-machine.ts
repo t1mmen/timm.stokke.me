@@ -565,7 +565,9 @@ addEventListener('pointerdown', event => {
     if (swipe?.older === undefined) swipe = undefined;
     return;
   }
-  if (grip || ride || trip || !canCut() || !el.closest('.page')) return;
+  // Not every page is as wide as the screen. Next to it there is only the body.
+  const isOnPage = el === root || el === document.body || el.closest('.page');
+  if (grip || ride || trip || !canCut() || !isOnPage) return;
   if (event.clientX < EDGE || event.clientX > innerWidth - EDGE || scrollsSideways(el)) return;
   swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp };
 });
@@ -665,6 +667,7 @@ let known = false;
 /** Whatever cancels the nudge also puts the page back, so it can never stay half open. */
 export function stopTeasing() {
   clearTimeout(teasing);
+  teasing = 0;
   if (tugged) {
     tugged = false;
     glide(last, 380);
@@ -683,6 +686,7 @@ export function stopTeasing() {
  */
 function leaveDemo() {
   clearTimeout(teasing);
+  teasing = 0;
   tugged = false;
   ride = undefined;
   arrive(last);
@@ -694,6 +698,12 @@ function scrolledPast() {
   stopTeasing();
   hush(0);
 }
+/** Someone with something to do on this page doesn't want it pulled away from under them. */
+addEventListener('click', event => {
+  if (!teasing || !(event.target as Element).closest('.page')) return;
+  stopTeasing();
+  hush(3500);
+});
 /** The year the page opens onto by itself. */
 const SHOWN = '2001' satisfies EraId;
 /** Once, say what the marker does, then show it: the page opens onto that year and closes again. */
@@ -724,7 +734,10 @@ function tease() {
         tugged = false;
         glide(last, 900);
         say(hint);
-        teasing = window.setTimeout(() => hush(3500), 1500);
+        teasing = window.setTimeout(() => {
+          teasing = 0;
+          hush(3500);
+        }, 1500);
       }, 2100);
     }, 2200);
   }, 1000);

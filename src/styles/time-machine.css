@@ -77,8 +77,8 @@ body {
 html:not([data-era='2026']) .hail {
   display: none !important;
 }
-/* Only this year's page takes orders. */
-html:not([data-era='2026']) .ask {
+/* Only this year's page has a list of things to do. */
+html:not([data-era='2026']) .todo {
   display: none !important;
 }
 /* The way in to 2026, and that is where it stays. The other years have theirs in the header. */

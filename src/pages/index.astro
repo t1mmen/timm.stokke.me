@@ -4,10 +4,13 @@ import type { ImageMetadata } from 'astro';
 import Charge from '../components/Charge.astro';
 import Posts from '../components/Posts.astro';
 import Base from '../layouts/Base.astro';
+import { how, todo } from '../data/todo';
 import { on, plot, yearTotals } from '../lib/axis';
 import { longDate } from '../lib/dates';
 
 const thisYear = new Date().getFullYear();
+/** One for each day something got made this year. */
+const hands = yearTotals.at(-1)!.days;
 
 const modern = import.meta.glob<ImageMetadata>('../assets/photos/*.jpg', {
   eager: true,
@@ -125,14 +128,29 @@ const skills = [
       </a>
       , the time tracker for people that hate and/or suck at time tracking.
     </p>
-    {/* This year's page takes orders. See src/crew. */}
-    <form class="ask" data-hands={yearTotals.at(-1)!.days}>
-      <label for="ask">Something you'd like changed on this page?</label>
-      <div>
-        <input id="ask" type="text" autocomplete="off" enterkeyhint="go" maxlength="120" />
-        <button>Go</button>
+    {/* This year's page has a to-do list, and somebody to do it. See src/crew. */}
+    <form class="todo" data-hands={hands}>
+      <p class="turn">
+        <span aria-live="polite">
+          <span>1 of {todo.length}</span>
+          <span class="spoken" />
+        </span>
+        <button type="button">next list</button>
+      </p>
+      {todo.map(({ name, things }, i) => (
+        <fieldset hidden={i > 0}>
+          <legend>{name}</legend>
+          {Object.entries(things).map(([thing, text]) => (
+            <label>
+              <input type="checkbox" value={thing} autocomplete="off" />
+              <span>{text}</span>
+            </label>
+          ))}
+        </fieldset>
+      ))}
+      <div class="slot">
+        <p>{how(hands)}</p>
       </div>
-      <div class="slot" />
     </form>
   </section>
 
