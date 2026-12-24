@@ -4,7 +4,8 @@ import { eras } from '../data/eras';
 const { days, firstYear, updated } = line;
 const MOST = 31;
 const WIDTH = 1000;
-const lastYear = firstYear + days.length / 12;
+/** Where the counted months end, which is rarely at the end of a year. */
+const end = firstYear + days.length / 12;
 
 /** Room before the first era, for the years when there was no site yet. */
 const LEAD = 0.06;
@@ -29,7 +30,7 @@ export const knots: [number, number][] = [
       yearOf(date),
       LEAD + (i * (1 - LEAD)) / (eras.length - 1),
     ]),
-  [lastYear, 1],
+  [end, 1],
 ];
 
 const place = (year: number) => {
@@ -49,18 +50,25 @@ export const on = (date: Date | string) => `--at:${at(date).toFixed(4)}`;
 
 export const stops = eras.map((era, i) => ({ ...era, at: knots[i + 1][1] }));
 
+const allYears = Array.from({ length: Math.ceil(end - firstYear) }, (_, i) => firstYear + i);
+
 /** The years that have room for a label, on a wide screen. */
-export const years = Array.from({ length: lastYear - firstYear }, (_, i) => firstYear + i)
+export const years = allYears
   .map(year => ({ year, at: place(year) }))
   .reduce<{ year: number; at: number }[]>((shown, next) => {
     if (!shown.length || next.at - shown.at(-1)!.at > 0.021) shown.push(next);
     return shown;
   }, []);
 
-export const yearTotals = Array.from({ length: lastYear - firstYear }, (_, i) => ({
-  year: firstYear + i,
-  days: days.slice(i * 12, i * 12 + 12).reduce((a, b) => a + b, 0),
+const sum = (months: number[]) => months.reduce((a, b) => a + b, 0);
+
+export const yearTotals = allYears.map((year, i) => ({
+  year,
+  days: sum(days.slice(i * 12, i * 12 + 12)),
 }));
+
+/** The last twelve months, so it doesn't start over every January. */
+export const daysInPastYear = sum(days.slice(-12));
 
 const x = (year: number) => Number((place(year) * WIDTH).toFixed(1));
 const points = days.map((n, i) => `${x(firstYear + (i + 0.5) / 12)} ${MOST - n}`).join('L');

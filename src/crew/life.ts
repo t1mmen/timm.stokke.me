@@ -255,8 +255,7 @@ async function wearing(cue: Cue) {
   await scene.wait(0.5);
   lead.pose = 'sit';
   await say(cue, lead, 'how does he do this?', 1.8);
-  const years = new Date().getFullYear() - 2016;
-  await say(cue, sides[1], `${years} years. every day.`, 1.9);
+  await say(cue, sides[1], `${el.dataset.years} years. every day.`, 1.9);
   await say(cue, lead, 'respect.', 1.3);
 }
 
@@ -340,7 +339,7 @@ async function things(cue: Cue) {
   second.facing = -1;
   await say(cue, second, 'or two.', 1.3);
   await say(cue, lead, "what's in them?", 1.4);
-  await say(cue, first, `${new Date().getFullYear() - 2001} years.`, 1.6);
+  await say(cue, first, `${el.dataset.years} years.`, 1.6);
   first.bears = '🗃️';
   await scene.wait(0.5);
   await say(cue, lead, 'careful with that.', 1.6);

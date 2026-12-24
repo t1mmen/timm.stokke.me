@@ -4,12 +4,12 @@ import type { ImageMetadata } from 'astro';
 import Charge from '../components/Charge.astro';
 import Posts from '../components/Posts.astro';
 import Base from '../layouts/Base.astro';
-import { on, plot, yearTotals } from '../lib/axis';
+import { daysInPastYear, on, plot, yearTotals } from '../lib/axis';
 import { longDate } from '../lib/dates';
 
 const thisYear = new Date().getFullYear();
-/** How many small versions of me there are: one for each day something got made this year. */
-const hands = yearTotals.at(-1)!.days;
+const yearsAtTimely = thisYear - 2016;
+const yearsInBusiness = thisYear - 2001;
 
 const modern = import.meta.glob<ImageMetadata>('../assets/photos/*.jpg', {
   eager: true,
@@ -135,8 +135,8 @@ const skills = [
       devices <span data-act="since">since 1997</span>.
     </p>
     <p class="work">
-      For the past {thisYear - 2016} years, I've been wearing{' '}
-      <span data-act="hats">a multitude of hats</span> at{' '}
+      For the past {yearsAtTimely} years, I've been wearing{' '}
+      <span data-act="hats" data-years={yearsAtTimely}>a multitude of hats</span> at{' '}
       <a href="https://www.timelyapp.com">
         <img src="/images/timely.svg" alt="" width="8" height="12" />
         Timely
@@ -172,8 +172,9 @@ const skills = [
   <section class="skills">
     <h2>I know some things</h2>
     <p class="intro-line">
-      I've spent {thisYear - 2001}+ years in the business, and{' '}
-      <span data-act="things">picked up a thing or two</span> along the way...
+      I've spent {yearsInBusiness}+ years in the business, and{' '}
+      <span data-act="things" data-years={yearsInBusiness}>picked up a thing or two</span> along
+      the way...
     </p>
     <ul>
       {skills.map(([emoji, name, text, act]) => (
@@ -246,7 +247,7 @@ const skills = [
   </section>
 
   {/* The way in on this year's page. The others have a line of their own, up where the menu is. */}
-  <Charge hands={hands} />
+  <Charge hands={daysInPastYear} />
 
   <section class="about-line">
     <h2 data-act="line-up">About that line</h2>
@@ -273,7 +274,7 @@ const skills = [
           ))}
         </tbody>
       </table>
-      <p>Counted on {longDate(new Date(plot.updated))}.</p>
+      <p>Counted on {longDate(new Date(plot.updated))}, up to the last whole month.</p>
     </details>
   </section>
 </Base>

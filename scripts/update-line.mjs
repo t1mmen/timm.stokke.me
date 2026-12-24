@@ -1,4 +1,5 @@
 // Rebuilds src/data/line.json: how many days each month left a public trace.
+// It stops at the last whole month. A month that has only begun would look like I quit.
 // Run with `yarn line`.
 import { writeFile } from 'node:fs/promises';
 
@@ -50,7 +51,8 @@ async function githubDays(year) {
   return cells.filter(([, , id]) => active.has(id)).map(([, date]) => date);
 }
 
-const thisYear = new Date().getUTCFullYear();
+const today = new Date();
+const thisYear = today.getUTCFullYear();
 const years = Array.from(
   { length: thisYear - FIRST_GITHUB_YEAR + 1 },
   (_, i) => FIRST_GITHUB_YEAR + i
@@ -61,12 +63,13 @@ for (const date of (await Promise.all(years.map(githubDays))).flat()) {
   counts[month] = (counts[month] ?? 0) + 1;
 }
 
-const days = [];
-for (let year = FIRST_YEAR; year <= thisYear; year++)
-  for (let month = 1; month <= 12; month++)
-    days.push(counts[`${year}-${String(month).padStart(2, '0')}`] ?? 0);
+const months = (thisYear - FIRST_YEAR) * 12 + today.getUTCMonth();
+const days = Array.from({ length: months }, (_, i) => {
+  const month = new Date(Date.UTC(FIRST_YEAR, i)).toISOString().slice(0, 7);
+  return counts[month] ?? 0;
+});
 
-const updated = new Date().toISOString().slice(0, 10);
+const updated = today.toISOString().slice(0, 10);
 const file = new URL('../src/data/line.json', import.meta.url);
 await writeFile(file, JSON.stringify({ updated, firstYear: FIRST_YEAR, days }) + '\n');
 console.log(`${days.length} months, ${days.reduce((a, b) => a + b, 0)} active days`);

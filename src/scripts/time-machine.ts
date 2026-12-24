@@ -399,7 +399,8 @@ function yearAt(p: number) {
   const [y1, x1] = knots[i];
   return mix(y0, y1, clamp((p - x0) / (x1 - x0)));
 }
-const lastYear = knots.at(-1)![0];
+/** The line can end in the middle of a year, and that is the last one. */
+const lastYear = Math.ceil(knots.at(-1)![0]) - 1;
 const firstYear = knots[0][0];
 
 function monthAt(p: number) {
@@ -446,9 +447,7 @@ function pullTo(p: number) {
   put(p);
   wish = wishAt(position);
   say(
-    'rest' in wish
-      ? caption(wish.rest)
-      : String(Math.min(lastYear - 1, Math.floor(yearAt(position))))
+    'rest' in wish ? caption(wish.rest) : String(Math.min(lastYear, Math.floor(yearAt(position))))
   );
   run();
 }

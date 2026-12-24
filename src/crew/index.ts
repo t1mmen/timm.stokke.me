@@ -296,7 +296,7 @@ export function start(signal: AbortSignal, from?: string) {
     const { acts: many } = tally;
     const text = many
       ? `So far they've acted out ${many === 1 ? 'one thing' : `${many} things`} about me, and got ${many === 1 ? 'it' : 'all of them'} wrong. It took them ${span.filter(Boolean).join(' ')}, all of them added up.`
-      : `There are ${crew} of them, one for every day I made something this year. They've read this page, and they're 97% sure they know me.`;
+      : `There are ${crew} of them, one for every day I made something in the past year. They've read this page, and they're 97% sure they know me.`;
     if (bill.textContent !== text) bill.textContent = text;
   }
   clockIn();
