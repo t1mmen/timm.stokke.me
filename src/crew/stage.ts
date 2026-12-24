@@ -191,6 +191,8 @@ export function makeStage(signal: AbortSignal, changed: (isOther: boolean) => vo
   }
 
   function scene(): Scene {
+    // The page may have jumped since the last frame, and it starts from here.
+    look();
     const self: Scene = {
       alive: true,
       wait: seconds =>
