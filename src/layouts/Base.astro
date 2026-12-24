@@ -1,5 +1,5 @@
 ---
-import { Font } from 'astro:assets';
+import { Font, fontData } from 'astro:assets';
 import Analytics from '@vercel/analytics/astro';
 import TimeStrip from '../components/TimeStrip.astro';
 import Word from '../components/Word.astro';
@@ -42,6 +42,7 @@ const here = (path: string) =>
       ? 'true'
       : undefined;
 const ids = eras.map(era => era.id);
+const font = fontData['--font-now'][0].src[0].url;
 ---
 
 <!doctype html>
@@ -49,16 +50,8 @@ const ids = eras.map(era => era.id);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {eras.map(({ id }) => (
-      <link
-        rel="stylesheet"
-        href={sheets[`../styles/${id}.css`]}
-        data-skin={id}
-        media={id === NOW ? 'all' : 'not all'}
-      />
-    ))}
-    {/* Pick the era before anything paints. The other stylesheets load without holding it up. */}
-    <script is:inline define:vars={{ ids }}>
+    {/* Pick the era before anything paints, and before the stylesheets, which would hold it up. */}
+    <script is:inline define:vars={{ ids, font, NOW }}>
       (() => {
         let era = new URLSearchParams(location.search).get('era');
         // Links within the site stay in the same year. Going back, or typing the address, doesn't.
@@ -67,10 +60,26 @@ const ids = eras.map(era => era.id);
           try {
             era ??= sessionStorage.getItem('era');
           } catch {}
-        if (!ids.includes(era)) return;
-        document.documentElement.dataset.era = era;
-        document.querySelector(`[data-skin="${era}"]`).media = 'all';
+        if (ids.includes(era)) document.documentElement.dataset.era = era;
+        // The other years don't use this one, so they shouldn't have to wait for it.
+        if (document.documentElement.dataset.era !== NOW) return;
+        const preload = document.createElement('link');
+        Object.assign(preload, { rel: 'preload', as: 'font', type: 'font/woff2', href: font });
+        preload.crossOrigin = '';
+        document.head.append(preload);
       })();
+    </script>
+    {/* The years that aren't showing load without holding up the page. */}
+    {eras.map(({ id }) => (
+      <link
+        rel="stylesheet"
+        href={sheets[`../styles/${id}.css`]}
+        data-skin={id}
+        media={id === NOW ? 'all' : 'not all'}
+      />
+    ))}
+    <script is:inline>
+      document.querySelector(`[data-skin="${document.documentElement.dataset.era}"]`).media = 'all';
     </script>
     <title>{title ? `${title} | Timm Stokke` : 'Timm Stokke'}</title>
     <meta name="description" content={description} />
@@ -88,7 +97,7 @@ const ids = eras.map(era => era.id);
     <meta property="og:image" content={new URL(image, Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <Font cssVariable="--font-now" preload />
+    <Font cssVariable="--font-now" />
     <Font cssVariable="--font-2001" />
     <Font cssVariable="--font-2015" />
     <Font cssVariable="--font-2023" />
