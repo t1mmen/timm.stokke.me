@@ -36,6 +36,9 @@ function sharpen(picture: HTMLImageElement) {
   );
 }
 
+const follows = (a: Node, b: Node) =>
+  !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
 /** From where it was to where it is. */
 function glide(el: Element, was: DOMRect, delay: number) {
   const is = el.getBoundingClientRect();
@@ -65,10 +68,15 @@ function hang() {
   const tiles = [...wall.children] as HTMLElement[];
   const pictures = tiles.map(tile => tile.querySelector('img')!);
   const captions = tiles.map(tile => tile.querySelector('figcaption')!);
-  const below: Element[] = [...captions];
-  for (let next = wall.closest('section')!.nextElementSibling; next; next = next.nextElementSibling)
-    below.push(next);
-  const moving = [...pictures, ...below];
+  /** One more can come up under the wall while the page is open. */
+  const everything = (): Element[] => {
+    const extra = [...wall.parentElement!.children].filter(el => el !== wall && follows(wall, el));
+    const below: Element[] = [];
+    let next = wall.closest('section')!.nextElementSibling;
+    for (; next; next = next.nextElementSibling) below.push(next);
+    return [...pictures, ...captions, ...extra, ...below];
+  };
+  let moving = everything();
 
   const buttons = tiles.map((_, i) => {
     const button = document.createElement('button');
@@ -100,6 +108,7 @@ function hang() {
   function open(index: number) {
     // An open photo has its line below, and that is where it should come from.
     wall.removeAttribute('data-above');
+    moving = everything();
     const before = moving.map(el => el.getBoundingClientRect());
     const lead = index < 0 ? shown : index;
     shown = index;

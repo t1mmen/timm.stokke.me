@@ -5,9 +5,7 @@
 export const peek: {
   /** Draws them where they are, in page coordinates. */
   draw?: (ctx: CanvasRenderingContext2D) => void;
-  /** The colour they have painted the text, if they have. */
-  ink?: string;
 } = {};
 
 /** What on the page they keep their hands off: what they write themselves, and what is no text. */
-export const NOT_THEIRS = '.todo, .tally, button, figure, [hidden], details';
+export const NOT_THEIRS = '.tally, .spoken, button, figure, [hidden], details';

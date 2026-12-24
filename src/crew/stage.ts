@@ -38,8 +38,8 @@ export interface Timm {
   hat?: HatName;
   /** An emoji he has borrowed from the page, and wears instead. */
   borrowed?: string;
-  /** What he holds: a brush in this colour. */
-  brush?: string;
+  /** An emoji he has with him, over his head. */
+  bears?: string;
   mode: 'stand' | 'run' | 'hop' | 'fly' | 'held';
   pose?: Frame;
   /** Seconds since he last changed what he does. */
@@ -70,6 +70,8 @@ export interface Timm {
 /** One thing that is going on. Calling it off frees everybody who was in it. */
 export interface Scene {
   alive: boolean;
+  /** Nothing in it moves while it waits, so the page can rest too. */
+  calm?: boolean;
   wait(seconds: number): Promise<void>;
   /** Runs every frame for as long as the scene does, or until it says it is finished. */
   each(step: (dt: number, clock: number) => boolean | void): Promise<void>;
@@ -81,14 +83,11 @@ export type Prop = (ctx: CanvasRenderingContext2D, clock: number) => void;
 
 const root = document.documentElement;
 const TOOK = 'crew-took';
-const INK = 'crew-ink';
-const WAS = 'crew-was';
-const INKS = ['--crew-ink', '--crew-was'];
 
 export type Stage = ReturnType<typeof makeStage>;
 
-/** `lost` is for when the page has other words than before, and nobody knows who had which. */
-export function makeStage(signal: AbortSignal, lost: () => void) {
+/** `changed` is for when the page is another size. `isOther` when nothing is where they left it. */
+export function makeStage(signal: AbortSignal, changed: (isOther: boolean) => void) {
   const canvas = document.createElement('canvas');
   canvas.className = 'crew';
   canvas.setAttribute('aria-hidden', 'true');
@@ -105,7 +104,9 @@ export function makeStage(signal: AbortSignal, lost: () => void) {
   }
   let page = bare(() => readPage());
   const everyone: Timm[] = [];
+  /** Behind them, and in front of them. */
   const props = new Set<Prop>();
+  const fronts = new Set<Prop>();
   const waits = new Set<{ scene: Scene; at: number; then: () => void }>();
   const steps = new Set<{
     scene: Scene;
@@ -141,17 +142,7 @@ export function makeStage(signal: AbortSignal, lost: () => void) {
   // ── The words ────────────────────────────────────────────────────────────
 
   const took = new Highlight();
-  const ink = new Highlight();
-  const was = new Highlight();
-  ink.priority = 1;
-  took.priority = 2;
   CSS.highlights.set(TOOK, took);
-  CSS.highlights.set(INK, ink);
-  CSS.highlights.set(WAS, was);
-  let inkNow = '';
-  let inkWas = '';
-  /** What to make of it in another light. */
-  let remix: (() => string) | undefined;
 
   /** Take a word off the page. From here on it is drawn wherever it has got to. */
   function lift(word: Word) {
@@ -166,38 +157,6 @@ export function makeStage(signal: AbortSignal, lost: () => void) {
     word.size = 1;
     word.says = undefined;
     took.delete(word.range);
-  }
-  function paint(word: Word) {
-    word.painted = true;
-    ink.add(word.range);
-  }
-  /** The next pot of paint. What is on the words already stays until someone gets to it. */
-  function openPot(color: string, inThisLight: () => string) {
-    remix = inThisLight;
-    was.clear();
-    inkWas = inkNow;
-    for (const word of page.words) {
-      if (word.painted) was.add(word.range);
-      word.painted = false;
-    }
-    ink.clear();
-    inkNow = color;
-    root.style.setProperty('--crew-was', inkWas || 'currentColor');
-    root.style.setProperty('--crew-ink', color);
-    peek.ink = undefined;
-  }
-  /** Same pot, but somebody has stirred something into it. */
-  function mixPot(color: string) {
-    inkNow = color;
-    if (peek.ink) peek.ink = color;
-    root.style.setProperty('--crew-ink', color);
-  }
-  function scrub() {
-    for (const word of page.words) word.painted = false;
-    for (const set of [ink, was]) set.clear();
-    inkNow = inkWas = '';
-    remix = peek.ink = undefined;
-    for (const name of INKS) root.style.removeProperty(name);
   }
 
   // ── Who is where ─────────────────────────────────────────────────────────
@@ -265,12 +224,12 @@ export function makeStage(signal: AbortSignal, lost: () => void) {
     });
   /** Off the page by the nearest way out, and gone. */
   async function leave(timm: Timm) {
-    timm.load = timm.brush = undefined;
+    timm.load = undefined;
     if (seen(timm.y, 60) && view.bottom - timm.y < 420) {
       await go(
         timm,
         clamp(timm.x + (timm.offset - 0.5) * 160, 20, page.width - 20),
-        view.bottom + 30
+        view.bottom + (timm.bears ? 70 : 30)
       );
     } else {
       const side = timm.x < page.width / 2 ? -30 : page.width + 30;
@@ -444,7 +403,7 @@ export function makeStage(signal: AbortSignal, lost: () => void) {
   }
 
   function drawTimm(on: CanvasRenderingContext2D, timm: Timm) {
-    const { x, y, facing, load, brush, borrowed, behind } = timm;
+    const { x, y, facing, load, bears, borrowed, behind } = timm;
     const size = PRINT.size * UNIT;
     on.save();
     if (behind !== undefined) {
@@ -461,14 +420,17 @@ export function makeStage(signal: AbortSignal, lost: () => void) {
       on.textBaseline = 'alphabetic';
       on.fillText(borrowed, 0, -17 * UNIT);
     }
-    if (brush) {
-      const up = Math.sin(clock * 22 + timm.offset * 6) * 3;
-      on.fillStyle = '#17131a';
-      on.fillRect(6 * UNIT, -10 * UNIT + up, 2 * UNIT, 7 * UNIT);
-      on.fillStyle = brush;
-      on.fillRect(5 * UNIT, -13 * UNIT + up, 4 * UNIT, 4 * UNIT);
-    }
     on.restore();
+    if (bears) {
+      on.font = '30px sans-serif';
+      on.textAlign = 'center';
+      on.textBaseline = 'alphabetic';
+      on.fillText(
+        bears,
+        x,
+        y - TALL - 1 - (timm.mode === 'run' ? Math.abs(Math.sin(timm.stride / 9)) * 3 : 0)
+      );
+    }
     if (timm.sign) {
       on.fillStyle = '#7a5638';
       on.fillRect(x + 8, y - 52, 3, 40);
@@ -486,14 +448,12 @@ export function makeStage(signal: AbortSignal, lost: () => void) {
     }
   }
 
-  const colorOf = (word: Word) =>
-    word.painted ? inkNow : was.has(word.range) ? inkWas : word.color;
   function drawWord(on: CanvasRenderingContext2D, word: Word) {
     const { x, width, baseline, dx, dy, turn, size, height, says } = word;
     on.save();
     on.font = word.font;
     if ('letterSpacing' in on) on.letterSpacing = word.spacing;
-    on.fillStyle = colorOf(word);
+    on.fillStyle = word.color;
     on.textBaseline = 'alphabetic';
     // It turns around its middle, not its baseline.
     const middle = height * 0.24;
@@ -516,18 +476,14 @@ export function makeStage(signal: AbortSignal, lost: () => void) {
   const signs = new Set<() => { x: number; y: number; w: number; h: number }>();
   /** What is there to read apart from the words they may carry. */
   const print = () =>
-    [
-      ...document.querySelectorAll(
-        '.todo :is(legend, label), .turn, .todo .shown > *, .tally, .photos figcaption'
-      ),
-    ]
+    [...document.querySelectorAll('.tally, .photos figcaption')]
       .filter(el => el.checkVisibility({ opacityProperty: true }))
       .map(boxOf);
   /** Over his head, or next to it if that leaves more of the page to read. */
   function placeBubble(timm: Timm, wide: number): Spot {
-    const { x, y, load, mode } = timm;
+    const { x, y, load, bears, mode } = timm;
     const most = page.width - wide - 6;
-    const top = Math.max(view.top + 6, y - TALL - 34 - (load ? 24 : 0));
+    const top = Math.max(view.top + 6, y - TALL - 34 - (load ? 24 : bears ? 34 : 0));
     const over = (left: number): Spot => ({ left: clamp(left, 6, most), top, tail: 'down' });
     const above = over(x - wide / 2);
     if (mode !== 'stand') return above;
@@ -624,20 +580,21 @@ export function makeStage(signal: AbortSignal, lost: () => void) {
     for (const prop of props) prop(on, clock);
     for (const timm of everyone)
       if (timm.y > top - 10 && timm.y - TALL * 2 < bottom) drawTimm(on, timm);
+    for (const prop of fronts) prop(on, clock);
   }
 
   // ── The loop ─────────────────────────────────────────────────────────────
 
   let last = performance.now();
-  let pace = 1;
   let frame = 0;
   let drawn = 0;
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
     // When everyone rests, a breath now and then is enough.
     const busy =
-      waits.size + steps.size + props.size > 0 ||
-      everyone.some(({ mode, bubble }) => mode !== 'stand' || bubble);
+      steps.size + props.size + fronts.size > 0 ||
+      everyone.some(({ mode, bubble }) => mode !== 'stand' || bubble) ||
+      [...waits].some(({ scene }) => !scene.calm);
     look();
     const from = clamp(view.top - SPARE, 0, Math.max(0, page.height - canvasTall));
     const drifts =
@@ -645,7 +602,7 @@ export function makeStage(signal: AbortSignal, lost: () => void) {
       view.top < canvasTop + (canvasTop ? SPARE * 0.4 : 0) ||
       view.top + innerHeight > canvasTop + canvasTall - SPARE * 0.4;
     if (!busy && !drifts && now - drawn < 200) return;
-    const dt = Math.min(0.05, ((now - last) / 1000) * pace);
+    const dt = Math.min(busy ? 0.05 : 0.25, (now - last) / 1000);
     last = drawn = now;
     clock += dt;
     if (drifts && from !== canvasTop) {
@@ -793,11 +750,10 @@ export function makeStage(signal: AbortSignal, lost: () => void) {
       if (!next || old.ledges.length !== page.ledges.length) continue;
       timm.y = next.y;
       timm.x = clamp(timm.x, next.left, next.right);
-      if (timm.behind !== undefined) timm.behind = next.y;
     }
-    if (page.words === old.words) return;
-    took.clear();
-    lost();
+    const hasOthers = page.words !== old.words;
+    if (hasOthers) took.clear();
+    changed(hasOthers || page.width !== old.width);
   }
   const later = () => {
     clearTimeout(settling);
@@ -810,7 +766,6 @@ export function makeStage(signal: AbortSignal, lost: () => void) {
   dark.addEventListener('change', relight, { signal });
   function relight() {
     match();
-    if (remix) mixPot(remix());
     measured = '';
     remeasure();
   }
@@ -833,10 +788,9 @@ export function makeStage(signal: AbortSignal, lost: () => void) {
     clearTimeout(settling);
     watch.disconnect();
     canvas.remove();
-    for (const name of [TOOK, INK, WAS]) CSS.highlights.delete(name);
-    for (const name of INKS) root.style.removeProperty(name);
+    CSS.highlights.delete(TOOK);
     for (const name of ['data-holding', 'data-over-timm']) root.removeAttribute(name);
-    peek.draw = peek.ink = undefined;
+    peek.draw = undefined;
   });
 
   return {
@@ -850,6 +804,7 @@ export function makeStage(signal: AbortSignal, lost: () => void) {
     colors,
     everyone,
     props,
+    fronts,
     seen,
     scene,
     hire,
@@ -859,19 +814,10 @@ export function makeStage(signal: AbortSignal, lost: () => void) {
     say,
     lift,
     drop,
-    paint,
-    openPot,
-    mixPot,
-    scrub,
-    relight,
     recheck,
     halt,
-    /** There is more to do after this. */
-    hurry: (isOn: boolean) => (pace = isOn ? 3 : 1),
     signs,
     boxOf,
-    /** Everything on the page is this colour now, so the picture of the page may be too. */
-    dry: () => (peek.ink = inkNow || undefined),
     /** Someone's hand is on one of them, or has just let go. */
     onPick(pick: (timm: Timm) => void, drop: (timm: Timm, speed: number) => void) {
       picked = pick;

@@ -1,14 +1,19 @@
 ---
 /** Rooms within rooms, and this page on the innermost screen. Drawn by src/doors/2026. */
+interface Props {
+  /** How many small versions of me there are. Counted here, and in src/crew. */
+  hands: number;
+}
+const { hands } = Astro.props;
 ---
 
 <section class="charge">
-  <h2>Who's in charge here?</h2>
+  <h2 data-act="charge">Who's in charge here?</h2>
   <figure>
     <canvas
       role="img"
       aria-label="A quiet room in evening light, drawn in large pixels. A French bulldog in a headset sits in the chair at the desk. On the screen is another room with a screen in it, and so on, down to this page."
     ></canvas>
   </figure>
-  <p class="tally"></p>
+  <p class="tally" data-hands={hands}></p>
 </section>

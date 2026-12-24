@@ -16,7 +16,7 @@ const posts = (await getCollection('blog')).sort(
 ---
 
 <section class="writing">
-  <Heading>I wrote some words</Heading>
+  <Heading data-act="writing">I wrote some words</Heading>
   <ul>
     {posts.map(({ id, data }) => (
       <li style={on(data.publishedAt)} data-year={data.publishedAt.getUTCFullYear()}>

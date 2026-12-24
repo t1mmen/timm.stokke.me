@@ -2,7 +2,7 @@
  * The front page once more, on a canvas, and so exact that nobody sees one take the other's
  * place. Everything is read from where the browser has put it.
  */
-import { NOT_THEIRS, peek } from '../../crew/peek';
+import { peek } from '../../crew/peek';
 import { PIECE, upright } from '../../lib/type';
 import type { Rect } from './rooms';
 
@@ -65,8 +65,7 @@ function read(root: Element, up: number, marks: Mark[]) {
     baseline: number,
     style: CSSStyleDeclaration,
     wide?: number,
-    places?: () => DOMRect[],
-    isTheirs = false
+    places?: () => DOMRect[]
   ) {
     const font = fontOf(style);
     const { color, letterSpacing } = style;
@@ -84,7 +83,7 @@ function read(root: Element, up: number, marks: Mark[]) {
     add(baseline - px(style.fontSize), px(style.fontSize) * 1.4, ctx => {
       ctx.font = font;
       ctx.letterSpacing = spacing;
-      ctx.fillStyle = (isTheirs && peek.ink) || color;
+      ctx.fillStyle = color;
       if (spots) spots.forEach((spot, i) => ctx.fillText(text[i], spot, baseline));
       else ctx.fillText(text, x, baseline);
     });
@@ -94,8 +93,6 @@ function read(root: Element, up: number, marks: Mark[]) {
     const [above] = reach(style);
     const base = ({ top }: DOMRect) => snap(top + up + above);
     const parent = node.parentElement!;
-    // Only the page gets painted, not the time strip.
-    const isTheirs = root.matches('.page') && !parent.closest(NOT_THEIRS);
     const link = parent.closest('a, button');
     const decorated = link && getComputedStyle(link);
     if (decorated?.textDecorationLine === 'underline' && isSeen(decorated.textDecorationColor)) {
@@ -122,7 +119,7 @@ function read(root: Element, up: number, marks: Mark[]) {
           line.setEnd(node, index + i + 1);
           return line.getBoundingClientRect();
         });
-      say(text, rect.left, base(rect), style, rect.width, letters, isTheirs);
+      say(text, rect.left, base(rect), style, rect.width, letters);
     }
   }
 
@@ -204,12 +201,6 @@ function read(root: Element, up: number, marks: Mark[]) {
         ctx.lineTo(left, middle + size * 0.33);
         ctx.fill();
       });
-    if (el instanceof HTMLInputElement) {
-      const text = el.value || el.placeholder;
-      const look = el.value ? style : getComputedStyle(el, '::placeholder');
-      const [above, below] = reach(style);
-      say(text, left + edge + px(style.paddingLeft), y + (height + above - below) / 2, look);
-    }
     // What the design says without the page: the zucchini's line.
     const said = getComputedStyle(el, '::before');
     const [, quote] = said.content.match(/^"(.+?)"/) ?? [];

@@ -26,7 +26,6 @@ export interface Word {
   away: boolean;
   /** What somebody thinks it said. */
   says?: string;
-  painted: boolean;
 }
 
 export interface Box {
@@ -83,9 +82,7 @@ export function readPage(old?: Page): Page {
     if (!node.data.trim() || parent.closest(NOT_THEIRS)) continue;
     if (!parent.checkVisibility({ visibilityProperty: true })) continue;
     const style = getComputedStyle(parent);
-    // Somebody may have had the logo made bigger.
-    const grown = Number(parent.closest<HTMLElement>('.brand')?.style.scale) || 1;
-    const font = `${style.fontWeight} ${parseFloat(style.fontSize) * grown}px ${style.fontFamily}`;
+    const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
     const { above, below, x: tall } = upright(font);
     for (const match of node.data.matchAll(PIECE)) {
       // Colour emoji can't be hidden by changing the colour of the text.
@@ -120,7 +117,6 @@ export function readPage(old?: Page): Page {
         turn: 0,
         size: 1,
         away: false,
-        painted: false,
       });
     }
   }
