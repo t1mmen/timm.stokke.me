@@ -10,7 +10,12 @@ const REST =
 /** What a scene can touch. Below it the crew keeps its own accounts. */
 const PAGE = ['', ' *'].map(all => `main > section:not(.charge, .about-line)${all}`).join();
 
-const told = (page: Page) => page.locator('main > .spoken[role=status]');
+/**
+ * What a screen reader is told about the scene. Without a locator, here and for whoever hides:
+ * WebKit fetches a link that gets focus, and Playwright takes that for leaving.
+ */
+const told = (page: Page) => () =>
+  page.evaluate(() => document.querySelector('main > .spoken[role=status]')?.textContent);
 const line = (page: Page, name: string) => page.locator(`main [data-act="${name}"]`).first();
 const crew = (page: Page) => page.locator('canvas.crew');
 
@@ -35,8 +40,8 @@ async function touch(page: Page, name: string, isTouch?: boolean) {
   await (isTouch ? target.tap({ force: true }) : target.click({ force: true }));
 }
 async function played(page: Page) {
-  await expect(told(page)).not.toBeEmpty();
-  await expect(told(page)).toBeEmpty({ timeout: 60_000 });
+  await expect.poll(told(page)).toBeTruthy();
+  await expect.poll(told(page), { timeout: 60_000 }).toBe('');
 }
 
 test('every line that can be touched is tested here', async ({ page }) => {
@@ -71,10 +76,10 @@ test.describe('a scene', () => {
     const before = await settled(page, PAGE);
     for (const name of ['hats', 'time', 'short', 'better', 'outage', 'places']) {
       await touch(page, name, hasTouch);
-      await expect(told(page)).not.toBeEmpty();
+      await expect.poll(told(page)).toBeTruthy();
       await page.waitForTimeout(1500);
     }
-    await expect(told(page)).toBeEmpty({ timeout: 60_000 });
+    await expect.poll(told(page), { timeout: 60_000 }).toBe('');
     await letGo(page);
     await expect.poll(() => look(page, PAGE)).toEqual(before);
   });
@@ -94,7 +99,7 @@ test.describe('a scene', () => {
           : (await page.locator('main [style*="translate"]').count()) > 0;
       await expect.poll(isTakenApart, { timeout: 20_000, intervals: [100] }).toBe(true);
       await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-      await expect(told(page)).toBeEmpty({ timeout: 5000 });
+      await expect.poll(told(page), { timeout: 5000 }).toBe('');
       await letGo(page);
       await expect.poll(() => look(page, PAGE)).toEqual(before);
     });
@@ -141,8 +146,6 @@ test('he can be found with the keyboard, and hides somewhere else after', async 
   browserName,
 }) => {
   await home(page);
-  const hideout = page.locator('.hideout');
-  // Not `toBeVisible`: WebKit fetches a link that gets focus, and Playwright takes that for leaving.
   const name = () =>
     page.evaluate(() => {
       const el = document.querySelector('.hideout');
@@ -152,7 +155,7 @@ test('he can be found with the keyboard, and hides somewhere else after', async 
   const first = await name();
   for (let i = 0; i < 40; i++) {
     await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
-    if (await hideout.evaluate(el => el === document.activeElement)) break;
+    if (await page.evaluate(() => document.activeElement?.matches('.hideout'))) break;
   }
   await page.keyboard.press('Enter');
   await played(page);
@@ -168,7 +171,7 @@ test("nothing plays on Marley's photo", async ({ page, hasTouch }) => {
   await (hasTouch ? photo.tap() : photo.click());
   await expect(page.locator('.photos [data-open]')).toHaveCount(1);
   await page.waitForTimeout(2500);
-  await expect(told(page)).toBeEmpty();
+  await expect.poll(told(page)).toBe('');
 });
 
 test.describe('the last of the nine', () => {
