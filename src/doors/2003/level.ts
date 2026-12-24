@@ -2,6 +2,7 @@
  * The page, read as ground. Every word is measured where it really is, so any
  * text at any width is a level.
  */
+import { PIECE, upright } from '../../lib/type';
 
 export interface Word {
   range: StaticRange;
@@ -81,27 +82,6 @@ export interface Level {
 }
 
 const page = document.querySelector<HTMLElement>('.page')!;
-/** The browser may break a line after these. */
-const PIECE = /[^\s\-/]+[-/]?|[-/]/g;
-
-const uprights = new Map<string, { above: number; below: number; x: number }>();
-let ruler: CanvasRenderingContext2D;
-function upright(font: string) {
-  let known = uprights.get(font);
-  if (!known) {
-    ruler ??= document.createElement('canvas').getContext('2d')!;
-    ruler.font = font;
-    const m = ruler.measureText('x');
-    known = {
-      above: m.fontBoundingBoxAscent,
-      below: m.fontBoundingBoxDescent,
-      x: m.actualBoundingBoxAscent,
-    };
-    uprights.set(font, known);
-  }
-  return known;
-}
-
 /** Everything is in page coordinates, with the top left of the document at 0, 0. */
 export function readLevel(old?: Level): Level {
   const root = document.documentElement;

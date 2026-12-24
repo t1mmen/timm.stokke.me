@@ -97,8 +97,32 @@ pre {
   margin-left: -1px;
   background: var(--mark);
 }
+.jungle1 {
+  transition: --split 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.plays li:hover .jungle1 {
+  transition-duration: 0.12s;
+}
+/* With no pointer to follow, the line moves as the page goes by. */
+@supports (animation-timeline: view()) {
+  @media (hover: none) and (prefers-reduced-motion: no-preference) {
+    .jungle1 {
+      animation: scrolls linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes scrolls {
+  from {
+    --split: 15%;
+  }
+  to {
+    --split: 85%;
+  }
+}
 
-/* Things to play. My two old levels are the large ones, and a card is one link all over. */
+/* Things to play. My two old levels and the newest are the large ones, and a card is one link
+   all over. */
 .plays ul {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -108,7 +132,7 @@ pre {
 .plays li {
   position: relative;
 }
-.plays .old {
+.plays li:is(.old, :last-child) {
   grid-column: 1 / -1;
 }
 .plays li > img {

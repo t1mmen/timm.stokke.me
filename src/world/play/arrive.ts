@@ -1,14 +1,10 @@
 /**
- * Two ways in without a cut. In 1998 the letters of the logo turn out to be windows, and you
- * fly through one. In 2026 a picture of the place grows until you are in it, and when that
- * isn't on the screen the page was written on the sky all along: look down, and there you
- * are. On the way out the place becomes a picture again and makes room for the page.
+ * A way in without a cut: the letters of the 1998 logo turn out to be windows, and you fly
+ * through one. On the way out the place becomes a picture and makes room for the page.
  */
 import type { World } from '..';
 import type { Room } from '../../doors';
-import { clamp, inOut } from '../../lib/math';
-import { halfAngle } from '../lens';
-import { backThroughThePicture } from '../../doors/2026/through';
+import { clamp } from '../../lib/math';
 import logo from '../../assets/eras/1998/logo.jpg?url';
 
 const page = document.querySelector<HTMLElement>('.page')!;
@@ -20,10 +16,9 @@ export interface Way {
   open(world: World): Promise<void>;
 }
 
-/** Shows the page a little longer, above or below the world. Returns how to put it back. */
-function keepPage(room: Room, above: boolean) {
+/** Shows the page a little longer, below the world. Returns how to put it back. */
+function keepPage(room: Room) {
   const mine: Record<string, string> = { visibility: 'visible', 'will-change': 'transform' };
-  if (above) Object.assign(mine, { position: 'relative', 'z-index': '6', background: 'none' });
   const before = Object.keys(mine).map(name => [name, page.style.getPropertyValue(name)]);
   for (const name in mine) page.style.setProperty(name, mine[name]);
   room.stage.style.background = 'none';
@@ -42,7 +37,7 @@ function keepPage(room: Room, above: boolean) {
 }
 
 /** Runs `step` with 0…1 over `ms`, once per drawn frame. */
-export const over = (world: World, ms: number, step: (t: number) => void) =>
+const over = (world: World, ms: number, step: (t: number) => void) =>
   new Promise<void>(done => {
     let gone = 0;
     let running = true;
@@ -58,7 +53,7 @@ export const over = (world: World, ms: number, step: (t: number) => void) =>
   });
 
 const fade = (room: Room): Way => {
-  const restore = keepPage(room, false);
+  const restore = keepPage(room);
   room.stage.style.opacity = '0';
   return {
     wait() {},
@@ -74,7 +69,7 @@ export function throughTheLogo(room: Room): Way {
   const brand = document.querySelector('.brand')?.getBoundingClientRect();
   if (room.calm || !brand?.width || brand.bottom < 0) return fade(room);
   const { stage } = room;
-  const restore = keepPage(room, false);
+  const restore = keepPage(room);
   // The picture sits in the middle of its box, 336 by 77.
   const wide = Math.min(brand.width, (brand.height * 336) / 77);
   const high = (wide * 77) / 336;
@@ -163,60 +158,6 @@ export function throughTheLogo(room: Room): Way {
   };
 }
 
-/** How far up they look at first. */
-const UP = 1.12;
-
-export function fromTheSky(room: Room): Way {
-  if (room.calm) return fade(room);
-  const { stage } = room;
-  const restore = keepPage(room, true);
-  // The paper turns into sky at once, light enough to go on reading. The real one comes in over it.
-  const paper = document.createElement('div');
-  const cloud = (x: number, y: number, w: number, h: number) =>
-    `radial-gradient(${w}% ${h}% at ${x}% ${y}%,#f3e4d6b0,#f3e4d600)`;
-  paper.style.cssText = `position:absolute;inset:-6% -20%;will-change:transform,opacity;background:${[
-    cloud(24, 30, 15, 8),
-    cloud(33, 36, 22, 10),
-    cloud(70, 18, 18, 7),
-    cloud(62, 66, 26, 12),
-    cloud(78, 72, 16, 9),
-  ]},linear-gradient(#5f95d6,#b3cbe6)`;
-  stage.append(paper);
-  paper.animate({ opacity: [0, 1] }, { duration: 600, easing: 'ease-out' });
-  // The browser moves this by itself, also while the jungle is being built.
-  paper.animate({ transform: ['none', 'translate(5%,-3%)'] }, { duration: 6000, fill: 'both' });
-  return {
-    wait() {},
-    async open(world) {
-      const { player } = world;
-      const view = world.engine.element;
-      const down = player.pitch;
-      const half = stage.clientHeight / 2;
-      // Same lens as the engine: a point of the sky moves this many pixels when the head does.
-      const lens = half / Math.tan(halfAngle(stage.clientWidth / stage.clientHeight));
-      player.pitch = UP;
-      view.style.cssText = 'position:absolute;inset:0;opacity:0';
-      await over(world, 240, t => {
-        player.pitch = UP;
-        view.style.opacity = String(t);
-      });
-      view.removeAttribute('style');
-      paper.remove();
-      let before = UP;
-      await over(world, 950, t => {
-        // What they do with their own hand meanwhile is added, not undone.
-        const goal = UP + (down - UP) * inOut(t);
-        const tilt = UP - before;
-        page.style.transform = `translateY(${-lens * Math.tan(Math.min(1.5, tilt))}px)`;
-        if (tilt > 1.05) page.style.visibility = 'hidden';
-        player.turn(0, goal - before);
-        before = goal;
-      });
-      restore();
-    },
-  };
-}
-
 /** Call before the world opens, so that its last picture can be taken while it still has one. */
 export function farewell(room: Room, world: () => World | undefined) {
   const root = document.documentElement;
@@ -233,7 +174,6 @@ export function farewell(room: Room, world: () => World | undefined) {
       'position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;transform-origin:0 0;will-change:transform,clip-path';
     still.setAttribute('aria-hidden', 'true');
     document.body.append(still);
-    if (!room.calm && backThroughThePicture(still)) return;
     const logo = document.querySelector('.brand')?.getBoundingClientRect();
     const old = root.dataset.era === '1998' && logo && logo.bottom > 0;
     const out = room.calm

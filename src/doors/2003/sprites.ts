@@ -10,6 +10,8 @@ const SIZE = 30;
 const ORIGIN = { x: 15, y: 25 };
 
 const INK: Record<string, string> = {
+  '#': '#17131a', // the line around everyone
+  '+': '#fff', // and around that
   g: '#8b8d8c', // beanie
   G: '#747675',
   l: '#a9aba9',
@@ -513,16 +515,14 @@ function edge(grid: Grid, ink: string): Grid {
   return out;
 }
 
-function print(grid: Grid, flip: boolean) {
+function print(grid: Grid, flip: boolean, inks = INK) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = SIZE;
   const ctx = canvas.getContext('2d')!;
-  INK['#'] = '#17131a';
-  INK['+'] = '#fff';
   edge(edge(grid, '#'), '+').forEach((ink, i) => {
     if (!ink) return;
     const x = i % SIZE;
-    ctx.fillStyle = INK[ink];
+    ctx.fillStyle = inks[ink];
     ctx.fillRect(flip ? SIZE - 1 - x : x, Math.floor(i / SIZE), 1, 1);
   });
   return canvas;
@@ -537,6 +537,25 @@ export function drawSprites(): Sprites {
     grids.map(([name, grid]) => [name, { right: print(grid, false), left: print(grid, true) }])
   ) as Sprites;
 }
+
+/** Something to wear, from the top left of the beanie. Its inks are digits, so they don't mix with his. */
+export interface Hat {
+  art: readonly string[];
+  x: number;
+  y: number;
+  inks: Record<string, string>;
+}
+/** One frame of him, looking right, in someone else's hat. */
+export function drawWearing(name: Frame, hat?: Hat) {
+  if (!(name in POSES)) return print(dog((DOG_POSES as Record<string, DogPose>)[name]), false);
+  const pose = (POSES as Record<string, Pose>)[name];
+  const [x, y] = pose.head ?? [0, 0];
+  const grid = person(pose);
+  if (hat) stamp(grid, hat.art, -5 + x + hat.x, -19 + y + hat.y);
+  return print(grid, false, { ...INK, ...hat?.inks });
+}
+/** How it is printed: squares this wide, with his feet this far in and down. */
+export const PRINT = { size: SIZE, x: ORIGIN.x + 0.5, y: ORIGIN.y };
 
 /** Feet at `x`, `y`. Stretching keeps them there. */
 export function drawSprite(

@@ -38,5 +38,5 @@ export const doors: Record<EraId, Door> = {
   '2015': { kind: 'page', load: () => import('./2015') },
   '2018': { kind: 'page', also: '.brand', load: () => import('./2018') },
   '2023': { kind: 'page', also: '.photos li:nth-child(3) figure', load: () => import('./2023') },
-  '2026': { kind: 'world', also: '.place .jungle1', load: () => import('./2026') },
+  '2026': { kind: 'full', also: '.charge canvas', load: () => import('./2026') },
 };

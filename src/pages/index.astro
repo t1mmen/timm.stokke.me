@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import Jungle from '../components/Jungle.astro';
+import Charge from '../components/Charge.astro';
 import Posts from '../components/Posts.astro';
 import Base from '../layouts/Base.astro';
 import { on, plot, yearTotals } from '../lib/axis';
@@ -125,19 +125,15 @@ const skills = [
       </a>
       , the time tracker for people that hate and/or suck at time tracking.
     </p>
-  </section>
-
-  {/* The way in on this year's page. The others have a line of their own, up where the menu is. */}
-  <section class="place">
-    <Jungle />
-    <h2>I built this place in 1998</h2>
-    <p>
-      It's a Quake 2 level I made. You can walk around in it, and drag the red marker to see how
-      each year since would have drawn it.
-    </p>
-    <p>
-      <a href="/play">Seven more things to play</a>
-    </p>
+    {/* This year's page takes orders. See src/crew. */}
+    <form class="ask" data-hands={yearTotals.at(-1)!.days}>
+      <label for="ask">Something you'd like changed on this page?</label>
+      <div>
+        <input id="ask" type="text" autocomplete="off" enterkeyhint="go" maxlength="120" />
+        <button>Go</button>
+      </div>
+      <div class="slot" />
+    </form>
   </section>
 
   <section class="photos">
@@ -228,6 +224,9 @@ const skills = [
     </ul>
   </section>
 
+  {/* The way in on this year's page. The others have a line of their own, up where the menu is. */}
+  <Charge />
+
   <section class="about-line">
     <h2>About that line</h2>
     <p>
@@ -261,6 +260,10 @@ const skills = [
 <script>
   import '../scripts/doors';
   import '../scripts/photos';
+  import '../scripts/charge';
   import '../scripts/dates';
-  import '../scripts/bird';
+</script>
+
+<script>
+  import '../scripts/crew';
 </script>

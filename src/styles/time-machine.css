@@ -77,8 +77,12 @@ body {
 html:not([data-era='2026']) .hail {
   display: none !important;
 }
+/* Only this year's page takes orders. */
+html:not([data-era='2026']) .ask {
+  display: none !important;
+}
 /* The way in to 2026, and that is where it stays. The other years have theirs in the header. */
-html:not([data-era='2026']) .place {
+html:not([data-era='2026']) .charge {
   display: none !important;
 }
 

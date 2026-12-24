@@ -20,9 +20,7 @@ interface Toy {
   old?: true;
   alt?: string;
 }
-/** All years but the last, which opens onto the same place as 1998. */
-type Year = Exclude<EraId, '2026'>;
-const toys: Record<Year, Toy> = {
+const toys: Record<EraId, Toy> = {
   '1998': {
     text: "It's called jungle1, and I released it in August 1998. My computer needed 46 hours to work out what you can see from where. I always wanted a river in it, so now there is one. Drag the red marker in there and every year draws it its own way.",
     go: 'Walk around',
@@ -67,15 +65,22 @@ const toys: Record<Year, Toy> = {
     go: 'Pick up',
     alt: 'A zucchini with a keypad and a cord that leads to the photo of me',
   },
+  '2026': {
+    title: "Find out who's in charge",
+    text: 'The front page takes orders now, and somebody has to see to them. Somebody has to see to those people, too. Keep zooming out.',
+    go: 'Zoom out',
+    alt: 'A French bulldog in a headset at a desk, in front of a wall of screens at sunset',
+  },
 };
-const list = Object.entries(toys) as [Year, Toy][];
-const label = (era: Year) => words.door[era]!.replace(/^./, first => first.toUpperCase());
+const list = Object.entries(toys) as [EraId, Toy][];
+const isLarge = (i: number) => !!list[i][1].old || i === list.length - 1;
+const label = (era: EraId) => words.door[era]!.replace(/^./, first => first.toUpperCase());
 ---
 
 <Base
   page="play"
   title="Things to play"
-  description="A Quake 2 level and a Counter-Strike map I made back then, and six more things to play, one for each year this site has had a new look."
+  description="A Quake 2 level and a Counter-Strike map I made back then, and seven more things to play, one for each year this site has had a new look."
 >
   <section class="plays">
     <h1>Things to play</h1>
@@ -84,19 +89,19 @@ const label = (era: Year) => words.door[era]!.replace(/^./, first => first.toUpp
       of them. Two are game levels I made back then. The rest is what those pages should have had.
     </p>
     <ul>
-      {list.map(([era, { title = label(era), text, go, old, alt }]) => (
+      {list.map(([era, { title = label(era), text, go, old, alt }], i) => (
         <li class={old && 'old'}>
           {alt ? (
             <Image
               src={stills[`../assets/play/${era}.jpg`]}
               alt={alt}
               width={720}
-              widths={old ? [720, 1280] : [360, 720]}
-              sizes={`(min-width: 43rem) ${old ? 42 : 21}rem, 100vw`}
+              widths={isLarge(i) ? [720, 1280] : [360, 720]}
+              sizes={`(min-width: 43rem) ${isLarge(i) ? 42 : 21}rem, 100vw`}
               format="avif"
             />
           ) : (
-            <Jungle isFirst />
+            <Jungle />
           )}
           <p class="made">
             {era}, {old ? 'made back then' : 'made for this site'}

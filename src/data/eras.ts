@@ -68,7 +68,7 @@ export const words: Record<'brand' | 'home' | 'blog' | 'play' | 'note' | 'door',
     '2015': 'turn the parallax up to 11',
     '2018': 'let this page finish itself',
     '2023': 'answer the zucchini',
-    '2026': 'Walk around',
+    '2026': 'Zoom out',
   },
   note: {
     '1998':

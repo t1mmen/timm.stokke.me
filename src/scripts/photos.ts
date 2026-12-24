@@ -154,37 +154,10 @@ function hang() {
   };
 }
 
-/** The other years have the way in up in the header. This one has it on the picture of the place. */
-function moveDoor() {
-  const door = document.querySelector('.door')!;
-  const home = door.nextElementSibling!;
-  document.querySelector('.place .jungle1')!.after(door);
-  return () => home.before(door);
-}
-
-/** The line between now and 1998 goes where the pointer is. */
-function followHand() {
-  const place = document.querySelector<HTMLElement>('.place .jungle1')!;
-  const follow = (event: PointerEvent) => {
-    if (event.pointerType !== 'mouse' || root.dataset.room) return;
-    const { left, width } = place.getBoundingClientRect();
-    place.style.setProperty('--split', `${((event.clientX - left) / width) * 100}%`);
-  };
-  const drop = () => place.removeAttribute('style');
-  const leaving = ['pointerleave', 'click'] as const;
-  place.addEventListener('pointermove', follow);
-  for (const type of leaving) place.addEventListener(type, drop);
-  return () => {
-    place.removeEventListener('pointermove', follow);
-    for (const type of leaving) place.removeEventListener(type, drop);
-    drop();
-  };
-}
-
-let undo: (() => void)[] | undefined;
+let undo: (() => void) | undefined;
 function dress() {
-  if (root.dataset.era === ERA) undo ??= [hang(), moveDoor(), followHand()];
-  else undo = void undo?.forEach(put => put());
+  if (root.dataset.era === ERA) undo ??= hang();
+  else undo = void undo?.();
 }
 dress();
 root.addEventListener('erachange', dress);

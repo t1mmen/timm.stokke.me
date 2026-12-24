@@ -7,9 +7,6 @@ import { Image } from 'astro:assets';
 import then from '../assets/play/jungle-1998.jpg';
 import now from '../assets/play/jungle-2026.jpg';
 
-/** `isFirst` when it is at the top of the page in every year. On the front page only one year shows it. */
-const { isFirst = false } = Astro.props as { isFirst?: boolean };
-
 const size = {
   width: 720,
   height: 450,
@@ -26,7 +23,7 @@ const size = {
       src={then}
       alt="A valley in a Quake 2 level: blocky cliffs, a wooden hut, and the words Welcome to the jungle, by Timm"
       {...size}
-      priority={isFirst}
+      priority
     />
     <span aria-hidden="true">1998</span>
   </div>
@@ -35,8 +32,20 @@ const size = {
       src={now}
       alt="The same valley drawn today, with grass, flowers and a river"
       {...size}
-      loading={isFirst ? 'eager' : 'lazy'}
+      loading="eager"
     />
     <span aria-hidden="true">now</span>
   </div>
 </div>
+
+<script>
+  // The line between now and 1998 goes where the pointer is, anywhere on the card.
+  const picture = document.querySelector<HTMLElement>('.jungle1')!;
+  const card = picture.parentElement!;
+  card.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse') return;
+    const { left, width } = picture.getBoundingClientRect();
+    picture.style.setProperty('--split', `${((event.clientX - left) / width) * 100}%`);
+  });
+  card.addEventListener('pointerleave', () => picture.removeAttribute('style'));
+</script>
