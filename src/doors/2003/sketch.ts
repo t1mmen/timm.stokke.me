@@ -46,7 +46,8 @@ export function sketch(canvas: HTMLCanvasElement, calm: boolean) {
     },
     /** Where in the window the next one goes. */
     spot(place: number) {
-      starAt(ORDER[place], dog, spot);
+      // Every star is out by then, so the rest go to her nose.
+      starAt(ORDER[place] ?? NOSE, dog, spot);
       spot.x += left;
       spot.y += top;
       return spot;
