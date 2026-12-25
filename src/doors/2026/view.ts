@@ -235,7 +235,9 @@ function makeView(page: Page, w: number, h: number, dpr: number) {
       const far = out - child;
       const parent = (child + 1) % PLACES;
       if (!far) return paint(ctx, child % PLACES, { x: 0, y: 0, s: 1 }, scroll, now);
-      const screen = parent ? screenOf(rooms[parent - 1].room) : { ...frame, y: frame.y - scroll };
+      const screen = parent
+        ? screenOf(rooms[parent - 1].room)
+        : { ...page.frame, y: page.frame.y - scroll };
       const { x, y, s } = inside(screen);
       // Straight back from the one point that stays where it is, each step so many times smaller.
       const eye = { x: x / (1 - s), y: y / (1 - s) };
@@ -252,7 +254,9 @@ function makeView(page: Page, w: number, h: number, dpr: number) {
     /** How many times smaller the place gets on the way to the next. */
     ratio(out: number, scroll: number) {
       const parent = (Math.floor(out) + 1) % PLACES;
-      const screen = parent ? screenOf(rooms[parent - 1].room) : { ...frame, y: frame.y - scroll };
+      const screen = parent
+        ? screenOf(rooms[parent - 1].room)
+        : { ...page.frame, y: page.frame.y - scroll };
       return 1 / inside(screen).s;
     },
     /** Someone is looking into a room now, or no longer. */
