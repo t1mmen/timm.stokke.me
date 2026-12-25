@@ -9,8 +9,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "format": "prettier --write .",
     "test": "playwright test",
-    "line": "node scripts/update-line.mjs"
+    "line": "node scripts/update-line.mjs && prettier --write src/data/line.json"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.1",
