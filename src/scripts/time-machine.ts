@@ -704,7 +704,7 @@ addEventListener('click', event => {
   hush(3500);
 });
 /** The year the page opens onto by itself. */
-const SHOWN = '2001' satisfies EraId;
+const SHOWN = '2015' satisfies EraId;
 /** Once, say what the marker does, then show it: the page opens onto that year and closes again. */
 function tease() {
   let seen = true;

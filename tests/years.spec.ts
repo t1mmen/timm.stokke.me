@@ -120,7 +120,7 @@ test.describe('the first visit', () => {
   test('shows what the marker does, and comes back', async ({ page, hasTouch }) => {
     await page.goto('/');
     await expect(page.locator('.readout')).toContainText(hasTouch ? 'Swipe' : 'Drag me');
-    await expect.poll(() => era(page)).toBe('2001');
+    await expect.poll(() => era(page)).toBe('2015');
     await arrive(page, '2026');
     await expect(page).toHaveURL('/');
   });
