@@ -5,6 +5,7 @@ One site, shown the way I built it in 1998, 2000, 2001, 2002, 2003, 2015, 2018, 
 - `yarn dev` runs it, `yarn build` builds it, `yarn check` type-checks it.
 - `yarn test` builds it and tries it in Chrome, Firefox and Safari's engine. See [Tests](#tests).
 - `yarn line` recounts the days behind the line (`src/data/line.json`), up to the last whole month.
+- `resolutions` in `package.json` keeps three packages that others bring along at versions without known holes. Each can go once `yarn audit` is quiet without it.
 
 #### Adding an era
 
