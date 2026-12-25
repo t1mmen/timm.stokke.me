@@ -40,8 +40,8 @@ export function keepAwake(
 ) {
   const quietly = () => {};
   const wake = () => {
-    if (context.state === 'suspended' && !document.hidden && !done())
-      context.resume().catch(quietly);
+    // Not only when it is suspended: a phone call leaves it interrupted.
+    if (context.state !== 'running' && !document.hidden && !done()) context.resume().catch(quietly);
   };
   for (const name of ['pointerdown', 'keydown', ...also])
     addEventListener(name, wake, { signal, capture: true });
