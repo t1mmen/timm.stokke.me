@@ -1,5 +1,5 @@
 /** Draws the canyon and everything hung in it. Nothing here knows what the page is. */
-import { build } from '../../lib/gl';
+import { build, faults, upload } from '../../lib/gl';
 import { WALLS, cutRock, type Rock } from './cut';
 import { blend, grow, mat, shift, times, type Mat } from './matrix';
 import { PICTURE, frameAt, half } from './path';
@@ -96,13 +96,8 @@ export function digCanyon(
 ) {
   const link = (name: Name) => {
     const program = programs[name];
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost())
-      throw new Error(
-        gl
-          .getAttachedShaders(program)!
-          .map(shader => gl.getShaderInfoLog(shader))
-          .join('') || 'shader'
-      );
+    const wrong = faults(gl, program);
+    if (wrong && !gl.isContextLost()) throw new Error(wrong);
     const at = new Map<string, WebGLUniformLocation | null>();
     for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
       const { name } = gl.getActiveUniform(program, i)!;
@@ -303,14 +298,7 @@ export function digCanyon(
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
     paper(source: HTMLCanvasElement) {
-      const texture = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const texture = upload(gl, source);
       if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 6);
       return texture;
     },
@@ -419,9 +407,6 @@ export function digCanyon(
       }
       return best;
     },
-    close() {
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-    },
   };
 }
-export type Canyon = NonNullable<ReturnType<typeof digCanyon>>;
+export type Canyon = ReturnType<typeof digCanyon>;

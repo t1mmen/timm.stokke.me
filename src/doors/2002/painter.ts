@@ -50,8 +50,6 @@ void main() {
 
 const FLOATS = 14;
 
-export type Painter = ReturnType<typeof createPainter>;
-
 /** Draws a list of sprites in one go. */
 export function createPainter(canvas: HTMLCanvasElement, sheet: Sheet, most: number) {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false })!;
@@ -87,17 +85,13 @@ export function createPainter(canvas: HTMLCanvasElement, sheet: Sheet, most: num
   const pen = sheet.canvas.getContext('2d')!;
 
   let count = 0;
-  let width = 1;
-  let height = 1;
 
   return {
     fit(w: number, h: number, dpr: number) {
-      width = w;
-      height = h;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform2f(room, width, height);
+      gl.uniform2f(room, w, h);
     },
     /** `lift` draws its shadow instead, blurred by that many pixels. */
     put(

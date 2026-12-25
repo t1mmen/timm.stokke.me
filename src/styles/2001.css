@@ -6,7 +6,6 @@
 html[data-era='2001'] {
   color-scheme: light;
   --mark: #f00;
-  --blue: #036;
   --pixel: var(--font-2001), Verdana, sans-serif;
   background: #fff;
 
@@ -21,9 +20,6 @@ html[data-era='2001'] {
   }
   a {
     color: #069;
-  }
-  .emoji {
-    display: none;
   }
   .page {
     position: relative;
@@ -186,7 +182,6 @@ html[data-era='2001'] {
   }
   h3 {
     font-size: 11px;
-    line-height: 16px;
   }
   p + p {
     margin-top: 14px;
@@ -231,7 +226,6 @@ html[data-era='2001'] {
 
   /* On grid paper, like the intro */
   .photos ul {
-    display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 18px;
     padding: 18px;
@@ -243,8 +237,6 @@ html[data-era='2001'] {
   .photos img {
     width: 100%;
     aspect-ratio: 1;
-    object-fit: cover;
-    object-position: var(--focus);
     border: 1px solid #000;
   }
   .photos figcaption {
@@ -272,7 +264,6 @@ html[data-era='2001'] {
     margin-top: 36px;
   }
   .prose :is(ul, ol) {
-    list-style: revert;
     padding-left: 24px;
   }
   .prose hr {
@@ -297,23 +288,15 @@ html[data-era='2001'] {
     --astro-code-token-comment: #666;
     --astro-code-token-keyword: #069;
     --astro-code-token-string: #555;
-    --astro-code-token-string-expression: #555;
-    --astro-code-token-function: #000;
     --astro-code-token-constant: #069;
-    --astro-code-token-parameter: #000;
-    --astro-code-token-punctuation: #000;
     --astro-code-token-inserted: #069;
     --astro-code-token-deleted: #666;
   }
   .comments {
     margin-top: 40px;
   }
-  .note {
-    display: none;
-  }
   summary {
     color: #069;
-    cursor: pointer;
     padding-block: 4px;
   }
   .about-line details {
@@ -322,7 +305,6 @@ html[data-era='2001'] {
   th,
   td {
     padding: 0 24px 0 0;
-    text-align: left;
     font-weight: 400;
   }
 
@@ -331,7 +313,6 @@ html[data-era='2001'] {
     background: #fff;
     border-top: 1px solid #000;
     font: 8px/1 var(--pixel);
-    color: #000;
   }
   .plot {
     background:
@@ -340,7 +321,6 @@ html[data-era='2001'] {
   }
   .trace {
     stroke: #000;
-    stroke-width: 1;
   }
   .stops a {
     color: #000;
@@ -352,7 +332,6 @@ html[data-era='2001'] {
   }
   .published {
     border-radius: 0;
-    background: #000;
   }
   .readout {
     background: #fff;
@@ -396,7 +375,6 @@ html[data-era='2001'] {
     }
     .menu a {
       padding-block: 13px;
-      font-size: 14px;
     }
     main {
       margin-top: 20px;
@@ -442,7 +420,6 @@ html[data-era='2001'] {
       font:
         11px/1 Verdana,
         sans-serif;
-      text-transform: none;
     }
     .contact li a {
       display: inline-block;

@@ -103,7 +103,6 @@ export class Player {
     this.starts = new Uint32Array(cells.length + 1);
     cells.forEach((list, i) => (this.starts[i + 1] = this.starts[i] + list.length));
     this.lists = new Uint16Array(cells.flat());
-    this.place(map.spawns[0]);
   }
 
   /** Put them somewhere, standing still. */

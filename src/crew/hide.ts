@@ -1,6 +1,6 @@
 /** Somebody is always half hidden behind a line a bit further down. */
 import { mix, soft } from '../lib/math';
-import { lineOf, pick } from './cue';
+import { lineOf, over, pick } from './cue';
 import { everyday } from './hats';
 import { TALL, type Scene, type Stage, type Timm } from './stage';
 
@@ -25,12 +25,9 @@ export function nookOf(stage: Stage, el: Element) {
 
 function rise(scene: Scene, timm: Timm, edge: () => number, to: number, seconds: number) {
   const from = edge() + HEAD - timm.y;
-  let t = 0;
-  return scene.each(dt => {
-    t = Math.min(1, t + dt / seconds);
+  return over(scene, seconds, t => {
     timm.behind = edge();
     timm.y = timm.behind + HEAD - mix(from, to, soft(t));
-    return t === 1;
   });
 }
 
@@ -57,7 +54,6 @@ export async function popUp(stage: Stage, scene: Scene, el: Element) {
   };
 }
 
-export type Hideout = ReturnType<typeof makeHideout>;
 export function makeHideout(stage: Stage, lead: Timm, caught: () => void, signal: AbortSignal) {
   /** For a finger, and for whoever goes through the page with a keyboard or by ear. */
   const button = document.createElement('button');
@@ -83,17 +79,15 @@ export function makeHideout(stage: Stage, lead: Timm, caught: () => void, signal
   const isHere = () => !!scene?.alive && lead.behind !== undefined;
 
   /** Up, a look around, down again. */
-  async function peek(first: boolean) {
+  async function peek() {
     scene?.stop();
     const own = (scene = stage.scene());
     own.calm = true;
     lead.scene = undefined;
     lead.busy = true;
     lead.behind = nook.edge;
-    if (first) {
-      await rise(own, lead, edge, HAT, 0.2);
-      await own.wait(0.5);
-    }
+    await rise(own, lead, edge, HAT, 0.2);
+    await own.wait(0.5);
     for (let i = 1; ; i++) {
       await rise(own, lead, edge, EYES, 0.25);
       lead.facing = -1;
@@ -129,7 +123,7 @@ export function makeHideout(stage: Stage, lead: Timm, caught: () => void, signal
       if (far < 90 === isShy) return;
       isShy = !isShy;
       if (isShy) duck();
-      else peek(true);
+      else peek();
     },
     { signal }
   );
@@ -167,7 +161,7 @@ export function makeHideout(stage: Stage, lead: Timm, caught: () => void, signal
         await own.wait(0.7);
       } else Object.assign(lead, { x: nook.x, y: nook.edge + HEAD, behind: nook.edge });
       lead.mode = 'stand';
-      peek(true);
+      peek();
     },
     /** Out he comes, or he has gone somewhere else. */
     leave() {

@@ -1,3 +1,4 @@
+import { add } from '../../lib/page';
 import type { Room } from '..';
 import { thumbstick } from '../../world/controls';
 
@@ -191,19 +192,6 @@ ${thumbstick}
   .end div { margin-top: 12px; }
 }
 `;
-
-const add = <K extends keyof HTMLElementTagNameMap>(
-  to: Element,
-  tag: K,
-  className = '',
-  text = ''
-) => {
-  const element = document.createElement(tag);
-  if (className) element.className = className;
-  if (text) element.textContent = text;
-  to.append(element);
-  return element;
-};
 
 /** Seconds a line has to itself before the next one may take its place. */
 const READ = 1.5;

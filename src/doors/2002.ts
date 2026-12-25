@@ -4,7 +4,7 @@
  * and some of it is an order. Keep shaking and nothing is stuck after all.
  */
 import type { Room } from '.';
-import { mix } from '../lib/math';
+import { mix, soft } from '../lib/math';
 import {
   findLogo,
   placeLogo,
@@ -1029,7 +1029,7 @@ export async function enter({ stage, exit, signal, from, calm, leave }: Room) {
         isClear = false;
       if (!t) continue;
       // Slow to leave the pile, quick across, and a touch too far before it sits.
-      const back = t * t * (3 - 2 * t) - 1;
+      const back = soft(t) - 1;
       const go = 1 + 2.1 * back ** 3 + 1.1 * back ** 2;
       const bend = Math.sin(Math.PI * t) * 46 * ((i % 5) - 2) * 0.5;
       // The last tile waits outside the window, put together already.
@@ -1051,7 +1051,7 @@ export async function enter({ stage, exit, signal, from, calm, leave }: Room) {
     const { slide, wait, straighten, tilt } = LAST;
     const left = (1 - Math.min(1, t / slide)) ** 3;
     const up = Math.min(1, Math.max(0, (t - slide - wait) / straighten));
-    const turn = tilt * (1 + left) * (1 - up * up * (3 - 2 * up));
+    const turn = tilt * (1 + left) * (1 - soft(up));
     const c = Math.cos(turn);
     const s = Math.sin(turn);
     if (t >= slide && t - beat < slide) sound.clack(0.7);

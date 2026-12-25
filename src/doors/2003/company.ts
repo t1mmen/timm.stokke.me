@@ -1,4 +1,5 @@
 /** Who runs behind him: Indy, and every dot he has fetched. All of them take the way he took. */
+import { soft } from '../../lib/math';
 import type { Hero } from './hero';
 import type { Level } from './level';
 
@@ -13,7 +14,7 @@ interface Spot {
   y: number;
 }
 
-export interface Indy extends Spot {
+interface Indy extends Spot {
   mode: 'bed' | 'heel' | 'come';
   facing: number;
   /** How fast she is really moving, for picking her legs. */
@@ -60,7 +61,7 @@ export function company(hero: Hero) {
     spot.x = xs[a] + (xs[b] - xs[a]) * t;
     spot.y = ys[a] + (ys[b] - ys[a]) * t;
     if (!rest) return spot;
-    const eased = rest * rest * (3 - 2 * rest);
+    const eased = soft(rest);
     // Out of room at the edge of the window, they turn round.
     let x = hero.x + side * far;
     if (x < 8) x = 16 - x;
@@ -130,4 +131,3 @@ export function company(hero: Hero) {
     },
   };
 }
-export type Company = ReturnType<typeof company>;

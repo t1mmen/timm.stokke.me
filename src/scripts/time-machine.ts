@@ -69,7 +69,7 @@ function wear(index: number) {
 }
 
 /** Swap the site's own labels for the ones this era used. */
-export function translate(page: HTMLElement, era: string) {
+function translate(page: HTMLElement, era: string) {
   for (const el of page.querySelectorAll<HTMLElement>('[data-word]'))
     el.textContent = el.getAttribute(`data-${era}`) ?? el.dataset.word!;
 }
@@ -153,24 +153,20 @@ const holdStill = (event: Event) => event.preventDefault();
 
 function depart(to: number) {
   const from = current;
-  const scroll = scrollY;
-  if (scenery) {
-    const [older, newer] = [Math.min(from, to), Math.max(from, to)];
-    trip = { older, newer, from, seam: from > to ? 1 : 0, scroll, cuts: [] };
-    root.toggleAttribute('data-travelling', true);
-    change(to);
-    return slide(trip.seam);
-  }
-  const transition = document.startViewTransition(() => change(to));
   const mine: Trip = (trip = {
     older: Math.min(from, to),
     newer: Math.max(from, to),
     from,
     seam: from > to ? 1 : 0,
-    scroll,
-    transition,
+    scroll: scrollY,
   });
   root.toggleAttribute('data-travelling', true);
+  if (scenery) {
+    mine.cuts = [];
+    change(to);
+    return slide(mine.seam);
+  }
+  const transition = (mine.transition = document.startViewTransition(() => change(to)));
   addEventListener('wheel', holdStill, { passive: false });
 
   transition.ready.then(
@@ -337,7 +333,7 @@ interface Going {
   asNewStep?: boolean;
 }
 /** Go to one era in a single cut, however many lie in between. */
-export function travel(index: number, { ms = 1000, asNewStep }: Going = {}) {
+function travel(index: number, { ms = 1000, asNewStep }: Going = {}) {
   stopTeasing();
   demo = undefined;
   glide(index, ms, asNewStep);

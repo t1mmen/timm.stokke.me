@@ -19,9 +19,6 @@ html[data-era='2015'] {
       Times,
       serif;
   }
-  .emoji {
-    display: none;
-  }
   a {
     color: #007ca8;
     text-decoration: none;
@@ -118,7 +115,6 @@ html[data-era='2015'] {
   h2,
   h3 {
     font-family: var(--head);
-    font-weight: 700;
     line-height: 1.1;
     text-transform: uppercase;
   }
@@ -134,9 +130,6 @@ html[data-era='2015'] {
     margin-bottom: 4px;
     font-size: 30px;
     color: var(--muted, #bbb);
-  }
-  h3 {
-    font-size: 23px;
   }
   p + p {
     margin-top: 1.4em;
@@ -217,7 +210,6 @@ html[data-era='2015'] {
     --icon: url('../assets/eras/2015/cog.svg');
   }
   .tldr {
-    order: 0;
     background: var(--green);
     color: #fff;
     padding-top: 0;
@@ -225,7 +217,6 @@ html[data-era='2015'] {
   }
   .tldr a {
     color: #fff;
-    text-decoration: underline;
   }
 
   /* Samples: every screenshot sat in a little browser */
@@ -236,7 +227,6 @@ html[data-era='2015'] {
     content: 'samples' / '';
   }
   .photos ul {
-    display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 30px;
   }
@@ -251,7 +241,8 @@ html[data-era='2015'] {
     display: flex;
     align-items: center;
     gap: 0.4em;
-    padding: 7px 7px 7px 74px;
+    min-height: 58px;
+    padding: 7px 7px 7px 82px;
     border-radius: 5px 5px 0 0;
     background:
       radial-gradient(circle at 17px 50%, #ff4136 7px, #0000 7.5px),
@@ -263,18 +254,12 @@ html[data-era='2015'] {
     font: 700 13px/1.35 var(--head);
     color: #555;
   }
-  .photos figcaption {
-    padding-left: 82px;
-    min-height: 58px;
-  }
   .photos time {
     display: none;
   }
   .photos img {
     width: 100%;
     aspect-ratio: 4 / 3;
-    object-fit: cover;
-    object-position: var(--focus);
     border: 7px solid #ddd;
     border-top: 0;
     border-radius: 0 0 5px 5px;
@@ -433,7 +418,6 @@ html[data-era='2015'] {
     font-size: 24px;
   }
   .prose :is(ul, ol) {
-    list-style: revert;
     padding-left: 28px;
   }
   .prose hr {
@@ -466,27 +450,19 @@ html[data-era='2015'] {
     --astro-code-token-comment: #6b6b6b;
     --astro-code-token-keyword: #a71d5d;
     --astro-code-token-string: #183691;
-    --astro-code-token-string-expression: #183691;
     --astro-code-token-function: #795da3;
     --astro-code-token-constant: #0b6484;
-    --astro-code-token-parameter: #333;
-    --astro-code-token-punctuation: #333;
     --astro-code-token-inserted: #1d6e2b;
     --astro-code-token-deleted: #b31d28;
   }
-  .note {
-    display: none;
-  }
   summary {
     color: #007ca8;
-    cursor: pointer;
     padding-block: 10px;
   }
   th,
   td {
     padding: 6px 40px 6px 0;
     border-bottom: 1px solid #ddd;
-    text-align: left;
   }
 
   .strip {
@@ -502,9 +478,6 @@ html[data-era='2015'] {
   .trace {
     stroke: #22a836;
     stroke-width: 1.5;
-  }
-  .stops a {
-    color: #007ca8;
   }
   .stops [aria-current] {
     color: #333;
@@ -630,7 +603,6 @@ html[data-era='2015'] {
   @media (max-width: 24rem) {
     .stops a {
       font-size: 11px;
-      letter-spacing: 0;
     }
   }
 }

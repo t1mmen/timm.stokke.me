@@ -1,9 +1,7 @@
 /** Wakes the crew on the 2026 front page, once the page itself is out of the way. */
-import type { EraId } from '../data/eras';
+import { ERA } from './here';
 
 const root = document.documentElement;
-/** They belong to this design, also when a newer one comes along. */
-const ERA = '2026' satisfies EraId;
 /** The page shows one of them by itself on a first visit, and that is no visit. */
 const STAY = 5000;
 /** They are nothing but motion. Whoever wants less of it has a homepage, and nothing is missing. */

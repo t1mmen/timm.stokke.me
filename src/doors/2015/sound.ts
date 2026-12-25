@@ -92,7 +92,7 @@ export function tune(signal: AbortSignal) {
     hush() {
       for (const voice of voices) voice.setTargetAtTime(0, context.currentTime, 0.08);
     },
-    strain(seconds: number) {
+    strain() {
       const now = context.currentTime;
       const voice = context.createOscillator();
       const gain = context.createGain();
@@ -100,18 +100,18 @@ export function tune(signal: AbortSignal) {
       const depth = context.createGain();
       voice.type = 'sawtooth';
       voice.frequency.setValueAtTime(48, now);
-      voice.frequency.exponentialRampToValueAtTime(190, now + seconds);
+      voice.frequency.exponentialRampToValueAtTime(190, now + 1);
       shake.frequency.setValueAtTime(9, now);
-      shake.frequency.linearRampToValueAtTime(31, now + seconds);
+      shake.frequency.linearRampToValueAtTime(31, now + 1);
       depth.gain.value = 0.05;
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.07, now + seconds);
-      gain.gain.linearRampToValueAtTime(0, now + seconds + 0.03);
+      gain.gain.linearRampToValueAtTime(0.07, now + 1);
+      gain.gain.linearRampToValueAtTime(0, now + 1.03);
       shake.connect(depth).connect(gain.gain);
       voice.connect(gain).connect(pad);
       for (const part of [voice, shake]) {
         part.start();
-        part.stop(now + seconds + 0.05);
+        part.stop(now + 1.05);
       }
     },
     /** Over the edge. */

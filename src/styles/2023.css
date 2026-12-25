@@ -29,7 +29,6 @@ html[data-era='2023'] {
   h1,
   h2,
   h3 {
-    font-weight: 700;
     letter-spacing: -0.05em;
   }
   h1 {
@@ -51,6 +50,9 @@ html[data-era='2023'] {
     margin-bottom: 40px;
   }
 
+  .emoji {
+    display: inline;
+  }
   .brand {
     display: none;
   }
@@ -76,7 +78,6 @@ html[data-era='2023'] {
     order: -1;
   }
   .door {
-    padding: 4px 8px;
     color: var(--quiet);
     letter-spacing: -0.025em;
     text-decoration: none;
@@ -136,7 +137,6 @@ html[data-era='2023'] {
 
   /* Masonry, in the order it had: dogs on top, landscapes below */
   .photos ul {
-    display: grid;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(3, 160px);
     gap: 16px;
@@ -164,7 +164,7 @@ html[data-era='2023'] {
     height: 100%;
   }
   .photos img {
-    object-fit: cover;
+    object-position: 50%;
     border-radius: 8px;
   }
   .photos figcaption {
@@ -183,10 +183,7 @@ html[data-era='2023'] {
     grid-template-columns: 1fr 1fr;
     gap: 16px;
   }
-  .skills li p {
-    color: var(--text);
-    margin-bottom: 16px;
-  }
+  .skills li p,
   .philosophy p {
     color: var(--text);
     margin-bottom: 16px;
@@ -260,7 +257,6 @@ html[data-era='2023'] {
   .prose h2 {
     margin-top: 32px;
     font-size: 20px;
-    line-height: 32px;
     font-weight: 600;
     letter-spacing: normal;
     color: var(--strong);
@@ -273,7 +269,6 @@ html[data-era='2023'] {
     font-weight: 600;
   }
   .prose :is(ul, ol) {
-    list-style: revert;
     padding-left: 26px;
   }
   .prose li::marker {
@@ -290,8 +285,7 @@ html[data-era='2023'] {
   .anchor {
     opacity: 0;
   }
-  :is(h2:hover, :focus-visible) > .anchor,
-  .anchor:focus-visible {
+  h2:hover > .anchor {
     opacity: 0.4;
   }
   code {
@@ -311,15 +305,14 @@ html[data-era='2023'] {
     --astro-code-background: #282c34;
     border-radius: 6px;
     line-height: 24px;
+    --ring: var(--strong);
     --astro-code-foreground: #abb2bf;
     --astro-code-token-comment: #9097a3;
     --astro-code-token-keyword: #c678dd;
     --astro-code-token-string: #98c379;
-    --astro-code-token-string-expression: #98c379;
     --astro-code-token-function: #61afef;
     --astro-code-token-constant: #d19a66;
     --astro-code-token-parameter: #e06c75;
-    --astro-code-token-punctuation: #abb2bf;
     --astro-code-token-inserted: #98c379;
     --astro-code-token-deleted: #e06c75;
   }
@@ -332,11 +325,7 @@ html[data-era='2023'] {
   .comments {
     margin-top: 48px;
   }
-  .note {
-    display: none;
-  }
   summary {
-    cursor: pointer;
     padding-block: 8px;
   }
   .about-line details p {
@@ -345,7 +334,6 @@ html[data-era='2023'] {
   th,
   td {
     padding: 2px 32px 2px 0;
-    text-align: left;
     font-weight: 400;
   }
 
@@ -373,10 +361,6 @@ html[data-era='2023'] {
     border-radius: 6px;
     font-size: 14px;
     line-height: 20px;
-  }
-
-  pre {
-    --ring: var(--strong);
   }
 
   @media (max-width: 43rem) {

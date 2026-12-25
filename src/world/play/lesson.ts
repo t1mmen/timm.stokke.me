@@ -1,6 +1,7 @@
 import { eras, NOW, type EraId } from '../../data/eras';
 import type { World } from '..';
 import type { Room } from '../../doors';
+import { clamp } from '../../lib/math';
 import { hush, say } from '../../scripts/time-machine';
 
 const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
@@ -82,8 +83,8 @@ export function lesson({ stage, signal, calm }: Room, { engine, player, onFrame 
       return;
     }
     // First the words, then the trip, a moment to look, and home again.
-    const out = ease(Math.min(1, Math.max(0, (t - 0.7) / 1.3)));
-    const back = ease(Math.min(1, Math.max(0, (t - 3.6) / 1.1)));
+    const out = ease(clamp((t - 0.7) / 1.3));
+    const back = ease(clamp((t - 3.6) / 1.1));
     const wide = stage.clientWidth;
     const goal = here > far ? wide * 0.42 : wide * 0.58;
     const x = from + (goal - from) * (out - back);

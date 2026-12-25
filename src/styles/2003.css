@@ -21,10 +21,6 @@ html[data-era='2003'] {
   a:hover {
     text-decoration: underline;
   }
-  .emoji {
-    display: none;
-  }
-  b,
   .philosophy em {
     font-style: normal;
     font-weight: 700;
@@ -55,10 +51,8 @@ html[data-era='2003'] {
   /* The way in sits where the text starts, on the menu's own line. */
   .door {
     display: block;
-    width: fit-content;
     margin: -2px 0 -22px max(1rem, 50% - 450px);
     padding: 4px 0;
-    line-height: 16px;
     color: maroon;
     text-decoration: underline dotted #000;
     text-underline-offset: 3px;
@@ -74,8 +68,7 @@ html[data-era='2003'] {
     text-align: justify;
   }
   h1,
-  h2,
-  .post h1 {
+  h2 {
     font:
       700 13px/18px 'Trebuchet MS',
       Tahoma,
@@ -91,13 +84,11 @@ html[data-era='2003'] {
     gap: 40px 10px;
   }
   .intro,
-  .tldr,
   .contact {
     grid-column: 2;
   }
   .skills,
   .writing,
-  .photos,
   .about-line {
     grid-column: 1;
   }
@@ -144,7 +135,6 @@ html[data-era='2003'] {
 
   /* Tables of status rows, ruled with dots */
   .intro-line {
-    font-size: 10px;
     padding-bottom: 6px;
     background: radial-gradient(circle at 1px 50%, #000 0.6px, #0000 0.9px) 0 100% / 3px 1px
       repeat-x;
@@ -158,7 +148,6 @@ html[data-era='2003'] {
   }
   .skills :is(h3, p) {
     font-size: 11px;
-    line-height: 16px;
     text-align: left;
   }
   .skills ul,
@@ -215,7 +204,6 @@ html[data-era='2003'] {
     color: #fff;
   }
   .photos ul {
-    display: grid;
     grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
     gap: 16px;
     margin-top: 12px;
@@ -223,8 +211,6 @@ html[data-era='2003'] {
   .photos img {
     width: 100%;
     aspect-ratio: 4 / 3;
-    object-fit: cover;
-    object-position: var(--focus);
     border: 1px solid #000;
   }
   .photos figcaption {
@@ -266,10 +252,8 @@ html[data-era='2003'] {
     margin-top: 26px;
     font-size: 13px;
     text-transform: uppercase;
-    text-align: left;
   }
   .prose :is(ul, ol) {
-    list-style: revert;
     padding-left: 24px;
   }
   .prose hr {
@@ -294,10 +278,8 @@ html[data-era='2003'] {
     --astro-code-token-comment: #666;
     --astro-code-token-keyword: #00f;
     --astro-code-token-string: maroon;
-    --astro-code-token-string-expression: maroon;
     --astro-code-token-function: #036;
     --astro-code-token-constant: #036;
-    --astro-code-token-parameter: #000;
     --astro-code-token-punctuation: #333;
     --astro-code-token-inserted: #060;
     --astro-code-token-deleted: maroon;
@@ -305,12 +287,8 @@ html[data-era='2003'] {
   .comments {
     margin-top: 32px;
   }
-  .note {
-    display: none;
-  }
   summary {
     color: maroon;
-    cursor: pointer;
     padding-block: 4px;
   }
   table {
@@ -319,7 +297,6 @@ html[data-era='2003'] {
   th,
   td {
     padding: 0 24px 0 2px;
-    text-align: left;
   }
 
   /* The strip becomes the router graph that sat on this page */
@@ -330,7 +307,6 @@ html[data-era='2003'] {
       11px/1 'Courier New',
       Courier,
       monospace;
-    color: #000;
   }
   .plot {
     background: #fff;
@@ -338,7 +314,6 @@ html[data-era='2003'] {
   .grid {
     display: block;
     stroke: #000;
-    stroke-width: 1;
     stroke-dasharray: 1 2;
     shape-rendering: crispEdges;
   }
@@ -362,7 +337,6 @@ html[data-era='2003'] {
   }
   .stops a {
     font-weight: 700;
-    color: maroon;
   }
   .published {
     border-radius: 0;
@@ -371,7 +345,6 @@ html[data-era='2003'] {
   .readout {
     background: #fff;
     border: 1px solid #000;
-    color: #000;
     font:
       700 13px/16px 'Courier New',
       Courier,
@@ -614,7 +587,6 @@ html[data-era='2003'] {
     .door {
       margin: 6px 0 -42px 1rem;
       padding-block: 8px;
-      line-height: 20px;
     }
     /* Two small signs in the corner, each as large to the thumb as it should be. */
     &[data-room='page'] :is(.leave, .mute) {
@@ -675,30 +647,24 @@ html[data-era='2003'] {
     }
     main {
       margin-top: 20px;
+      text-align: left;
     }
     body[data-page='home'] main {
       display: flex;
       flex-direction: column;
       gap: 32px;
     }
-    main,
-    .prose {
-      text-align: left;
-    }
     h1,
-    h2,
-    .post h1 {
+    h2 {
       font-size: 17px;
       line-height: 22px;
     }
-    .intro-line,
     .byline {
       font-size: 13px;
     }
     .skills :is(h3, p),
     .writing li h3 {
       font-size: 14px;
-      line-height: 20px;
     }
     .skills li {
       grid-template-columns: 9rem 1fr;

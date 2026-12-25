@@ -1,5 +1,5 @@
 import { signs } from '../../../play/things';
-import { matter } from '../light/matter';
+import { bare } from '../light/matter';
 
 /** Where people stand to read his signs, x and z. Nothing tall may grow there. */
 export const readers = signs.map(({ at: [x, z], yaw }) => [
@@ -54,7 +54,7 @@ vec3 foliage(vec3 color, vec3 p, vec3 n, vec3 bush, float sun, float open) {
     : color * vec3(1.30, 1.50, 0.34) * (0.72 + 1.25 * toSun * toSun * toSun);
   return color * ambient(p, bush) * open + SUN * sun * direct * mix(1.0, broad, 0.75) * seen;
 }
-${/float bare\(vec2 xz\) \{[^}]*\}/.exec(matter)![0]}
+${bare}
 `;
 
 /** Triangles with whatever each corner has to know. */

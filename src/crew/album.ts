@@ -20,7 +20,7 @@ import {
 import type { HatName } from './hats';
 import { TALL, type Stage, type Timm } from './stage';
 import { drawTag } from './tag';
-import { drawHorse, drawZucchini, type } from './things';
+import { DARK, drawHorse, drawZucchini, type } from './things';
 
 // ── What they see in them ──────────────────────────────────────────────────
 
@@ -141,9 +141,9 @@ async function floorOf(cue: Cue) {
   await scene.wait(0.5);
   stage.recheck();
   await scene.wait(0.3);
-  const { left, right, bottom } = stage.boxOf(photo);
+  const { left, right, top, bottom } = stage.boxOf(photo);
   const y = Math.min(bottom - 1, stage.view.bottom - 4);
-  return { left, right, y, middle: (left + right) / 2, top: stage.boxOf(photo).top };
+  return { left, right, y, middle: (left + right) / 2, top };
 }
 
 async function canada(cue: Cue) {
@@ -262,7 +262,7 @@ async function line(cue: Cue) {
   await say(cue, lead, "he can't come to the phone.", 1.9);
   await say(cue, lead, "he's on the phone.", 1.8);
   lead.pose = undefined;
-  const tag = label(
+  const away = label(
     cue,
     () => ({ x: middle - long * 0.52, y: y - TALL - long * 0.21, w: long * 1.04, h: long * 0.23 }),
     'phone 97%'
@@ -270,7 +270,7 @@ async function line(cue: Cue) {
   await scene.wait(1.2);
   await say(cue, team[5], 'can we put it down?', 1.7);
   await say(cue, lead, 'no.', 0.9);
-  tag.away();
+  away();
   await out();
 }
 
@@ -324,7 +324,7 @@ async function indy(cue: Cue) {
     on.textBaseline = 'alphabetic';
     on.lineWidth = 3;
     on.strokeStyle = '#fff';
-    on.fillStyle = '#17131a';
+    on.fillStyle = DARK;
     for (let i = 0; i < 3; i++) {
       const t = (clock * 0.45 + i / 3) % 1;
       on.globalAlpha = Math.sin(t * Math.PI);
@@ -370,7 +370,7 @@ async function horses(cue: Cue) {
       return has;
     });
   await trot(middle - 14, 115);
-  const tag = label(
+  const away = label(
     cue,
     () => ({ x: head.x - 40, y: y - TALL - 26, w: back.x - head.x + 66, h: TALL + 27 }),
     'horse 97%'
@@ -382,7 +382,7 @@ async function horses(cue: Cue) {
   await say(cue, head, 'horses can’t talk.', 1.5);
   await say(cue, back, 'why am I always the back?', 1.8);
   // Each of them goes the way he thinks is forward.
-  tag.away();
+  away();
   back.facing = 1;
   const pull = async (timm: Timm, by: number) => {
     timm.mode = 'run';

@@ -1,6 +1,6 @@
 import { halfAngle } from '../../../lens';
 import type { Frame, Layer } from '../../../look';
-import type { Texture } from '../../../gl';
+import { texture } from '../../../gl';
 
 /**
  * Many copies of one thing standing about, x y z and a number of your own each. Every frame
@@ -73,12 +73,5 @@ function lens({ width, height }: Frame) {
 }
 
 /** Exact numbers in a texture, four in each texel. */
-function strip(gl: WebGL2RenderingContext, data: Float32Array): Texture {
-  const id = gl.createTexture()!;
-  gl.activeTexture(gl.TEXTURE0 + 15);
-  gl.bindTexture(gl.TEXTURE_2D, id);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, data.length / 4, 1, 0, gl.RGBA, gl.FLOAT, data);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  return { id, target: gl.TEXTURE_2D };
-}
+const strip = (gl: WebGL2RenderingContext, from: Float32Array) =>
+  texture(gl, { from, width: from.length / 4, height: 1, format: 'rgba32f', nearest: true });

@@ -16,12 +16,12 @@ export interface World {
   /** Settles at the visitor's first step, look or touch. */
   moved: Promise<void>;
 }
-export interface Arrival extends Partial<Place> {
-  pitch?: number;
+interface Arrival extends Place {
+  pitch: number;
   /** Things to put in every era, see `Engine.props`. */
-  props?: Engine['props'];
+  props: Engine['props'];
   /** What the marker calls the years in here. */
-  captions?: Record<EraId, string>;
+  captions: Record<EraId, string>;
 }
 
 const style = /* css */ `
@@ -46,7 +46,7 @@ ${thumbstick}`;
  */
 export async function openWorld(
   { stage, signal, calm, leave }: Room,
-  arrival: Arrival = {}
+  arrival: Arrival
 ): Promise<World> {
   const root = document.documentElement;
   const canvas = document.createElement('canvas');
@@ -60,33 +60,19 @@ export async function openWorld(
   const map = await loadMap(jungle1, signal);
   signal.throwIfAborted();
   const player = new Player(map, 24);
-  player.place({ ...map.spawns[0], ...arrival });
+  player.place(arrival);
   const load = async (era: EraId) => (await looks[era]()).default;
   const era = root.dataset.era as EraId;
   const engine = new Engine(canvas, map, player, load, { signal, calm, era });
   engine.props = arrival.props;
   canvas.addEventListener('webglcontextlost', () => signal.aborted || leave());
 
-  const fit = () => {
-    const sharp = Math.min(devicePixelRatio, 2);
-    canvas.width = Math.max(1, Math.round(stage.clientWidth * sharp));
-    canvas.height = Math.max(1, Math.round(stage.clientHeight * sharp));
-  };
-  const sizes = new ResizeObserver(fit);
-
   let first = () => {};
   const moved = new Promise<void>(done => (first = done));
   const steer = control(player, canvas, signal, () => first());
   const each: ((frame: { time: number; lapse: number }) => void)[] = [];
   const beat = { time: 0, lapse: 0 };
-  let frame = 0;
-  let then = 0;
-  const tick = (now: number) => {
-    frame = requestAnimationFrame(tick);
-    // After a pause the world goes on from where it was.
-    const lapse = Math.min(0.05, (now - (then || now)) / 1000);
-    then = now;
-    if (document.hidden) return;
+  const step = (lapse: number, now: number) => {
     moveMarker(now);
     beat.time += lapse;
     beat.lapse = lapse;
@@ -96,19 +82,13 @@ export async function openWorld(
     engine.render(beat.time, lapse);
   };
 
-  signal.addEventListener('abort', () => {
-    cancelAnimationFrame(frame);
-    sizes.disconnect();
-    setScenery();
-  });
+  signal.addEventListener('abort', () => setScenery());
   await engine.prepare(era);
   signal.throwIfAborted();
   stage.append(sheet, canvas);
-  fit();
-  sizes.observe(stage);
+  engine.run(stage, step);
   canvas.focus({ preventScroll: true });
   setScenery((left, right, seam) => engine.show(left, right, seam), arrival.captions);
-  frame = requestAnimationFrame(tick);
   void warm(engine, signal);
 
   const world: World = { engine, player, moved, onFrame: call => void each.push(call) };

@@ -131,12 +131,6 @@ const stares = [
 /** Seconds before that joke may be made again. */
 const PAUSE = 15;
 
-export interface Score {
-  walls: number;
-  hops: number;
-  stares: number;
-}
-
 export function makeBrain(
   followers: Follower[],
   you: Player,
@@ -163,7 +157,7 @@ export function makeBrain(
   let clock = 0;
   let bumped = 0;
   const crew: Follower[] = [];
-  const score: Score = { walls: 0, hops: 0, stares: 0 };
+  const score = { walls: 0, hops: 0, stares: 0 };
 
   /** How loud and from where, for a sound someone makes. The camera has the ears. */
   const ear = { loud: 0, side: 0 };
@@ -231,7 +225,7 @@ export function makeBrain(
       const { loud, side } = hear(278, -2090);
       sound.pop(0.3 + loud, side);
     }
-    scene = Math.min(scene + 1, scenes.length - 1);
+    scene++;
     seen = -1;
     turn = told = 0;
     glass.hush();

@@ -3,7 +3,7 @@
  * the plateau meets the grey rock, the gap between the rocks, the flat valley behind them.
  * All that was missing is the water.
  */
-import { smooth } from '../../../../lib/math';
+import { smooth, through } from '../../../../lib/math';
 
 /** Middle of the stream: x, z, half its width, how deep it is. */
 type Reach = [x: number, z: number, half: number, deep: number];
@@ -43,35 +43,7 @@ export const [WEST, NORTH] = [-992, -1184];
 export const [WIDTH, HEIGHT] = [412, 296];
 const REACH = 150;
 
-/** Catmull-Rom through the reaches, a point every few steps. */
-function trace(reaches: Reach[]) {
-  const line: number[][] = [];
-  for (let i = 0; i < reaches.length - 1; i++) {
-    const [a, b, c, d] = [-1, 0, 1, 2].map(
-      n => reaches[Math.min(reaches.length - 1, Math.max(0, i + n))]
-    );
-    for (let t = 0; t < 1; t += 1 / 8)
-      line.push(
-        b.map(
-          (_, k) =>
-            b[k] +
-            ((c[k] - a[k]) * t +
-              (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t +
-              (3 * b[k] - 3 * c[k] + d[k] - a[k]) * t ** 3) /
-              2
-        )
-      );
-  }
-  line.push([...reaches[reaches.length - 1]]);
-  return line;
-}
-
 export interface River {
-  cell: number;
-  width: number;
-  height: number;
-  west: number;
-  north: number;
   /** Four a cell: units to the edge (negative in the water), flow along x and z, how wild it is. */
   cells: Float32Array;
   line: number[][];
@@ -90,8 +62,8 @@ function survey(): River {
   const deep = new Float32Array(count);
   const weight = new Float32Array(count);
   const push = new Float32Array(count * 2);
-  const line = trace(valley);
-  for (const path of [line, trace(brook)])
+  const line = through(valley, 8);
+  for (const path of [line, through(brook, 8)])
     for (let n = 1; n < path.length; n++) {
       const [ax, az, aw, ad] = path[n - 1];
       const [bx, bz, bw, bd] = path[n];
@@ -169,11 +141,6 @@ function survey(): River {
     );
   };
   return {
-    cell: CELL,
-    width: WIDTH,
-    height: HEIGHT,
-    west: WEST,
-    north: NORTH,
     cells,
     line,
     edge: (x, z) => read(cells, 4, x, z),

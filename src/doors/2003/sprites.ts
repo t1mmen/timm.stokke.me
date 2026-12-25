@@ -18,7 +18,6 @@ const INK: Record<string, string> = {
   R: '#d3202a', // the little red label on it
   h: '#3a261a',
   s: '#f2bd93',
-  S: '#dc9f76',
   b: '#8a5f45', // stubble
   m: '#fff',
   W: '#fff', // the white aviators
@@ -131,6 +130,18 @@ const STRIDE: Point[] = [
 ];
 const BOB = [0, 1, 0, -1, 0, 1, 0, -1];
 
+const SIT = {
+  body: [-1, 3],
+  head: [-1, 3],
+  feet: [
+    [5, 0],
+    [7, 0],
+  ],
+  hands: [
+    [-6, -1],
+    [4, -2],
+  ],
+} satisfies Pose;
 const POSES = {
   idle: {
     feet: [
@@ -293,31 +304,8 @@ const POSES = {
     ],
     face: 'back',
   },
-  sit: {
-    body: [-1, 3],
-    head: [-1, 3],
-    feet: [
-      [5, 0],
-      [7, 0],
-    ],
-    hands: [
-      [-6, -1],
-      [4, -2],
-    ],
-  },
-  gaze: {
-    body: [-1, 3],
-    head: [-1, 3],
-    feet: [
-      [5, 0],
-      [7, 0],
-    ],
-    hands: [
-      [-6, -1],
-      [4, -2],
-    ],
-    face: 'up',
-  },
+  sit: SIT,
+  gaze: { ...SIT, face: 'up' },
   nap: {
     body: [-1, 3],
     head: [1, 5],
@@ -455,7 +443,7 @@ function stamp(grid: Grid, art: readonly string[], x: number, y: number) {
     [...row].forEach((ink, i) => ink !== '.' && dab(grid, x + i, y + j, ink))
   );
 }
-function limb(grid: Grid, from: Point, to: Point, ink: string, thick = 2) {
+function limb(grid: Grid, from: Point, to: Point, ink: string) {
   const steps = Math.max(
     1,
     Math.round(Math.max(Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1])))
@@ -464,7 +452,7 @@ function limb(grid: Grid, from: Point, to: Point, ink: string, thick = 2) {
     const t = i / steps;
     const x = from[0] + (to[0] - from[0]) * t;
     const y = from[1] + (to[1] - from[1]) * t;
-    for (let k = 0; k < thick; k++) dab(grid, x + k, y, ink);
+    for (let k = 0; k < 2; k++) dab(grid, x + k, y, ink);
   }
 }
 

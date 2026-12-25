@@ -27,7 +27,6 @@ float glimmer(vec3 p, vec3 n) {
   /** How deep the ground is cut away here, in units. Asked once for every corner of it. */
   dig: (x: number, z: number) => river().dig(x, z),
   async setup(kit: Kit) {
-    const { cells, width, height } = river();
     const ripples = new Ripples(kit);
     const rocks = stones(kit);
     await kit.rest();
@@ -35,7 +34,13 @@ float glimmer(vec3 p, vec3 n) {
     await kit.rest();
     return {
       textures: {
-        uRiver: kit.texture({ from: cells, width, height, format: 'rgba16f', clamp: true }),
+        uRiver: kit.texture({
+          from: river().cells,
+          width: WIDTH,
+          height: HEIGHT,
+          format: 'rgba16f',
+          clamp: true,
+        }),
         uLace,
       },
       layers: [

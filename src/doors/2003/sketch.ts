@@ -80,7 +80,7 @@ export function sketch(canvas: HTMLCanvasElement, calm: boolean) {
       ctx.fillStyle = '#f00';
       ctx.globalAlpha = 1;
       for (let i = 0; i < STARS; i++) {
-        if (!lit[i] || i === NOSE) continue;
+        if (!lit[i]) continue;
         const pop = calm ? 0 : 2.6 * Math.max(0, 1 - (clock - came[i]) * 3);
         ctx.beginPath();
         ctx.arc(xs[i], ys[i], 1.5 + pop, 0, 7);

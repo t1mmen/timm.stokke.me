@@ -93,6 +93,10 @@ function makeView(page: Page, w: number, h: number, dpr: number) {
     w: hole.w * px,
     h: hole.h * px,
   });
+  /** The screen in this place that shows the one before it, and how a window fits on it. */
+  const screenIn = (place: number, scroll: number) =>
+    // Read here and not above: the picture may have moved since.
+    inside(place ? screenOf(rooms[place - 1].room) : { ...page.frame, y: page.frame.y - scroll });
   const onto = ({ x, y, s }: Place, at: Place): Place => ({
     x: x + at.x * s,
     y: y + at.y * s,
@@ -234,11 +238,8 @@ function makeView(page: Page, w: number, h: number, dpr: number) {
       const child = Math.floor(out);
       const far = out - child;
       const parent = (child + 1) % PLACES;
-      if (!far) return paint(ctx, child % PLACES, { x: 0, y: 0, s: 1 }, scroll, now);
-      const screen = parent
-        ? screenOf(rooms[parent - 1].room)
-        : { ...page.frame, y: page.frame.y - scroll };
-      const { x, y, s } = inside(screen);
+      if (!far) return paint(ctx, child, { x: 0, y: 0, s: 1 }, scroll, now);
+      const { x, y, s } = screenIn(parent, scroll);
       // Straight back from the one point that stays where it is, each step so many times smaller.
       const eye = { x: x / (1 - s), y: y / (1 - s) };
       const from = (scale: number): Place => ({
@@ -252,13 +253,7 @@ function makeView(page: Page, w: number, h: number, dpr: number) {
       paint(ctx, parent, from(scale), scroll, now, parent ? from(nearer) : undefined);
     },
     /** How many times smaller the place gets on the way to the next. */
-    ratio(out: number, scroll: number) {
-      const parent = (Math.floor(out) + 1) % PLACES;
-      const screen = parent
-        ? screenOf(rooms[parent - 1].room)
-        : { ...page.frame, y: page.frame.y - scroll };
-      return 1 / inside(screen).s;
-    },
+    ratio: (place: number, scroll: number) => 1 / screenIn((place + 1) % PLACES, scroll).s,
     /** Someone is looking into a room now, or no longer. */
     visit(place: number, since?: number) {
       const it = rooms[place - 1];

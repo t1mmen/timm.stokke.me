@@ -6,7 +6,7 @@ export interface Place {
   /** Which way it faces: 0 is north, −z, and it turns clockwise. */
   yaw: number;
 }
-export interface Tree {
+interface Tree {
   x: number;
   z: number;
   /** Where the trunk meets the ground. */
@@ -15,15 +15,13 @@ export interface Tree {
   crown: [number, number];
   radius: number;
 }
-export interface Part {
+interface Part {
   material: Material;
   first: number;
   count: number;
 }
 
 export interface About {
-  name: string;
-  title: string[];
   low: Vec3;
   high: Vec3;
   /** Points at the sun he set in 1998. The baked light agrees with it. */
@@ -31,7 +29,7 @@ export interface About {
   parts: Part[];
   trees: Tree[];
   spawns: Place[];
-  lights: (Place & { color: number[] })[];
+  lights: Place[];
   things: (Place & { kind: string })[];
 }
 

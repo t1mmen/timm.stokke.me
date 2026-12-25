@@ -3,37 +3,16 @@
  * water at the foot. Every point also knows where it would be on a plain square frame,
  * so the walls can start out flat and buckle.
  */
+import { through } from '../../lib/math';
 import { luck } from './pieces';
 
 type Point = [x: number, y: number];
 export const WALLS = 42;
-export const ARCHES = 4;
+const ARCHES = 4;
 const FAR = 2700;
 const FLOOR = 1300;
 /** Position on rock (2), on the frame (4), then how far in from the edge, how far to the next sheet, which sheet. */
-export const STRIDE = 9;
-
-/** A smooth line through the points, `steps` to each stretch. */
-function through(points: Point[], steps: number) {
-  const out: Point[] = [];
-  for (let i = 0; i < points.length - 1; i++) {
-    const [a, b, c, d] = [-1, 0, 1, 2].map(
-      k => points[Math.min(points.length - 1, Math.max(0, i + k))]
-    );
-    for (let j = 0; j < steps; j++) {
-      const t = j / steps;
-      const at = (k: 0 | 1) =>
-        0.5 *
-        (2 * b[k] +
-          (c[k] - a[k]) * t +
-          (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t +
-          (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3);
-      out.push([at(0), at(1)]);
-    }
-  }
-  out.push(points.at(-1)!);
-  return out;
-}
+const STRIDE = 9;
 
 const SIDE = 9;
 const RIM = 5;

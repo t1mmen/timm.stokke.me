@@ -32,10 +32,10 @@ Every year has something to play, behind a button that says what it does. Escape
 
 ```
 node scripts/world/compile.mjs path/to/jungle1.bsp path/to/cs_desert.bsp
-node src/doors/2000/pack.mjs
+node scripts/world/pack.mjs
 ```
 
-The second line packs the desert to half its size.
+The desert is the map from Beta 1.1. The second line packs it to half its size.
 
 Only my own geometry and light go in. No textures, sounds or art from either game are in here.
 
@@ -46,7 +46,7 @@ On the 2026 page someone small hides behind one of the lines. Touch him, or the 
 - What has `data-act="<name>"` in `src/pages/index.astro` can be touched. The scene with that name is in `src/crew/life.ts`, `skills.ts` or `album.ts`.
 - `src/crew/index.ts` runs them, `stage.ts` moves and draws them, and `cue.ts` is what the scenes have in common.
 - `hide.ts` picks where he hides, and `portrait.ts` takes the group photo once the nine main scenes are found.
-- A scene may move and hide words, but never changes the text. Whatever it does goes through `cue.undo`, so the page is itself again when the scene ends or is interrupted.
+- A scene may move and hide words, but never changes the text. What it draws and the words it lifts are put back for it. Anything else it does to the page goes through `cue.undo`, so the page is itself again when the scene ends or is interrupted.
 - With reduced motion there is no crew, only a homepage.
 
 #### Tests
@@ -65,6 +65,6 @@ SITE=https://… yarn test        a site that is deployed already
 Layouts, colours and graphics come from the old sites themselves or their captures on archive.org. The logos are redrawn in their own style to say timm.stokke.me, and the name each site had then shows next to its year.
 
 - **1998**: the original was a black page on a white one. Here the black goes to the edges.
-- **2001**: only the intro page survives. The pages behind it are a guess in the same style.
+- **2001**: the intro page and the header of the pages behind it survive. The rest of those pages is a guess in the same style.
 - **2002, 2003, 2015**: some headings are hard to read in their original colours. Anyone whose system asks for more contrast gets darker or lighter ones.
 - **2018**: the site was a portrait and "@todo all this". The rest uses the defaults of the kit it was made with.

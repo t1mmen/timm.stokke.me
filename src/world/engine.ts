@@ -14,7 +14,7 @@ const NEAR = 4;
 const FAR = 7000;
 /** A look draws this much past the cut, so blurs near it have something to blur. */
 const PAST = 24;
-const [BAKED, SUN_MAP, GROUND, SCENE, DEPTH, SUN_DEPTH] = units.keys();
+const [BAKED, SUN_MAP, SCENE, DEPTH, SUN_DEPTH] = units.keys();
 
 interface Piece {
   layer: Layer;
@@ -58,9 +58,7 @@ export class Engine {
   readonly gl: WebGL2RenderingContext;
   readonly kit: Kit;
   /** How much of the screen's sharpness is used. Goes down by itself when frames take too long. */
-  quality = 1;
-  /** Keep the quality as it is. */
-  steady = false;
+  private quality = 1;
   /** Things that stand in the place in every era. Asked once per look, before it is first drawn. */
   props?: (era: EraId, look: Look, kit: Kit) => Layer[];
   private styles = new Map<EraId, Style | Promise<Style | undefined>>();
@@ -68,9 +66,8 @@ export class Engine {
   private world: Mesh;
   private screen: Mesh;
   private now = new Float32Array(16 * 3 + 4 * 5);
-  private buffer: WebGLBuffer;
   private noSun: SunMap;
-  private common: Record<number, Texture>;
+  private baked: Texture;
   private slow = 0;
   private late = 0;
   /** Ready, but never drawn. A graphics card only really gets a shader ready at its first use. */
@@ -83,6 +80,33 @@ export class Engine {
   private held: Style[] = [];
   private fitting = { uFit: new Float32Array(2) };
   private frame: Frame;
+
+  /** Keeps the picture as big as the stage, and calls `each` before every frame somebody can see. */
+  run(stage: HTMLElement, each: (lapse: number, now: number) => void, fitted = () => {}) {
+    const { element } = this;
+    const fit = () => {
+      const sharp = Math.min(devicePixelRatio, 2);
+      element.width = Math.max(1, Math.round(stage.clientWidth * sharp));
+      element.height = Math.max(1, Math.round(stage.clientHeight * sharp));
+      fitted();
+    };
+    const sizes = new ResizeObserver(fit);
+    fit();
+    sizes.observe(stage);
+    let then = 0;
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
+      // After a pause it goes on from where it was.
+      const lapse = Math.min(0.05, (now - (then || now)) / 1000);
+      then = now;
+      if (!document.hidden) each(lapse, now);
+    };
+    let frame = requestAnimationFrame(tick);
+    this.kit.signal.addEventListener('abort', () => {
+      cancelAnimationFrame(frame);
+      sizes.disconnect();
+    });
+  }
 
   constructor(
     readonly element: HTMLCanvasElement,
@@ -126,7 +150,7 @@ export class Engine {
     this.world = new Mesh(gl, {
       attributes: {
         aPosition: { data: map.position, size: 4 },
-        aNormal: { data: withoutPadding(map.normal), size: 3, unit: true },
+        aNormal: { data: map.normal, size: 4, unit: true },
         aTexel: { data: map.texel, size: 2 },
         aLight: { data: map.light, size: 2, unit: true },
       },
@@ -135,8 +159,7 @@ export class Engine {
     this.screen = new Mesh(gl, {
       attributes: { aCorner: { data: new Int8Array([-1, -1, 3, -1, -1, 3]), size: 2 } },
     });
-    this.buffer = gl.createBuffer()!;
-    gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, this.buffer);
+    gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, gl.createBuffer());
     gl.bufferData(gl.UNIFORM_BUFFER, this.now.byteLength, gl.DYNAMIC_DRAW);
     const { ground, low } = map;
     const [wx, wz] = [0.86, 0.51];
@@ -145,16 +168,7 @@ export class Engine {
       [low[0], low[2], 1 / (ground.width * ground.cell), 1 / (ground.height * ground.cell)],
       64
     );
-    this.common = {
-      [BAKED]: texture(gl, { from: map.atlas, clamp: true }),
-      [GROUND]: texture(gl, {
-        from: ground.cells,
-        width: ground.width,
-        height: ground.height,
-        format: 'rg16f',
-        clamp: true,
-      }),
-    };
+    this.baked = texture(gl, { from: map.atlas, clamp: true });
     this.noSun = this.makeSunMap(1);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.noSun.target);
     gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -202,13 +216,13 @@ export class Engine {
   private async make(era: EraId): Promise<Style> {
     const { gl, kit, map } = this;
     const look = await this.load(era);
-    const extras = (await look.setup?.(kit)) ?? {};
+    const extras = await look.setup(kit);
     kit.signal.throwIfAborted();
     const mine = `${look.shared ?? ''}\n${look.sky}\n`;
     const vertex = glsl.vertexHead + mine;
     const fragment = glsl.fragmentHead + mine;
     const move = look.move ?? glsl.still;
-    const program = (v: string, f: string, names?: string[]) =>
+    const program = (v: string, f: string, names: string[]) =>
       new Program(gl, vertex + v, fragment + f, names);
     const world = program(
       `${move}${glsl.worldVertex}`,
@@ -270,17 +284,19 @@ export class Engine {
     frame.time = time;
     frame.lapse = lapse;
     const [left, right, seam] = this.shown;
-    const cut = left === right ? element.width : Math.round(seam * element.width);
+    const cut = Math.round(seam * element.width);
     const a = this.style(left) ?? this.style(right);
+    if (!a) return;
     const b = this.style(right) ?? a;
-    if (!a || !b) return;
     this.rehearse(a, b);
     // Two eras on screen, two grounds: the eye stands between them, nearer to the bigger half.
     const share = a === b ? 1 : seam;
     this.player.dug = this.dug(a) * share + this.dug(b) * (1 - share);
-    if (cut > 0) this.draw(a, 0, a === b ? element.width : cut);
-    if (cut < element.width && a !== b) this.draw(b, cut, element.width);
-    else if (cut <= 0 && a === b) this.draw(b, 0, element.width);
+    if (a === b) this.draw(a, 0, element.width);
+    else {
+      if (cut > 0) this.draw(a, 0, cut);
+      if (cut < element.width) this.draw(b, cut, element.width);
+    }
     gl.bindVertexArray(null);
     this.tidy(a, b);
   }
@@ -341,7 +357,7 @@ export class Engine {
     const block = look.lines
       ? Math.max(1, Math.round(element.height / look.lines / tall))
       : Math.max(1, Math.sqrt((element.width * element.height) / (look.pixels ?? Infinity))) /
-        Math.max(0.25, this.quality);
+        this.quality;
     const width = Math.ceil(element.width / block);
     const height = Math.ceil(element.height / block);
     const canvas = this.fit(style, width, height);
@@ -488,11 +504,9 @@ export class Engine {
   }
 
   private bind(sunMap: SunMap) {
-    const { gl, common } = this;
-    for (const unit in common) {
-      gl.activeTexture(gl.TEXTURE0 + Number(unit));
-      gl.bindTexture(gl.TEXTURE_2D, common[unit].id);
-    }
+    const { gl } = this;
+    gl.activeTexture(gl.TEXTURE0 + BAKED);
+    gl.bindTexture(gl.TEXTURE_2D, this.baked.id);
     // Last frame's picture must not be bound while this one is drawn.
     for (const unit of [SCENE, DEPTH]) {
       gl.activeTexture(gl.TEXTURE0 + unit);
@@ -617,7 +631,7 @@ export class Engine {
     const slow = lapse > 1 / 45;
     this.slow = slow ? this.slow + 1 : Math.max(0, this.slow - 2);
     this.late = this.slow ? this.late + (slow ? lapse : 0) : 0;
-    if (this.steady || this.slow < 30 || this.quality <= 0.5) return;
+    if (this.slow < 30 || this.quality <= 0.5) return;
     // The slower it was, the bigger the step, so that it is over in one or two.
     const step = Math.sqrt(1 / 60 / (this.late / this.slow));
     this.quality = Math.max(0.5, this.quality * Math.min(0.85, Math.max(0.6, step)));
@@ -627,11 +641,8 @@ export class Engine {
 
 const unit = (v: number[]) => v.map(n => n / Math.hypot(...v));
 
-const withoutPadding = (normal: Int8Array) => normal.filter((_, i) => i % 4 < 3);
-
 const view = new Float32Array(16);
 const lens = new Float32Array(16);
-const both = new Float32Array(16);
 /** Fills in uViewProjection and uInverse. `fitX` and `fitY`: the part of the picture that is on screen. */
 function aim(
   now: Float32Array,
@@ -661,9 +672,8 @@ function aim(
     for (let j = 0; j < 4; j++) {
       let sum = 0;
       for (let k = 0; k < 4; k++) sum += lens[k * 4 + j] * view[i * 4 + k];
-      both[i * 4 + j] = sum;
+      now[i * 4 + j] = sum;
     }
-  now.set(both, 0);
 
   // Undo the lens, then the view. Simpler and steadier than inverting the product.
   const [a, b, c] = [1 / lens[0], 1 / lens[5], 1 / lens[14]];

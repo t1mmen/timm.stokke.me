@@ -78,7 +78,8 @@ export function wire(context: BaseAudioContext) {
   }
 
   /** Two little bells and a hammer between them, twice. */
-  function ring(at = now()) {
+  function ring() {
+    const at = now();
     const bells = new GainNode(context, { gain: 1.5 });
     bells.connect(roof);
     for (const start of [0, 0.62])
@@ -109,7 +110,8 @@ export function wire(context: BaseAudioContext) {
     rush(pluck(at + 0.09, 0.2, 0.04), at + 0.09, 0.06, 'bandpass', 2600);
   }
   /** What a slice of zucchini says when it moves. */
-  function pop(note = 60, at = now()) {
+  function pop(note: number) {
+    const at = now();
     const osc = tone(pluck(at, 0.22, 0.09, 0.002, master), hertz(note), at, 0.12);
     osc.frequency.setValueAtTime(hertz(note) * 0.6, at);
     osc.frequency.exponentialRampToValueAtTime(hertz(note) * 1.5, at + 0.05);
@@ -124,13 +126,15 @@ export function wire(context: BaseAudioContext) {
     });
   }
   /** The other end ringing, as you hear it from this end. */
-  function ringing(at = now()) {
+  function ringing() {
+    const at = now();
     const gain = hold(at, 0.06, 1.1);
     tone(gain, 440, at, 1.1);
     tone(gain, 480, at, 1.1);
   }
   /** Two computers in 1998 agreeing on a speed. Returns how long they take. */
-  function modem(at = now()) {
+  function modem() {
+    const at = now();
     const loud = 0.075;
     tone(hold(at, loud, 0.3), 1375, at, 0.3);
     const answer = tone(hold(at + 0.4, loud, 0.75), 2100, at + 0.4, 0.75);
@@ -165,7 +169,7 @@ export function wire(context: BaseAudioContext) {
     source.connect(hiss);
     source.start();
   }
-  const open = (on: boolean) => hiss.gain.setTargetAtTime(on ? 0.006 : 0, now(), 0.05);
+  const open = () => hiss.gain.setTargetAtTime(0.006, now(), 0.05);
 
   const mute = (on: boolean) =>
     master.gain.setTargetAtTime(on ? 0 : 0.8, context.currentTime, 0.015);
@@ -223,13 +227,13 @@ export const PLAYERS = [
   ['everything', 'xxxxxxxxxxxxxxxx'],
 ] as const;
 /** Beats a minute: as it starts, more for every key, and after the drop. */
-const POLITE = 116;
+export const POLITE = 116;
 const EAGER = 6;
 const JUNGLE = 172;
 
 /**
  * The hold music. It is a polite bossa nova until `drop`, which lets the whole
- * song through the wire at twice the speed.
+ * song through the wire at one and a half times the speed.
  */
 export function music(sound: Sound, onBeat: (beat: Beat) => void) {
   const { context, line, floor, roof, pluck, hold, tone, rush } = sound;
@@ -374,7 +378,7 @@ export function music(sound: Sound, onBeat: (beat: Beat) => void) {
     },
     /** One more player, who can't wait for the bar to come round. Returns how many there are. */
     improve() {
-      if (fast || level === players.length) return level;
+      if (level === players.length) return level;
       players[level++](context.currentTime + 0.005, 1.6);
       if (level === 6) low.gain.setTargetAtTime(0.5, context.currentTime, 0.02);
       return level;

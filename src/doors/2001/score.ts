@@ -4,7 +4,7 @@
  */
 import { hertz, whiteNoise } from '../../lib/sound';
 
-export const BPM = 140;
+const BPM = 140;
 export const BEAT = 60 / BPM;
 
 /** Where the show turns. The picture reads these too, so a cut can't miss its sound. */
@@ -280,7 +280,7 @@ export function band(ctx: BaseAudioContext, out: AudioNode) {
       hat(at(n + 0.5), true);
       sixteenths((step, time) => {
         if (step % 4) hat(time, false, 0.8);
-        const root = bar < 8 ? 29 : CHORDS[bar % 4][0] - 24;
+        const root = bar < 8 ? 29 : chord[0] - 24;
         bass(time, root + BASS[step], 0.25 + 0.6 * ((n - 16) / 32));
       });
       if (n === CUE.drop) boom(at(n));

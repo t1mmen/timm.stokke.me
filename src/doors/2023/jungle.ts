@@ -2,7 +2,7 @@
  * The place behind the hold music. Leaves in three depths, mist between them, and
  * Timm's photo hanging in the middle as the lamp that lights it all.
  */
-import { attempt } from '../../lib/gl';
+import { attempt, upload } from '../../lib/gl';
 import {
   BANANA,
   FERN,
@@ -304,14 +304,7 @@ export function jungle(canvas: HTMLCanvasElement, images: HTMLImageElement[], ca
   }));
   function hang(image: HTMLImageElement, i: number) {
     if (hung[i].texture || !image.complete || !image.naturalWidth) return;
-    const texture = gl!.createTexture();
-    gl!.bindTexture(gl!.TEXTURE_2D, texture);
-    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, image);
-    gl!.generateMipmap(gl!.TEXTURE_2D);
-    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_MIN_FILTER, gl!.LINEAR_MIPMAP_LINEAR);
-    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_S, gl!.CLAMP_TO_EDGE);
-    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_T, gl!.CLAMP_TO_EDGE);
-    hung[i].texture = texture;
+    hung[i].texture = upload(gl!, image);
   }
 
   const buffer = gl.createBuffer();

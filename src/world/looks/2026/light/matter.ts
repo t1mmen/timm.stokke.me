@@ -1,3 +1,10 @@
+/** Where feet or water keep the grass away: 1 is bare earth. */
+export const bare = /* glsl */ `
+float bare(vec2 xz) {
+  float edge = river(xz) + (drift(xz * 0.05) - 0.5) * 22.0;
+  return max(smoothstep(0.585, 0.665, mottle(xz * 0.0068 + 11.0)), smoothstep(26.0, 8.0, edge));
+}`;
+
 /** Rock, soil and wood up close. The colours come from the tiles in stuff.ts. */
 export const matter = /* glsl */ `
 const float ROCK = 0.0, EARTH = 1.0, BOARDS = 2.0, THATCH = 3.0, MOSS = 4.0, BARK = 5.0, GRIT = 6.0;
@@ -64,12 +71,7 @@ Skin cliff(vec3 p, vec3 n) {
   return s;
 }
 
-/** Where feet or water keep the grass away: 1 is bare earth. */
-float bare(vec2 xz) {
-  float edge = river(xz) + (drift(xz * 0.05) - 0.5) * 22.0;
-  return max(smoothstep(0.585, 0.665, mottle(xz * 0.0068 + 11.0)), smoothstep(26.0, 8.0, edge));
-}
-
+${bare}
 Skin meadow(vec3 p, vec3 n) {
   Skin grass = spread(MOSS, p.xz / 118.0, n);
   Skin soil = spread(EARTH, p.xz / 96.0, n);
@@ -81,18 +83,15 @@ Skin meadow(vec3 p, vec3 n) {
   return Skin(mix(green, soil.color, mask), normalize(mix(grass.normal, soil.normal, mask)), mix(grass.open, soil.open, mask), mix(grass.high, soil.high, mask));
 }
 
-/** What the original's own polygons look like now: huts, and whatever nobody took over. */
+/** What is left of the original's own polygons: the huts. The rest is hidden, see 2026.ts. */
 vec3 surface(Surface s) {
   vec3 p = s.position, n = s.normal;
   vec2 uv = s.texel / 256.0;
   Skin skin;
   if (s.material == ROOF) skin = laid(THATCH, uv, p, n);
   else if (s.material == PLANKS) skin = laid(BOARDS, uv * 2.0, p, n);
-  else if (s.material == BEAM) skin = laid(BOARDS, uv, p, n);
-  else if (s.material == TRUNK) skin = laid(BARK, uv, p, n);
-  else if (s.material == LEAVES) return air(leaf(turf(p.xz + p.y) * 1.1 * (0.5 + mottle(vec2(p.x + p.z, p.y) * 0.12)), p, n), p);
-  else skin = cliff(p, n);
-  if (s.material == PLANKS || s.material == BEAM) {
+  else skin = laid(BOARDS, uv, p, n);
+  if (s.material != ROOF) {
     // Twenty-eight winters: wet feet, moss, and rain stains under every ledge.
     float foot = smoothstep(46.0, 4.0, p.y - ground(p.xz).x + (mottle(p.xz * 0.06) - 0.5) * 50.0);
     float stain = smoothstep(0.42, 0.72, mottle(vec2((p.x + p.z) * 0.07, p.y * 0.008)));

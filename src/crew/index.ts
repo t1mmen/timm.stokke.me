@@ -8,7 +8,7 @@ import { clamp, mix } from '../lib/math';
 import { album, argue } from './album';
 import type { Act, Cue } from './cue';
 import { makeHideout, nookOf, popUp } from './hide';
-import { life } from './life';
+import { life, spell } from './life';
 import { hang, pose } from './portrait';
 import { skills } from './skills';
 import { makeStage, type Scene } from './stage';
@@ -143,9 +143,8 @@ export function start(signal: AbortSignal, from?: string) {
   // Opened by hand, with the arrows, or by whoever was found behind it.
   const watch = new MutationObserver(() => {
     const open = wall.querySelector<HTMLElement>('[data-open]');
-    const isAbout = now && (album[now.name] || !open);
     if (open?.dataset.act) perform(open);
-    else if (open || isAbout) stop();
+    else stop();
     stage.recheck();
   });
   watch.observe(wall, { subtree: true, attributeFilter: ['data-open'] });
@@ -216,7 +215,7 @@ export function start(signal: AbortSignal, from?: string) {
       if (lead.x === -60) lead.y = nookOf(stage, next).y;
       hideout.hide(next, nameOf(next)).then(greet);
     } else if (at) hideout.leave();
-    else if (!at && lead.behind === undefined && stage.seen(lead.y) && !lead.goal && lead.x > 0)
+    else if (lead.behind === undefined && stage.seen(lead.y) && !lead.goal && lead.x > 0)
       lead.pose = 'sit';
   }, 250);
   function greet() {
@@ -290,12 +289,9 @@ export function start(signal: AbortSignal, from?: string) {
     ).length;
     const { top } = bill.getBoundingClientRect();
     if (bill.textContent && (top > innerHeight || top < 0)) return;
-    const minutes = Math.floor(tally.worked / 60);
-    const seconds = tally.worked % 60;
-    const span = [minutes && `${minutes} min`, (seconds || !minutes) && `${seconds} s`];
     const { acts: many } = tally;
     const text = many
-      ? `So far they've acted out ${many === 1 ? 'one thing' : `${many} things`} about me, and got ${many === 1 ? 'it' : 'all of them'} wrong. It took them ${span.filter(Boolean).join(' ')}, all of them added up.`
+      ? `So far they've acted out ${many === 1 ? 'one thing' : `${many} things`} about me, and got ${many === 1 ? 'it' : 'all of them'} wrong. It took them ${spell(tally.worked)}, all of them added up.`
       : `There are ${crew} of them, one for every day I made something in the past year. They've read this page, and they're 97% sure they know me.`;
     if (bill.textContent !== text) bill.textContent = text;
   }

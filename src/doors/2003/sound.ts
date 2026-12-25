@@ -1,6 +1,6 @@
 /** Everything he makes a noise with. Built from oscillators and one second of noise. */
 
-import { rememberMuted, wasMuted, whiteNoise } from '../../lib/sound';
+import { keepAwake, rememberMuted, wasMuted, whiteNoise } from '../../lib/sound';
 
 /** Each dot is the next note, so fetching them all plays the tune. In steps of a major scale. */
 const TUNE = [
@@ -22,14 +22,7 @@ export function makeSound(signal: AbortSignal) {
   out.connect(ctx.destination);
   const hiss = whiteNoise(ctx, 1);
 
-  /** Browsers allow this from a click or a key, never before. */
-  function wake() {
-    if (!signal.aborted && !document.hidden) void ctx.resume().catch(() => {});
-  }
-  signal.addEventListener('abort', () => {
-    out.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
-    setTimeout(() => ctx.close().catch(() => {}), 250);
-  });
+  const wake = keepAwake(ctx, signal, { out, fade: 0.04, after: 250, also: ['pointerup'] });
 
   interface Note {
     to?: number;
@@ -79,7 +72,6 @@ export function makeSound(signal: AbortSignal) {
 
   return {
     wake,
-    hush: () => void ctx.suspend().catch(() => {}),
     get muted() {
       return muted;
     },

@@ -70,7 +70,7 @@ float facet(vec2 p) {
   return 0.5;
 }
 vec3 surface(Surface s) {
-  vec3 color = vec3[](GREEN, vec3(0.97, 0.93, 0.84), vec3(0.42, 0.30, 0.38), GREEN, RED, vec3(0.98, 0.72, 0.36), vec3(0.62, 0.36, 0.38))[min(s.material, BEAM)];
+  vec3 color = vec3[](GREEN, vec3(0.97, 0.93, 0.84), vec3(0.42, 0.30, 0.38), GREEN, RED, vec3(0.98, 0.72, 0.36), vec3(0.62, 0.36, 0.38))[s.material];
   vec3 a = abs(s.normal);
   vec2 flat_ = a.y > 0.6 ? s.position.xz : a.x > a.z ? s.position.zy : s.position.xy;
   float tone = s.material <= CLIFF ? facet(flat_ / (s.material == GRASS ? 130.0 : 95.0)) - 0.5 : 0.0;

@@ -44,7 +44,7 @@ export const STILL: Dog = {
   holds: false,
 };
 /** The middle of her is 0 and the ground is this. */
-export const GROUND = 111;
+const GROUND = 111;
 
 /** Her neck, shoulders and seat, clockwise from under her left ear. Sitting, then standing. */
 const TORSO: readonly (readonly [sit: Point, stand: Point])[] = [
@@ -296,7 +296,8 @@ export function marley() {
   const light = { x: 0, y: 0 };
   /** Room for all of her in any direction, in units. */
   const [HALF, OVER, UNDER] = [84, 134, 8];
-  let sharp = 1;
+  /** Dots of the screen to a pixel, and to a unit of her at her largest. */
+  let [scale, sharp] = [1, 1];
   /** How she was last drawn. She sits still a lot, and then the picture will do. */
   const was: Dog = { ...STILL, unit: 0 };
   const torso = TORSO.map(() => [0, 0] as [number, number]);
@@ -379,7 +380,7 @@ export function marley() {
     ctx.lineWidth = fat;
     ctx.lineJoin = 'round';
     for (const it of LEGS) {
-      if (!fat) ctx.fillStyle = it.far && dog.up ? shade(dog.up) : FUR;
+      if (!fat) ctx.fillStyle = it.far && dog.up > 0.5 ? FUR_FAR : FUR;
       leg(it, dog);
       if (it.far) paint();
     }
@@ -405,10 +406,10 @@ export function marley() {
     paint(HEAD);
     ctx.restore();
   }
-  const shade = (up: number) => (up > 0.5 ? FUR_FAR : FUR);
 
   return {
-    fit(unit: number, scale: number) {
+    fit(unit: number, dense: number) {
+      scale = dense;
       sharp = unit * scale;
       smooth.canvas.width = Math.ceil(HALF * 2 * sharp);
       smooth.canvas.height = Math.ceil((OVER + UNDER) * sharp);
@@ -416,7 +417,7 @@ export function marley() {
       coarse.canvas.height = Math.ceil(((OVER + UNDER) * unit) / PIXEL);
       was.unit = 0;
     },
-    draw(onto: CanvasRenderingContext2D, dog: Dog, scale: number, alpha: number, pixels: boolean) {
+    draw(onto: CanvasRenderingContext2D, dog: Dog, alpha: number, pixels: boolean) {
       const { unit } = dog;
       const s = pixels ? unit / PIXEL : Math.min(sharp, unit * scale);
       if (pixels !== inPixels) was.unit = 0;
@@ -472,7 +473,7 @@ export function marley() {
     // Her chest, and four white socks.
     ctx.beginPath();
     const cx = mix(0, 39, up);
-    const cy = mix(74, 74, up) + bob(dog);
+    const cy = 74 + bob(dog);
     ctx.ellipse(cx, cy, mix(18, 12, up), mix(27, 22, up), mix(0, -0.15, up), 0, 7);
     ctx.fill();
     for (const { paw, phase, far } of LEGS) {
@@ -506,9 +507,7 @@ export function marley() {
     if (up < 1) {
       // Where one front leg ends and the rest of her begins.
       ctx.globalAlpha = 0.32 * (1 - up);
-      ctx.strokeStyle = DARK;
       ctx.lineWidth = 1.3;
-      ctx.lineCap = 'round';
       ctx.beginPath();
       for (const side of [-1, 1]) {
         ctx.moveTo(side * 23.5, 80);
@@ -634,7 +633,6 @@ export function marley() {
       ctx.fill(TONGUE);
       ctx.restore();
     }
-    ctx.fillStyle = ctx.strokeStyle = DARK;
     if (!inPixels) {
       ctx.globalAlpha = 0.22;
       ctx.lineWidth = 1.3;

@@ -1,6 +1,6 @@
 /** The six things he knows, one for each card. Whoever does one wears the emoji off it. */
 import { clamp, dice, inOut, mix } from '../lib/math';
-import { comeOver, enlist, inView, linesInView, type Act, type Cue } from './cue';
+import { comeOver, enlist, inView, linesInView, over, show, type Act, type Cue } from './cue';
 import { TALL, type Stage, type Timm } from './stage';
 
 /** Whoever does it needs the hat for it, and the hat is on the page. */
@@ -33,7 +33,7 @@ async function leadThem(cue: Cue) {
   stage.say(lead, 'follow me!', 1.4);
   const team = await Promise.all(
     Array.from({ length: 11 }, async (_, i) => {
-      const timm = await enlist(cue, i * 2, start);
+      const timm = await enlist(cue, i * 2, { x: start.left, y: start.y });
       await stage.go(timm, start.left + 24 + i * 15, start.y);
       return timm;
     })
@@ -44,11 +44,10 @@ async function leadThem(cue: Cue) {
     return { x: i % 2 ? line.left + 12 : line.right - 12, y: line.y };
   });
   way.push({ x: start.left + 10, y: start.y });
-  const walk = (timm: Timm, late: number) =>
-    (async () => {
-      await scene.wait(late);
-      for (const { x, y } of way) await stage.go(timm, x, y);
-    })();
+  const walk = async (timm: Timm, late: number) => {
+    await scene.wait(late);
+    for (const { x, y } of way) await stage.go(timm, x, y);
+  };
   lead.speed = 250;
   for (const timm of team) timm.speed = 250;
   scene.wait(3.5).then(() => stage.say(team[6], 'where are we going?', 1.8));
@@ -112,8 +111,8 @@ async function napkin(cue: Cue) {
     ({ top, bottom }) => bottom > stage.view.top && top < stage.view.bottom
   );
   const hidden = photos.map(({ el }) => el);
-  const show = () => hidden.forEach(img => (img.style.opacity = ''));
-  cue.undo(show);
+  const unhide = () => hidden.forEach(img => (img.style.opacity = ''));
+  cue.undo(unhide);
   const roll = dice(3);
   const wobble = near.map(() => [roll(), roll(), roll()]);
   let drawn = 0;
@@ -121,7 +120,7 @@ async function napkin(cue: Cue) {
   const x0 = lead.x;
   const y0 = lead.y;
   const late = (x: number, y: number) => Math.min(0.8, Math.hypot(x - x0, y - y0) / 1100);
-  const pencil = (on: CanvasRenderingContext2D) => {
+  const away = show(cue, on => {
     on.strokeStyle = stage.colors.ink;
     on.lineCap = 'round';
     near.forEach((word, i) => {
@@ -161,9 +160,7 @@ async function napkin(cue: Cue) {
       on.stroke();
       on.globalAlpha = 1;
     }
-  };
-  stage.props.add(pencil);
-  cue.undo(() => stage.props.delete(pencil));
+  });
   await scene.each(dt => (drawn = Math.min(1, drawn + dt / 1.5)) === 1);
   await scene.wait(stage.say(lead, 'done. it says everything.', 2.2) + 0.7);
   const other = await enlist(cue, 0, { x: x0 + 40, y: y0 }, 'builder');
@@ -177,9 +174,8 @@ async function napkin(cue: Cue) {
     for (const word of near) if (drawn <= late(word.x, word.y)) stage.drop(word);
     return !drawn;
   });
-  for (const word of near) stage.drop(word);
-  stage.props.delete(pencil);
-  show();
+  away();
+  unhide();
   back();
   stage.leave(other);
 }
@@ -199,14 +195,11 @@ async function nudge(cue: Cue) {
     stage.say(timm, text, 1.1);
     timm.pose = 'skid';
     const from = at;
-    let t = 0;
     const { x } = timm;
-    await scene.each(dt => {
-      t = Math.min(1, t + dt * 3);
+    await over(scene, 1 / 3, t => {
       at = mix(from, to, inOut(t));
       el.style.translate = `${at}px 0`;
       timm.x = x + at - from;
-      return t === 1;
     });
     timm.pose = undefined;
     timm.x = x;
@@ -282,22 +275,20 @@ async function outage(cue: Cue) {
     on: 0.7 + roll() * 1.6,
     blink: 1.7 + roll() * 2,
   }));
-  const began = { at: 0 };
-  const night = (on: CanvasRenderingContext2D, clock: number) => {
-    began.at ||= clock;
+  let began = 0;
+  const lightsOn = show(cue, (on, clock) => {
+    began ||= clock;
     on.fillStyle = `rgb(6 7 14 / ${dark})`;
     on.fillRect(0, stage.view.top - 300, width, innerHeight + 600);
     if (dark < 0.9) return;
     on.fillStyle = '#fff';
     for (const { x, y, on: from, blink } of eyes) {
-      const age = clock - began.at - from;
+      const age = clock - began - from;
       if (age < 0 || age % blink < 0.12) continue;
       on.fillRect(x - 6, y, 4, 4);
       on.fillRect(x + 2, y, 4, 4);
     }
-  };
-  stage.props.add(night);
-  cue.undo(() => stage.props.delete(night));
+  });
   await scene.each(dt => (dark = Math.min(0.97, dark + dt * 9)) === 0.97);
   // Heard, not seen.
   const voices = eyes
@@ -319,7 +310,7 @@ async function outage(cue: Cue) {
     dark = 0.97;
     await scene.wait(0.1);
   }
-  stage.props.delete(night);
+  lightsOn();
   for (const timm of voices) stage.fire(timm);
   lead.pose = 'peer';
   await scene.wait(stage.say(lead, 'turned it off and on.', 2));

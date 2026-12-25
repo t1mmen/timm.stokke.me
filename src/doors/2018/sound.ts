@@ -20,7 +20,8 @@ export function createSound(signal: AbortSignal) {
     last = audio.currentTime;
     return true;
   };
-  function envelope(loud: number, attack: number, decay: number, at = audio.currentTime) {
+  function envelope(loud: number, attack: number, decay: number) {
+    const at = audio.currentTime;
     const gain = audio.createGain();
     gain.gain.setValueAtTime(0.0001, at);
     gain.gain.exponentialRampToValueAtTime(loud, at + attack);

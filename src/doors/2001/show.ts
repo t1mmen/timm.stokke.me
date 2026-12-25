@@ -7,7 +7,7 @@ import { CUE, ERASE, LOAD, SHOTS } from './score';
 import { CROWD, VICTIMS } from './shaders';
 
 /** Where the photo lies before and after the show, on top of the page it leads to: left, top, width. */
-export interface Home {
+interface Home {
   x: number;
   y: number;
   w: number;
@@ -17,12 +17,14 @@ export interface Home {
 interface Props {
   gl: Studio;
   ink: Ink;
+  /** What `gl` draws on. */
+  solid: HTMLCanvasElement;
   set: Awaited<ReturnType<typeof typesetter>>['set'];
   photo: HTMLImageElement;
   /** The photo before it says for whom. */
   boast: HTMLCanvasElement;
   sticker: HTMLCanvasElement;
-  home: () => Home;
+  home: Home;
   calm: boolean;
 }
 
@@ -35,9 +37,6 @@ const ring = (beat: number, at: number, speed = 5) =>
 /** Whole steps, taken quickly on the beat. */
 const stepped = (beat: number, hold = 0.7) =>
   Math.floor(beat) + mix(beat % 1, 1 - (1 - (beat % 1)) ** 4, hold);
-
-/** The words are the ones that were on the picture all along. */
-const SENTENCE = 'CLICK TO CONTINUE TO THE MILLENNIUMS BIGGEST EGO BOOST'.split(' ');
 
 /** What the crosshair is checking, in the photo's own pixels. */
 const CHECKS = [
@@ -66,14 +65,15 @@ const STEPS = GROWTH.wide.length / 3;
 /** Beats at which it grows. */
 const SHOVES = Array.from({ length: STEPS - 1 }, (_, i) => CUE.shove + i);
 
-export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props) {
+export function show({ gl, ink, solid, set, photo, boast, sticker, home, calm }: Props) {
   const word = (text: string) => {
     const made = set(text);
     gl.ready(made);
     return made;
   };
-  const [CLICK, TO, CONTINUE, , THE, , BIGGEST, EGO, BOOST] = SENTENCE.map(word);
-  const MILLENNIUMS = word('MILLENNIUMS');
+  // The words are the ones that were on the picture all along.
+  const [CLICK, TO, CONTINUE, THE, MILLENNIUMS, BIGGEST, EGO, BOOST] =
+    'CLICK TO CONTINUE THE MILLENNIUMS BIGGEST EGO BOOST'.split(' ').map(word);
   const STACKED = word('MILLEN\nNIUMS');
   const recap = [CLICK, TO, CONTINUE, TO, THE, MILLENNIUMS, BIGGEST, EGO, BOOST];
   const flown: { word: Word; at: number; until: number; from: [number, number, number] }[] = [
@@ -97,7 +97,7 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
   const py = (y: number) => size.h / 2 + (y - over.y) * over.scale;
 
   function aim(beat: number) {
-    const { x, y, w } = home();
+    const { x, y, w } = home;
     const s0 = w / PHOTO.wide;
     const s1 = tall()
       ? Math.min(size.w / 285, (size.h * 0.52) / PHOTO.ground)
@@ -178,7 +178,7 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     let y = narrow ? py(PHOTO.ground) + 40 : Math.max(96, py(48));
     const small = narrow || size.h < 560 ? 16 : 24;
     if (beat < 3.5) {
-      ink.text('LOADING..', Math.max(16, home().x), py(PHOTO.tall) + 24, 16, '#000');
+      ink.text('LOADING..', Math.max(16, home.x), py(PHOTO.tall) + 24, 16, '#000');
       return;
     }
     for (const check of CHECKS) {
@@ -211,13 +211,15 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     top = mix(last.y, top - (h * (swell - 1)) / 2, t);
     w = mix(last.w, w * swell, t);
     h = mix(last.h, h * swell, t);
-    ink.sight(px(x), py(top), w * over.scale, h * over.scale, '#f008', '#f00');
+    ink.sight(px(x), py(top), w * over.scale, h * over.scale, '#f008');
     const tag = `X ${Math.round(x + w / 2)}  Y ${Math.round(top + h / 2)}`;
     ink.text(tag, px(x) + 6, py(top + h) + 16, 8, '#f00');
   }
 
-  /** How words are built: how far they roll, how slim a pixel is, how much of the height is theirs. */
-  /** `low` is how far under the middle they hang, and `curl` how much they bend round what is behind. */
+  /**
+   * How words are built: how far they roll, how slim a pixel is, how much of the height is theirs.
+   * `low` is how far under the middle they hang, and `curl` how much they bend round what is behind.
+   */
   const PLAIN = { lean: 0, slim: 1.9, tallest: 0.62, thick: 1.3, low: 0, curl: 0 };
   const ROLLED = { ...PLAIN, lean: 0.36 };
   const HUGE = { ...PLAIN, tallest: 0.86, thick: 0.7 };
@@ -255,7 +257,7 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     gl.set('uAt', 0, y, curl ? -far - 17 : -far);
     gl.set('uSize', cell, cell * slim, cell * thick);
     gl.set('uFrom', from[0], from[1], from[2]);
-    gl.set('uTime', at, between, until, 1);
+    gl.set('uTime', at, between, until);
     gl.word(made);
     if (!curl && shown >= at && shown < until) aimable(made, y, -far, cell, cell * slim);
   }
@@ -276,7 +278,7 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     gl.set('uSide', side);
     gl.set('uInk', BLACK);
     gl.set('uWidth', 1.6 * density());
-    gl.set('uTilt', 0, 0);
+    gl.set('uTilt', 0);
     gl.set('uGrow', 1);
     gl.set('uWrap', 0);
   }
@@ -302,7 +304,6 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
         gl.set('uLit', 0.1 + 0.012 * (beat - 16));
         gl.squares(20 * 58);
       } else {
-        gl.set('uHot', RED);
         gl.set('uFog', 85);
         gl.set('uWidth', 1.1 * density());
         gl.lines('tunnel');
@@ -320,7 +321,7 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
       letters(tall() ? STACKED : MILLENNIUMS, 9, 0.95, 28, 31.4, [0, 0, 11], 0.25, shape);
 
     if (beat < 18) burst(beat);
-    if (beat >= 24 && beat < 26) hero(beat, 24, 0.9);
+    if (beat >= 24 && beat < 26) hero(beat);
   }
 
   /** The first two shots go through the paper. */
@@ -349,10 +350,10 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     stand(beat, px(left + w / 2), foot + sink, tallness + sink);
   }
 
-  function hero(beat: number, since: number, height: number) {
+  function hero(beat: number) {
     const x = size.w * (tall() ? 0.5 : beat % 1 < 0.5 ? 0.42 : 0.58);
-    const grow = 1.08 + (beat - since) * 0.05;
-    stand(beat, x, size.h + 20, size.h * height * grow * (tall() ? 0.72 : 1));
+    const grow = 1.08 + (beat - CUE.flip) * 0.05;
+    stand(beat, x, size.h + 20, size.h * 0.9 * grow * (tall() ? 0.72 : 1));
   }
 
   /** Him, his pistols, and everything that comes out of them. */
@@ -527,7 +528,6 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     gl.use('lines');
     gl.set('uInk', 0.6, 0.6, 0.6);
     gl.set('uPaper', BLACK);
-    gl.set('uHot', RED);
     gl.set('uFog', 400);
     gl.set('uWidth', density());
     gl.lines('stars');
@@ -555,11 +555,11 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     gl.set('uInk', WHITE);
     gl.set('uPaper', 0.25, 0.25, 0.25);
     gl.set('uFog', 60);
-    gl.set('uSpin', spin, 0, wobble);
+    gl.set('uSpin', spin, wobble);
     gl.lines('globe');
 
     gl.use('people');
-    gl.set('uSpin', spin, 0, wobble);
+    gl.set('uSpin', spin, wobble);
     gl.set('uRadius', GLOBE.radius);
     gl.set('uHeight', GLOBE.height);
     gl.set('uSince', beat - 32);
@@ -578,7 +578,7 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     gl.front();
     gl.look(kicked.x, kicked.y, 0, 0, 0, -10, calm ? 0 : -0.1 * round, 1);
     lettering(RED);
-    gl.set('uTilt', 0, 0.12 * round);
+    gl.set('uTilt', 0.12 * round);
     // The front of a letter is nearer than its middle, so it has to be laid out smaller.
     const short = Math.min(size.w, size.h);
     const room = 2 * FAR * (size.w / short) * wide;
@@ -591,37 +591,20 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
   }
 
   /** Letters as tall as the website. They stand upright however close you are to their feet. */
-  const FAR = 12;
-  const block = { sx: 0, sy: 0, sz: 0, y: 0 };
-  function plaza(grow: number) {
+  function monument(beat: number) {
+    gl.begin(beat, WHITE);
+    // On the drum roll they go on growing, past the top of the browser.
+    const grow = beat < 56 ? 1 : 1 + 2.6 * (stepped((beat - 56) * 2, 0.9) / 8) ** 1.6;
+    const FAR = 12;
     const high = size.h / Math.min(size.w, size.h);
     const wide = size.w / Math.min(size.w, size.h);
     gl.look(kicked.x, 1.6 + kicked.y, FAR, 0, 1.6, 0, 0, 1);
     const ground = -0.76;
     gl.shift(ground + 1.6 / FAR / high);
-    block.sx = (2 * FAR * wide * 0.94) / (EGO.wide + 1);
-    block.sy = Math.min((FAR * high * (0.93 - ground)) / EGO.tall, block.sx * 4.6);
-    block.sz = block.sx * 1.1;
-    block.y = (EGO.tall * block.sy * grow) / 2;
-    return block;
-  }
-  function ego(grow: number, breaks: number) {
-    const { sx, sy, sz, y } = plaza(grow);
-    lettering(RED, BLACK);
-    gl.set('uAt', 0, y, -sz / 2);
-    gl.set('uSize', sx, sy, sz);
-    gl.set('uFrom', 0, 60, 0);
-    gl.set('uTime', 50, 2, breaks, 1.4);
-    gl.set('uGrow', grow);
-    gl.word(EGO);
-    return sy * grow;
-  }
-
-  function monument(beat: number) {
-    gl.begin(beat, WHITE);
-    // On the drum roll they go on growing, past the top of the browser.
-    const grow = beat < 56 ? 1 : 1 + 2.6 * (stepped((beat - 56) * 2, 0.9) / 8) ** 1.6;
-    const { sx, y } = plaza(grow);
+    const sx = (2 * FAR * wide * 0.94) / (EGO.wide + 1);
+    const sy = Math.min((FAR * high * (0.93 - ground)) / EGO.tall, sx * 4.6);
+    const sz = sx * 1.1;
+    const y = (EGO.tall * sy * grow) / 2;
     const landed = beat < 50 ? 48 : Math.min(54, Math.floor(beat / 2) * 2);
     gl.use('lines');
     gl.set('uInk', 0.62, 0.62, 0.62);
@@ -631,8 +614,14 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     gl.set('uWave', (landed - 52) * 2.5 * sx, 0, beat - landed, 1.3 * ring(beat, landed, 1.1));
     if (calm) gl.set('uWave', 0, 0, 0, 0);
     gl.lines('floor');
-    const sy = ego(grow, 99);
-    if (beat >= 54) aimable(EGO, y, 0, sx, sy);
+    lettering(RED, BLACK);
+    gl.set('uAt', 0, y, -sz / 2);
+    gl.set('uSize', sx, sy, sz);
+    gl.set('uFrom', 0, 60, 0);
+    gl.set('uTime', 50, 2, 99);
+    gl.set('uGrow', grow);
+    gl.word(EGO);
+    if (beat >= 54) aimable(EGO, y, 0, sx, sy * grow);
 
     // He stands behind the time strip, which is why nobody can see where he was cut off.
     const height = size.h * (tall() ? 0.24 : 0.32);
@@ -647,7 +636,7 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
   /** All of the time there is, as one line, with its marker lying on top. */
   function flattened() {
     const { ctx } = ink;
-    const x = home().mark;
+    const x = home.mark;
     const line = size.h - 3;
     ink.line(0, line, size.w, line, '#000', 3);
     ink.line(x + 10, line - 8, x + 84, line - 6, '#f00', 2);
@@ -671,7 +660,7 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     const w = tall() ? size.w * 1.5 : Math.min(size.w * 0.96, (size.h * 0.94 * 573) / 334);
     const x = tall() ? size.w * 0.52 - (47 / 63) * w : (size.w - w) / 2;
     const y = (size.h - (w * PHOTO.tall) / PHOTO.wide) / 2;
-    const place = home();
+    const place = home;
     const t = soft(clamp(beat - (CUE.hush - 1)));
     frame.x = mix(x, place.x, t);
     frame.y = mix(y, place.y, t);
@@ -705,7 +694,6 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     gl.set('uZoom', depth(beat));
     // Neighbours arrive a ring at a time, on the shots.
     gl.set('uSpread', beat < 63 ? 0 : 2 ** Math.floor((beat - 63) * 2));
-    gl.set('uDeep', +(depth(beat) > 0.6));
     gl.set('uLast', clamp(beat - (CUE.hush - 1)));
     gl.set('uWaveOn', calm ? 0 : clamp((beat - 64.5) / 2) * clamp((CUE.hush - 0.5 - beat) * 2));
     const shot = extras[(latest + extras.length - 1) % extras.length];
@@ -771,7 +759,7 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     if (calm) return;
     let force = 0.7 * ring(beat, CUE.boost, 5) + 0.3 * ring(beat, CUE.boost + 1, 6);
     for (const [at, gun] of SHOTS) force += ring(beat, at, 6) * (gun === 2 ? 0.5 : 0.22);
-    for (const { at, until } of flown) force += ring(beat, at, 7) * 0.35 * +(until > at);
+    for (const { at } of flown) force += ring(beat, at, 7) * 0.35;
     for (const at of SHOVES) force += ring(beat, at, 6) * 0.3;
     for (const at of LANDINGS) force += ring(beat, at, 5) * 0.45;
     if (beat >= CUE.recap && beat < CUE.hush) force += 0.25 * ring(beat % 1, 0, 5);
@@ -793,13 +781,12 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
   };
 
   /** Draw any moment of the show. Nothing is remembered from the one before. */
-  function draw(real: number, seen: HTMLCanvasElement) {
+  function draw(real: number) {
     const beat = calm ? still(real) : real;
     shown = beat;
     standing = 0;
     gl.tick(real);
-    const solid = beat >= CUE.drop && beat < CUE.one;
-    seen.style.visibility = solid ? '' : 'hidden';
+    solid.style.visibility = beat >= CUE.drop && beat < CUE.one ? '' : 'hidden';
     shake(beat);
     ink.clear();
     if (beat < CUE.drop) {
@@ -854,7 +841,7 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
   /** Silence, and the photo where it started. Then the page it led to, at the speed pages had. */
   function after(beat: number) {
     const { ctx } = ink;
-    const { x, y, w } = home();
+    const { x, y, w } = home;
     const s = w / PHOTO.wide;
     const chunk = beat < CUE.home ? 0 : Math.floor(land(beat, CUE.home, CUE.end) ** 1.6 * 26) / 26;
     ctx.save();
@@ -922,7 +909,7 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
       const wide = 1 + 7 * (1 - land(beat, 46, 47.5));
       const w = width * wide;
       const h = height * wide;
-      ink.sight(x + (width - w) / 2, y + (height - h) / 2, w, h, '#f00', '#f00');
+      ink.sight(x + (width - w) / 2, y + (height - h) / 2, w, h, '#f00');
     },
     shoot(x: number, onScreen: number, at: number) {
       const y = onScreen / film.stretch;

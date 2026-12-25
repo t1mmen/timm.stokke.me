@@ -98,8 +98,8 @@ export function createSound(signal: AbortSignal) {
           );
       }
     },
-    tick: (loud: number, side = 0) =>
-      play(kinds[0][Math.floor(Math.random() * 3)], loud, 0.8 + Math.random() * 0.5, side),
+    tick: (loud: number) =>
+      play(kinds[0][Math.floor(Math.random() * 3)], loud, 0.8 + Math.random() * 0.5),
     /** A line set, a tile stacked: one step up the same five notes. */
     note(n: number, loud = 0.4) {
       play(wood, loud, 2 ** ((NOTES[n % 5] + 12 * Math.floor(n / 5) - 12) / 12));
@@ -134,8 +134,8 @@ export function createSound(signal: AbortSignal) {
       play(heart, 1);
       play(heart, 0.7, 1.2, 0, 0.19);
     },
-    clack: (loud = 0.5) => play(kinds[1][Math.floor(Math.random() * 3)], loud),
-    thud: (loud = 0.7) => play(kinds[2][0], loud),
+    clack: (loud: number) => play(kinds[1][Math.floor(Math.random() * 3)], loud),
+    thud: () => play(kinds[2][0], 0.7),
     get muted() {
       return muted;
     },

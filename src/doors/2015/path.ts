@@ -2,6 +2,7 @@
  * The way through the canyon: how it winds, twists, narrows and drops.
  * Same axes as CSS, so x is right, y is down and z comes toward you.
  */
+import { mix, smooth } from '../../lib/math';
 
 /** The eye is this far from the flat page, and starts there. */
 export const EYE = 1100;
@@ -49,8 +50,7 @@ function key(s: number, field: 1 | 2 | 3 | 4) {
     KEYS.findIndex(([at]) => at >= s)
   );
   const [a, b] = [KEYS[i - 1], KEYS[i]];
-  const t = Math.min(1, Math.max(0, (s - a[0]) / (b[0] - a[0])));
-  return a[field] + (b[field] - a[field]) * t * t * (3 - 2 * t);
+  return mix(a[field], b[field], smooth(a[0], b[0], s));
 }
 
 /** Phones are narrow, so for them it winds a little less. */

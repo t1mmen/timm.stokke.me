@@ -10,10 +10,8 @@ export default {
   shadow: 4096,
   hide: ['leaves'],
   shared: /* glsl */ `
-uniform float uDark;
-/** Everything is said with two inks. finish() picks which is which. */
-const float WHITE = 1.0;
-const float BLACK = 0.0;`,
+/** Everything is said in black and white. finish() picks which is which. */
+uniform float uDark;`,
   sky: /* glsl */ `
 vec3 sky(vec3 d) {
   float off = acos(clamp(dot(d, uSun), -1.0, 1.0));
@@ -31,8 +29,7 @@ vec3 surface(Surface s) {
   float sun = smoothstep(0.42, 0.58, sunlight(s.position, s.normal)) * smoothstep(0.0, 0.02, facing);
   float lines = s.normal.y < 0.995 ? contour(s.position.y, s.material == GRASS ? 16.0 : 8.0) : 0.0;
   float near = smoothstep(2600.0, 200.0, s.distance);
-  float tone = mix(BLACK, WHITE, sun);
-  return vec3(mix(tone, 1.0 - tone, lines * near * (sun > 0.5 ? 0.30 : 0.55)));
+  return vec3(mix(sun, 1.0 - sun, lines * near * (sun > 0.5 ? 0.30 : 0.55)));
 }`,
   finish: /* glsl */ `
 vec3 finish(vec2 uv, vec2 pixel) {

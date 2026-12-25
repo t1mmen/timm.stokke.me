@@ -7,7 +7,7 @@ import { blend, grow, identity, mat, shift, times, turn, type Mat } from './matr
 import { develop, shoot } from './paper';
 import { EDGE, FRUIT, PICTURE, frameAt } from './path';
 import type { Piece } from './pieces';
-import { smooth } from '../../lib/math';
+import { smooth, soft } from '../../lib/math';
 import { isFruit, type Lettering, type Room3d } from './levels';
 
 export interface Flyer extends Card {
@@ -263,11 +263,8 @@ export function hang(canyon: () => Canyon | undefined, room: Room3d, text: Lette
     leaveFrom(where?: (p: Piece) => string) {
       for (const f of list) {
         f.landed = false;
-        if (!where) {
-          f.from.set(f.place);
-          continue;
-        }
-        placed(f.from, f.p, where);
+        if (where) placed(f.from, f.p, where);
+        else f.from.set(f.place);
       }
     },
     toss() {
@@ -338,7 +335,7 @@ export function hang(canyon: () => Canyon | undefined, room: Room3d, text: Lette
         shift(two, (x - W / 2) * (1 + 0.1 * (1 - down)), y - 30 * (1 - down), up);
         turn(two, 2, (any - 0.5) * 16 * (1 - down));
         turn(two, 0, -14 * (1 - down));
-        blend(f.place, f.from, two, over * over * (3 - 2 * over));
+        blend(f.place, f.from, two, soft(over));
         const paper = kind === 'text' ? flip(f, over) : 1;
         show(f, kind === 'head' ? over ** 4 : paper, over);
         f.lift = 6 + up * 0.35;

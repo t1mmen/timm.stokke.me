@@ -1,4 +1,4 @@
-import { build, faults } from '../../lib/gl';
+import { build, faults, upload } from '../../lib/gl';
 import * as shader from './shaders';
 import { ROW, type Word } from './letters';
 
@@ -178,13 +178,7 @@ export function studio(canvas: HTMLCanvasElement) {
 
   function texture(source: TexImageSource, unit: number, seeThrough: boolean) {
     gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, seeThrough);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    upload(gl, source, seeThrough);
   }
 
   /** How big one unit is at a distance of one, as part of half the screen's height. */
@@ -210,7 +204,8 @@ export function studio(canvas: HTMLCanvasElement) {
       words.set(word, copies(word.blocks, [4, 2]));
     },
     /** Take block `i` out of a word at a beat, and close up the blocks it was touching. */
-    knock({ blocks }: Word, i: number, at: number) {
+    knock(word: Word, i: number, at: number) {
+      const { blocks } = word;
       const row = i * ROW;
       blocks[row + 5] = at;
       for (let j = 0; j < blocks.length; j += ROW) {
@@ -219,11 +214,8 @@ export function studio(canvas: HTMLCanvasElement) {
         );
         if (side >= 0) blocks[j + 2] &= ~(1 << side);
       }
-      for (const [word, { buffer }] of words)
-        if (word.blocks === blocks) {
-          gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-          gl.bufferSubData(gl.ARRAY_BUFFER, 0, blocks);
-        }
+      gl.bindBuffer(gl.ARRAY_BUFFER, words.get(word)!.buffer);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, blocks);
     },
     /** What time it really is, for things that answer to the visitor and not to the music. */
     tick(real: number) {

@@ -45,7 +45,7 @@ export interface Look {
   finish?: string;
 
   /** Runs once, before the look is first drawn. */
-  setup?(kit: Kit): Extras | void | Promise<Extras | void>;
+  setup(kit: Kit): Extras | Promise<Extras>;
 }
 
 export interface Extras {
@@ -60,8 +60,9 @@ export interface Layer extends Shape {
   /**
    * `solid` layers are drawn with the world. `glass` ones come after it and see it:
    * uScene and uDepth hold everything solid. Water, light shafts and mist are glass.
+   * `shadow` ones are only in the shadow map.
    */
-  kind?: 'solid' | 'glass';
+  kind?: 'solid' | 'glass' | 'shadow';
   /** Also drawn into the shadow map. */
   casts?: boolean;
   /** How far under the ground of 1998 the feet go at x, z in this look. For a river you can wade in. */

@@ -1,10 +1,6 @@
 ---
 /** Rooms within rooms, and this page on the innermost screen. Drawn by src/doors/2026. */
-interface Props {
-  /** How many small versions of me there are: one for each day I made something in the past year. */
-  hands: number;
-}
-const { hands } = Astro.props;
+import { daysInPastYear } from '../lib/axis';
 ---
 
 <section class="charge">
@@ -15,5 +11,6 @@ const { hands } = Astro.props;
       aria-label="A quiet room in evening light, drawn in large pixels. A French bulldog in a headset sits in the chair at the desk. On the screen is another room with a screen in it, and so on, down to this page."
     ></canvas>
   </figure>
-  <p class="tally" data-hands={hands}></p>
+  {/* How many small versions of me there are: one for each day I made something in the past year. */}
+  <p class="tally" data-hands={daysInPastYear}></p>
 </section>

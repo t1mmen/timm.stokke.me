@@ -90,9 +90,8 @@ export function looseType(level: Level) {
   }
 
   return {
-    /** Hide a letter for good, or until it is given back. */
+    /** Hide a letter for good. */
     take: (range: StaticRange) => taken?.add(range),
-    give: (range: StaticRange) => taken?.delete(range),
 
     press({ words }: Ledge, x: number, force: number) {
       if (!taken) return;

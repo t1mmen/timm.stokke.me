@@ -1,5 +1,6 @@
 /** Reads the page as it stands: where every letter, tile and photo is, and what it looks like. */
 import { loadImage, urlIn } from '../../lib/image';
+import { upright } from '../../lib/type';
 import type { Sheet, Sprite } from './sheet';
 
 export interface Piece {
@@ -140,9 +141,8 @@ export function readLetters(page: HTMLElement, sheet: Sheet, dpr: number): Piece
     `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
   /** How far the baseline is below the top of a line of this font. */
   const ascent = (font: string) => {
-    pen.font = font;
-    const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = pen.measureText('x');
-    return { up: Math.round(up), tall: Math.round(up) + Math.round(down) };
+    const { above, below } = upright(font);
+    return { up: Math.round(above), tall: Math.round(above) + Math.round(below) };
   };
 
   const write = (char: string, x: number, baseline: number, css: CSSStyleDeclaration) => {
@@ -243,9 +243,8 @@ function readBoxes(boxes: HTMLElement[], sheet: Sheet, kind: Piece['kind']): Pie
       pen.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
       pen.fillStyle = css.color;
       pen.textAlign = 'center';
-      pen.textBaseline = 'alphabetic';
-      const m = pen.measureText('x');
-      const middle = (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
+      const { above, below } = upright(pen.font);
+      const middle = (above - below) / 2;
       pen.fillText(el.textContent!.trim(), box.width / 2, box.height / 2 + middle);
     })!;
     const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];

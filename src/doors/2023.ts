@@ -5,7 +5,7 @@ import { inkwell } from './2023/ink';
 import { jungle, type Jungle } from './2023/jungle';
 import { operator } from './2023/operator';
 import css from './2023/room.css?inline';
-import { KEYS, music, PLAYERS, wire, type Beat } from './2023/sound';
+import { KEYS, music, PLAYERS, POLITE, wire, type Beat } from './2023/sound';
 import { switchboard } from './2023/switchboard';
 
 const root = document.documentElement;
@@ -174,7 +174,7 @@ export function enter({ stage, exit, signal, calm }: Room) {
     }
     const middle = phone.element.offsetWidth / 2;
     phone.element.style.transform = `translate(${place[0] - middle}px, ${place[1]}px) rotate(${place[2]}rad) scale(${place[3]})`;
-    phone.turn(0.4 - place[2] * 2.2, -0.45 - place[2] * 0.8, 0.6);
+    phone.turn(0.4 - place[2] * 2.2, -0.45 - place[2] * 0.8);
     return busy;
   }
 
@@ -366,7 +366,7 @@ export function enter({ stage, exit, signal, calm }: Room) {
     context.resume().catch(() => {});
     talk.prime();
     sound.lift();
-    sound.open(true);
+    sound.open();
     for (const animation of moves) animation.cancel();
     ink.grow(1);
     ink.shout();
@@ -417,14 +417,14 @@ export function enter({ stage, exit, signal, calm }: Room) {
     });
   }
 
-  const began = { at: 0 };
+  let began = 0;
   let shownUntil = 0;
   let held_ = false;
   /** The little screen shows how long you have been talking to a zucchini. */
   function clock() {
-    began.at ||= performance.now();
+    began ||= performance.now();
     if (performance.now() > shownUntil) {
-      const seconds = Math.floor((performance.now() - began.at) / 1000);
+      const seconds = Math.floor((performance.now() - began) / 1000);
       phone.display.textContent = held_
         ? ticker()
         : `${`${Math.floor(seconds / 60)}`.padStart(2, '0')}:${`${seconds % 60}`.padStart(2, '0')}`;
@@ -438,9 +438,9 @@ export function enter({ stage, exit, signal, calm }: Room) {
     const from = turned++ % QUEUE.length;
     return (QUEUE + QUEUE).slice(from, from + 9);
   }
-  function display(text?: string, ms = 2600) {
-    phone.display.textContent = text ?? '';
-    shownUntil = text ? performance.now() + ms : 0;
+  function display(text: string, ms = 2600) {
+    phone.display.textContent = text;
+    shownUntil = performance.now() + ms;
   }
 
   // --- You press things
@@ -624,7 +624,7 @@ export function enter({ stage, exit, signal, calm }: Room) {
     }
     sways = [];
     if (!on || calm) return;
-    const bar = (60 / 116) * 2000;
+    const bar = (60 / POLITE) * 2000;
     sways = photos.map(item =>
       item.animate(
         [
@@ -760,7 +760,6 @@ export function enter({ stage, exit, signal, calm }: Room) {
     show,
     display: text => display(text, 9000),
     draft(text) {
-      if (text === undefined) return;
       const words = make('p', 'draft', text);
       said.replaceChildren(words);
       display(text.slice(-9) || 'REC', 60000);

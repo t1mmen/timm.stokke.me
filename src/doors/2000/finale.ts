@@ -57,7 +57,8 @@ export function makeFinale(
   followers: Follower[],
   you: Player,
   sound: Sound,
-  glass: Glass
+  glass: Glass,
+  hear: (x: number, z: number) => { loud: number; side: number }
 ) {
   const poses = parts.map(() => new Pose());
   const wanted = new Pose();
@@ -173,7 +174,7 @@ export function makeFinale(
       }
       // Whoever skips ahead does not get all of the noise at once.
       if (time - last > 1) last = Math.min(time, PLUG + 0.2);
-      const { loud, side } = sound.where(-150, LANE);
+      const { loud, side } = hear(-150, LANE);
       for (const moment of [1.7, 2.4, 6.4, 7]) if (passed(time, moment)) sound.bump(0.5, side);
       for (const moment of [3, 4.5])
         if (passed(time, moment)) {

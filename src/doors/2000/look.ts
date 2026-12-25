@@ -13,11 +13,9 @@ const shared = /* glsl */ `
 const vec3 SUNSET = vec3(1.0, 0.50, 0.17);  // In the sky.
 const vec3 GOLD = vec3(1.0, 0.67, 0.38);    // On the ground.
 const vec3 LAMP = vec3(1.0, 0.76, 0.47);
-/** The fires breathe. Lamps don't, except the one with the bad contact. */
+/** Fires and lamps breathe alike. Not for whoever asked for less motion. */
 float flicker(vec3 p) {
-  float calm = 1.0 - uWind.w;
-  float fire = 0.9 + 0.22 * noise(vec2(uTime * 7.0, floor(p.x / 700.0) * 9.0)) * calm;
-  return fire;
+  return 0.9 + 0.22 * noise(vec2(uTime * 7.0, floor(p.x / 700.0) * 9.0)) * (1.0 - uWind.w);
 }
 /** 1 in the bunker, 0 outside. */
 float indoors(vec3 p) {
@@ -142,7 +140,6 @@ vec3 finish(vec2 uv, vec2 pixel) {
 export const makeLook = (layers: (kit: Kit) => Layer[]): Look => ({
   lines: 600,
   soft: true,
-  samples: 0,
   shadow: 2048,
   live: true,
   sun: [-0.36, 0.36, -0.9],

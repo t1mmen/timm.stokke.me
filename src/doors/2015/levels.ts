@@ -2,13 +2,13 @@
  * Eleven ways to lay out one page in space. Each says where a piece goes and
  * where the camera is. The browser does the moving in between. The twelfth is a canyon.
  */
+import { EYE } from './path';
 import type { Piece } from './pieces';
 
 export interface Room3d {
-  /** The part of the screen that is free, and how far the eye is from it. */
+  /** The part of the screen that is free. */
   W: number;
   H: number;
-  eye: number;
   /** Phones are narrow. 1 is a laptop. */
   u: number;
   /** How far the page scrolls. */
@@ -102,15 +102,15 @@ export function lettering(pieces: Piece[]): Lettering {
 }
 
 export function pose(p: Piece, level: number, room: Room3d, text: Lettering): string {
-  const { W, H, eye, u } = room;
+  const { W, H, u } = room;
   const { kind, about, i, luck } = p;
   // The same size on screen, only slower or faster. That is what made it tasteful.
   // And what is on the first screen starts out where it always was.
   const first = p.row < 2 && kind !== 'sheet' ? 1 : 0;
-  const at = (z: number, x = 0, y = 0, ry = 0, rx = 0, rz = 0) =>
-    move(x, y + ((first * (H / 2 - p.y)) / eye) * z, z, ry, rx, rz, (eye - z) / eye);
-  const to = (x: number, y: number, z: number, ry = 0, rx = 0, rz = 0, s = 1) =>
-    move(W / 2 + x - p.x, y - p.y, z, ry, rx, rz, s);
+  const at = (z: number, y = 0, rz = 0) =>
+    move(0, y + ((first * (H / 2 - p.y)) / EYE) * z, z, 0, 0, rz, (EYE - z) / EYE);
+  const to = (x: number, y: number, z: number, ry = 0, rx = 0, s = 1) =>
+    move(W / 2 + x - p.x, y - p.y, z, ry, rx, 0, s);
   const deep = 1 + Math.max(0, level - 2) * 0.22;
 
   if (level === 0) return move(0, 0, 0);
@@ -127,7 +127,7 @@ export function pose(p: Piece, level: number, room: Room3d, text: Lettering): st
     const near = BANDS[about];
     if (kind === 'part') {
       if (level < 3) return move(0, 0, 0);
-      if (about === 'photos') return p.el.tagName === 'IMG' ? at(95, 0, 6) : at(20);
+      if (about === 'photos') return p.el.tagName === 'IMG' ? at(95, 6) : at(20);
       return move(0, 0, about === 'contact' ? 0 : 15);
     }
     if (kind === 'icon') {
@@ -140,7 +140,7 @@ export function pose(p: Piece, level: number, room: Room3d, text: Lettering): st
     if (kind === 'letter') {
       if (level < 4) return move(0, 0, 0);
       const z = -150 + luck * 330;
-      return at(z, 0, 0, 0, 0, (luck - 0.5) * 8);
+      return at(z, 0, (luck - 0.5) * 8);
     }
     if (kind === 'head') return at(near + 60 * deep);
     if (kind === 'card') return at(near + (90 + ((i * 2) % 3) * 55) * deep);
@@ -160,24 +160,16 @@ export function pose(p: Piece, level: number, room: Room3d, text: Lettering): st
     const small = Math.max(u, 0.55);
     const ring = (count: number, k: number, r: number, y: number, s: number, tip = 0) => {
       const a = (k / count) * Math.PI * 2;
-      return to(Math.sin(a) * r, y, Math.cos(a) * r, (a * 180) / Math.PI, tip, 0, s);
+      return to(Math.sin(a) * r, y, Math.cos(a) * r, (a * 180) / Math.PI, tip, s);
     };
-    if (kind === 'sheet') return to(0, 1500, 0, 0, 90, 0, 0.2);
-    if (kind === 'face') return to(0, -10, 0, 0, 0, 0, 1.5);
+    if (kind === 'sheet') return to(0, 1500, 0, 0, 90, 0.2);
+    if (kind === 'face') return to(0, -10, 0, 0, 0, 1.5);
     if (kind === 'head') return move(0, 0, 0);
     if (kind === 'letter') {
       const r = text.around / Math.PI / 2;
       const a = (text.ring.get(p)! / text.around) * Math.PI * 2;
       const tilt = Math.cos(a - 0.5) * 0.1;
-      return to(
-        Math.sin(a) * r,
-        205 * small + tilt * r,
-        Math.cos(a) * r,
-        (a * 180) / Math.PI,
-        0,
-        0,
-        1
-      );
+      return to(Math.sin(a) * r, 205 * small + tilt * r, Math.cos(a) * r, (a * 180) / Math.PI);
     }
     if (kind === 'icon') return move(0, 0, 70);
     if (kind === 'part') return move(0, 0, 25);
@@ -206,9 +198,9 @@ export function pose(p: Piece, level: number, room: Room3d, text: Lettering): st
     const [x, y] = kind === 'text' ? spots.text[i] : spots[kind as 'face' | 'head'];
     const line = room.pieces.filter(q => q.kind === 'letter' && q.row === p.row);
     const middle = kind === 'head' ? (line[0].x + line.at(-1)!.x) / 2 - p.x : 0;
-    return to(x * W - middle * fit, y * H, z + lift, 0, 0, 0, fit);
+    return to(x * W - middle * fit, y * H, z + lift, 0, 0, fit);
   }
-  return to((p.x - W / 2) * fit, (p.y - y) * fit, z + lift, 0, 0, 0, fit);
+  return to((p.x - W / 2) * fit, (p.y - y) * fit, z + lift, 0, 0, fit);
 }
 
 type Spot = [x: number, y: number];

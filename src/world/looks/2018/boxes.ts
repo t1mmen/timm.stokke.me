@@ -1,24 +1,9 @@
 import type { Kit, Layer } from '../../look';
+import { cube } from '../cube';
 
 /** Trees will come later. Until then: a box on a box. One of them is still selected. */
 export function boxes({ map }: Kit, fragment: string): Layer[] {
-  const corners: number[] = [];
-  const sides: number[] = [];
-  const index: number[] = [];
-  for (let side = 0; side < 6; side++) {
-    const axis = side >> 1;
-    const out = side & 1 ? 1 : -1;
-    const first = corners.length / 3;
-    for (let k = 0; k < 4; k++) {
-      const spot = [0, 0, 0];
-      spot[axis] = out;
-      spot[(axis + 1) % 3] = (k & 1 ? 1 : -1) * out;
-      spot[(axis + 2) % 3] = k & 2 ? 1 : -1;
-      corners.push(...spot);
-      sides.push(...[0, 1, 2].map(n => (n === axis ? out : 0)));
-    }
-    index.push(first, first + 1, first + 3, first, first + 3, first + 2);
-  }
+  const { corners, sides, index } = cube();
   const middle = map.trees.flatMap(({ x, z, foot, crown }) => [
     ...[x, (crown[0] + crown[1]) / 2, z],
     ...[x, (foot + crown[0]) / 2, z],
@@ -46,8 +31,8 @@ export function boxes({ map }: Kit, fragment: string): Layer[] {
   return [
     {
       attributes: {
-        aCorner: { data: new Float32Array(corners), size: 3 },
-        aSide: { data: new Float32Array(sides), size: 3 },
+        aCorner: { data: new Float32Array(corners.flat()), size: 3 },
+        aSide: { data: new Float32Array(sides.flat()), size: 3 },
         aMiddle: { data: new Float32Array(middle), size: 3, each: 1 },
         aSize: { data: new Float32Array(size), size: 3, each: 1 },
       },

@@ -9,8 +9,7 @@ uniform sampler2DArray uPaint, uRelief;         // What things are made of. See 
 /** The sun's own colour. White paper in full sun is about this bright. */
 const vec3 SUN = vec3(6.0, 3.85, 2.0);
 
-vec2 landAt(vec2 xz) { return textureLod(uLand, (xz - uPlan.xy) * uPlan.zw, 0.0).rg; }
-#define ground(xz) landAt(xz)
+vec2 ground(vec2 xz) { return textureLod(uLand, (xz - uPlan.xy) * uPlan.zw, 0.0).rg; }
 
 /** Light from the sky, and off every cliff and meadow the sun shines on. */
 vec3 ambient(vec3 p, vec3 n) {
@@ -116,13 +115,13 @@ layout(location = 1) out vec4 oGreen;
 layout(location = 2) out vec4 oBlue;
 
 bool inside(vec3 p) {
-  if (p.y < landAt(p.xz).x) return true;
+  if (p.y < ground(p.xz).x) return true;
   vec2 lid = textureLod(uLid, (p.xz - uPlan.xy) * uPlan.zw, 0.0).rg;
   return p.y > lid.x && p.y < lid.y;
 }
 void main() {
   vec3 p = uGlowLow + vec3(gl_FragCoord.x, uSlice + 0.5, gl_FragCoord.y) / uGlowCount / uGlowScale;
-  p.y = max(p.y, landAt(p.xz).x + 9.0);
+  p.y = max(p.y, ground(p.xz).x + 9.0);
   vec4 red = vec4(0), green = vec4(0), blue = vec4(0);
   float turn = hash(gl_FragCoord.xy + uSlice * 13.0) * 6.28318;
   for (float i = 0.5; i < uRays; i++) {
@@ -141,9 +140,9 @@ void main() {
     vec3 seen = heaven(d);
     if (hit) {
       const float E = 14.0;
-      vec3 n = normalize(vec3(landAt(q.xz - vec2(E, 0)).x - landAt(q.xz + vec2(E, 0)).x, 2.0 * E, landAt(q.xz - vec2(0, E)).x - landAt(q.xz + vec2(0, E)).x));
+      vec3 n = normalize(vec3(ground(q.xz - vec2(E, 0)).x - ground(q.xz + vec2(E, 0)).x, 2.0 * E, ground(q.xz - vec2(0, E)).x - ground(q.xz + vec2(0, E)).x));
       vec3 color = mix(vec3(0.42, 0.35, 0.27), vec3(0.13, 0.17, 0.05), smoothstep(0.5, 0.85, n.y));
-      vec3 o = vec3(q.x, max(q.y, min(landAt(q.xz).x, q.y + 30.0)), q.z) + n * 14.0;
+      vec3 o = vec3(q.x, max(q.y, min(ground(q.xz).x, q.y + 30.0)), q.z) + n * 14.0;
       float sun = max(dot(n, uSun), 0.0);
       step_ = 14.0; far = 8.0;
       for (int k = 0; k < 18 && sun > 0.0; k++) {

@@ -113,7 +113,7 @@ function rings(map: WorldMap, corner: (i: number) => number) {
 export async function shapeLand(
   { map, rest: pause }: Kit,
   finest: number,
-  dig = (_x: number, _z: number) => 0
+  dig: (x: number, z: number) => number
 ): Promise<Land> {
   const rest = breather(pause);
   const points: number[] = [];
@@ -212,7 +212,6 @@ export async function shapeLand(
   const count = position.length / 3;
   const normal = new Float32Array(position.length);
   const stone = new Float32Array(count);
-  const area = new Float32Array(count);
   const turn = new Float64Array(count);
   const near = new Float32Array(count);
 
@@ -253,13 +252,12 @@ export async function shapeLand(
       const [a, b, c] = [index[i + k], index[i + ((k + 1) % 3)], index[i + ((k + 2) % 3)]];
       turn[a] += tag(b) - tag(c);
       near[a] += 2;
-      area[a] += 1;
       if (i >= meadow) stone[a] += 1;
     }
   const end = new Uint8Array(count);
   for (let n = 0; n < count; n++) {
     end[n] = Number(Math.abs(turn[n]) > 1e-9);
-    stone[n] /= area[n];
+    stone[n] /= near[n] / 2;
   }
 
   const average = (values: Float32Array, size: number, amount: number, hold?: Uint8Array) => {

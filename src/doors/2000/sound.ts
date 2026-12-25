@@ -3,7 +3,7 @@
  * who mumble, and a tune they carry between them: every hostage who follows you brings
  * an instrument, and it stops dead when you do.
  */
-import { hertz, whiteNoise } from '../../lib/sound';
+import { hertz, whiteNoise, keepAwake } from '../../lib/sound';
 
 const TEMPO = 112;
 /** An eighth note, in seconds. */
@@ -52,36 +52,31 @@ export function createSound(signal: AbortSignal) {
   let playing = 0;
   let nextChirp = 0;
 
-  /** Someone who leaves at once closes the sound before it has begun. */
-  const gone = () => {};
-
   /** Browsers only allow sound after a touch or a key. */
   const wake = () => {
-    if (audio) {
-      if (audio.state === 'suspended' && !document.hidden) audio.resume().catch(gone);
-      return;
-    }
+    if (audio) return;
     audio = new AudioContext();
+    keepAwake(audio, signal, { also: ['pointerup', 'touchend'] });
     const soft = new DynamicsCompressorNode(audio, { threshold: -18, ratio: 5 });
     out = new GainNode(audio, { gain: muted ? 0 : 0.7 });
     out.connect(soft).connect(audio.destination);
     noise = whiteNoise(audio);
 
-    const hiss = (low: number, q: number, type: BiquadFilterType) => {
+    const hiss = (low: number, q: number) => {
       const source = new AudioBufferSourceNode(audio!, { buffer: noise, loop: true });
-      const filter = new BiquadFilterNode(audio!, { type, frequency: low, Q: q });
+      const filter = new BiquadFilterNode(audio!, { type: 'bandpass', frequency: low, Q: q });
       const gain = new GainNode(audio!, { gain: 0 });
       source.connect(filter).connect(gain).connect(out);
       source.start(0, Math.random());
       return { filter, gain };
     };
-    const air = hiss(320, 0.7, 'bandpass');
+    const air = hiss(320, 0.7);
     wind = air.gain;
     const sway = new OscillatorNode(audio, { frequency: 0.07 });
     sway.connect(new GainNode(audio, { gain: 130 })).connect(air.filter.frequency);
     sway.start();
     wind.gain.setTargetAtTime(0.085, audio.currentTime, 1.5);
-    fire = hiss(900, 0.5, 'bandpass').gain;
+    fire = hiss(900, 0.5).gain;
 
     band = new GainNode(audio, { gain: 0 });
     band.connect(out);
@@ -95,12 +90,6 @@ export function createSound(signal: AbortSignal) {
   for (const kind of ['pointerdown', 'pointerup', 'keydown', 'touchend'] as const)
     addEventListener(kind, wake, listen);
   if (navigator.userActivation?.isActive) wake();
-  document.addEventListener(
-    'visibilitychange',
-    () => void (document.hidden ? audio?.suspend() : audio?.resume())?.catch(gone),
-    { signal }
-  );
-  signal.addEventListener('abort', () => void audio?.close().catch(gone));
 
   const pan = (side: number) => {
     const node = new StereoPannerNode(audio!, { pan: Math.max(-1, Math.min(1, side)) });
@@ -170,18 +159,7 @@ export function createSound(signal: AbortSignal) {
     if (sung) tone(parts[2], at, sung[0] + 12, sung[1] * EIGHTH * 0.92, 0.12, 'sine', 9);
   };
 
-  /** How near something is and on which side. The director fills it in. */
-  let where: (x: number, z: number) => { loud: number; side: number } = () => ({
-    loud: 0,
-    side: 0,
-  });
-
   return {
-    /** Lets the ears follow the camera. */
-    listen(ears: typeof where) {
-      where = ears;
-    },
-    where: (x: number, z: number) => where(x, z),
     get muted() {
       return muted;
     },

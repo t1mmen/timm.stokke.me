@@ -42,7 +42,7 @@ uniform int uKind; // 0 still, 1 tunnel, 2 floor, 3 globe
 uniform float uWidth;
 uniform float uFog;
 uniform vec4 uWave; // where from (x, z), beats since, height
-uniform vec3 uSpin;
+uniform vec2 uSpin;
 out float vFar;
 out float vPulse;
 vec3 place(vec3 p) {
@@ -51,7 +51,7 @@ vec3 place(vec3 p) {
     float r = distance(p.xz, uWave.xy) - uWave.z * 9.0;
     p.y += uWave.w * exp(-r * r * 0.12) * cos(r * 0.9);
   }
-  if (uKind == 3) p = turn(vec3(0, 0, 1), uSpin.y) * turn(vec3(1, 0, 0), uSpin.z) * turn(vec3(0, 1, 0), uSpin.x) * p;
+  if (uKind == 3) p = turn(vec3(1, 0, 0), uSpin.y) * turn(vec3(0, 1, 0), uSpin.x) * p;
   return p;
 }
 void main() {
@@ -78,11 +78,10 @@ void main() {
   `${HEAD}
 uniform vec3 uInk;
 uniform vec3 uPaper;
-uniform vec3 uHot;
 in float vFar;
 in float vPulse;
 out vec4 color;
-void main() { color = vec4(mix(mix(uInk, uHot, min(1.0, vPulse * 1.5)), uPaper, vFar * vFar), 1); }`,
+void main() { color = vec4(mix(mix(uInk, vec3(1, 0, 0), min(1.0, vPulse * 1.5)), uPaper, vFar * vFar), 1); }`,
 ] as const;
 
 export const tiles = [
@@ -125,15 +124,15 @@ layout(location = 0) in vec4 aBlock; // x, y, neighbours, letter
 layout(location = 1) in vec2 aFate; // chance, and the beat it was shot out
 uniform vec3 uAt;
 uniform vec3 uSize;
-uniform vec2 uTilt;
-uniform vec4 uTime; // lands at, beats between letters, breaks at, how far it falls in
+uniform float uTilt;
+uniform vec3 uTime; // lands at, beats between letters, breaks at
 uniform vec3 uFrom;
 uniform float uWrap;
 uniform float uGrow;
 uniform float uNow;
 out vec2 vSpot;
 flat out vec4 vEdge;
-flat out vec2 vFace;
+flat out float vFace;
 /** From where a word is laid out to where it hangs. */
 vec4 hang(vec3 p) {
   if (uWrap > 0.0) {
@@ -141,7 +140,7 @@ vec4 hang(vec3 p) {
     // A wide, shallow curve in front of the planet: a tight one hides the first and the last letter.
     p = vec3(sin(a), 0, cos(a)) * (uWrap + p.z) + vec3(0, p.y, 17.0 - uWrap);
   }
-  p = turn(vec3(1, 0, 0), uTilt.x) * turn(vec3(0, 1, 0), uTilt.y) * p + uAt;
+  p = turn(vec3(0, 1, 0), uTilt) * p + uAt;
   return uView * vec4(p, 1);
 }
 const vec2 CORNER[6] = vec2[6](vec2(-0.5), vec2(0.5, -0.5), vec2(0.5), vec2(-0.5), vec2(0.5), vec2(-0.5, 0.5));
@@ -170,14 +169,14 @@ void main() {
   if (inside) { gl_Position = vec4(0, 0, 2, 1); return; }
   vEdge = edge;
   vSpot = c;
-  vFace = vec2(face, aBlock.w);
+  vFace = float(face);
   p = turn(stray(aFate.x * 90.0), (out_ + shot) * 5.0 * (0.2 + aFate.x)) * p * uSize;
   p.y *= uGrow;
   vec3 at = vec3(aBlock.xy, 0) * uSize;
   at.y *= uGrow;
   float rush = 1.0 - in_ * in_ * in_;
   at += uFrom * rush;
-  at += (stray(aFate.x * 50.0) * vec3(9, 6, 5) + normalize(vec3(aBlock.xy, 9)) * vec3(3, 3, 16)) * out_ * out_ * uTime.w;
+  at += (stray(aFate.x * 50.0) * vec3(9, 6, 5) + normalize(vec3(aBlock.xy, 9)) * vec3(3, 3, 16)) * out_ * out_;
   // A bullet pushes it away from whoever fired.
   at += (stray(aFate.x * 30.0) * 3.0 + vec3(0, 2, -16)) * shot - vec3(0, 3, 0) * shot * shot;
   // A block that flew into the lens would fill the screen with one colour, so it shrinks on the way.
@@ -190,14 +189,14 @@ uniform vec3 uInk;
 uniform float uWidth;
 in vec2 vSpot;
 flat in vec4 vEdge;
-flat in vec2 vFace;
+flat in float vFace;
 out vec4 color;
 void main() {
   vec2 px = max(fwidth(vSpot), vec2(1e-5));
   vec4 gap = vec4((vSpot + 0.5) / px, (0.5 - vSpot) / px).xzyw;
   gap += (1.0 - vEdge) * 1e4;
   float near = min(min(gap.x, gap.y), min(gap.z, gap.w));
-  vec3 fill = vFace.x < 2.0 ? uFill : uSide;
+  vec3 fill = vFace < 2.0 ? uFill : uSide;
   color = vec4(mix(uInk, fill, smoothstep(uWidth - 0.6, uWidth + 0.6, near)), 1);
 }`,
 ] as const;
@@ -246,9 +245,9 @@ void main() {
 ] as const;
 
 const STAR = `
-float star(vec2 p, float points, float spin) {
+float star(vec2 p, float spin) {
   float a = atan(p.y, p.x) + spin;
-  float ray = pow(abs(cos(a * points * 0.5)), 5.0);
+  float ray = pow(abs(cos(a * 4.0)), 5.0);
   return length(p) / (0.26 + 0.74 * ray);
 }
 `;
@@ -262,7 +261,7 @@ const int CROWD = ${CROWD};
 const int SHOTS = ${VICTIMS};
 const float SHOVE = ${(CUE.shove - CUE.globe).toFixed(1)};
 uniform vec3 uEye;
-uniform vec3 uSpin;
+uniform vec2 uSpin;
 uniform float uRadius;
 uniform float uHeight;
 uniform float uSince; // beats since the first one landed
@@ -297,7 +296,7 @@ void main() {
   float y = 1.0 - 2.0 * id / float(CROWD);
   float around = id * 2.39996323;
   vec3 up = vec3(cos(around) * sqrt(max(0.0, 1.0 - y * y)), y, sin(around) * sqrt(max(0.0, 1.0 - y * y)));
-  up = turn(vec3(0, 0, 1), uSpin.y) * turn(vec3(1, 0, 0), uSpin.z) * turn(vec3(0, 1, 0), uSpin.x) * up;
+  up = turn(vec3(1, 0, 0), uSpin.y) * turn(vec3(0, 1, 0), uSpin.x) * up;
   vec3 foot = up * (uRadius + above * uHeight * 0.92);
   vec3 right = normalize(cross(up, uEye - foot) + 1e-4);
   float pop = 1.0 + 0.45 * exp(-age * 5.0) * cos(age * 14.0);
@@ -333,7 +332,7 @@ void main() {
   if (vSpot.x < 0.0 || vSpot.x > 1.0 || vSpot.y < 0.0 || vSpot.y > 1.0) him = vec4(0);
   if (vFire.x > 0.0) {
     vec2 gun = fract(vFire.y) < 0.5 ? vec2(33.0, 38.0) : vec2(139.0, 156.0);
-    float s = star((vSpot * vec2(232, 313) - gun) / (56.0 * vFire.x), 8.0, vFire.y);
+    float s = star((vSpot * vec2(232, 313) - gun) / (56.0 * vFire.x), vFire.y);
     if (s < 1.0) him = vec4(s < 0.62 ? vec3(1) : vec3(1, 0, 0), 1);
   }
   if (him.a < 0.5) discard;
@@ -369,7 +368,6 @@ uniform sampler2D uPhoto;
 uniform vec3 uFrame; // where the still point is on screen, and how wide one whole picture is
 uniform float uZoom;
 uniform float uSpread; // how many pictures out from the first one there are more
-uniform float uDeep; // whether the pictures inside the pictures show
 uniform float uLast; // 1 when the zoom lands on the last picture of all
 uniform vec3 uShot; // where on screen somebody fired, and how many beats ago
 uniform float uWaveOn;
@@ -383,7 +381,7 @@ vec3 photo(vec2 uv, float wide) {
   return textureGrad(uPhoto, uv, vec2(px.x, 0), vec2(0, px.y)).rgb;
 }
 /** Lay the next size down over the one it belongs to. */
-vec3 lay(vec3 whole, vec2 cell, vec2 inner, vec2 px, float wide, float show) {
+vec3 lay(vec3 whole, vec2 cell, vec2 inner, vec2 px, float wide) {
   float size = wide / uFrame.z;
   vec3 average = textureLod(uPhoto, (cell + 0.5) / N, 3.2).rgb;
   vec3 tile = photo(inner, wide);
@@ -399,11 +397,11 @@ vec3 lay(vec3 whole, vec2 cell, vec2 inner, vec2 px, float wide, float show) {
   tinted *= mix(vec3(1), vec3(1, 0.3, 0.28), wave);
   if (wave > 0.2 && wide > 26.0) {
     vec2 gun = hash(cell.x * 3.7 + cell.y * 9.1) < 0.5 ? vec2(374, 38) : vec2(480, 156);
-    float s = star((inner * vec2(573, 334) - gun) / (72.0 * wave), 8.0, cell.x);
+    float s = star((inner * vec2(573, 334) - gun) / (72.0 * wave), cell.x);
     if (s < 1.0) tinted = s < 0.6 ? vec3(1) : vec3(1, 0, 0);
   }
   // Tiles of a few pixels are noise. Let them be the colour they stand for.
-  return mix(whole, tinted, smoothstep(mix(5.0, 2.0, uLast), mix(26.0, 9.0, uLast), wide) * show);
+  return mix(whole, tinted, smoothstep(mix(5.0, 2.0, uLast), mix(26.0, 9.0, uLast), wide));
 }
 void main() {
   vec2 px = vec2(gl_FragCoord.x, uScreen.y - gl_FragCoord.y) - uFrame.xy;
@@ -412,11 +410,11 @@ void main() {
   vec2 above = (SELF + uv) / N;
   vec2 inner = fract(uv);
   vec3 c = photo(fract(above), wide * N);
-  c = lay(c, mod(SELF + floor(uv), N), inner, px, wide, 1.0);
+  c = lay(c, mod(SELF + floor(uv), N), inner, px, wide);
   // Around the first picture there is only paper, until the others arrive.
   vec2 out_ = abs(floor(uv));
   if (uZoom < 1.0 && max(out_.x, out_.y) > uSpread) c = vec3(1);
-  if (uDeep > 0.0) c = lay(c, floor(inner * N), fract(inner * N), px, wide / N, 1.0);
+  if (uZoom > 0.6) c = lay(c, floor(inner * N), fract(inner * N), px, wide / N);
   // Around the last one too.
   if (uZoom >= 4.0) {
     vec2 inIt = step(vec2(0), above) * step(above, vec2(1));

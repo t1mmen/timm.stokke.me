@@ -267,21 +267,15 @@ async function compile(path) {
 
   let offset = 0;
   const about = {
-    name,
-    title: (entities[0].message ?? '').split('\\n').map(line => line.trim()),
     low: edge(Math.min),
     high: edge(Math.max),
     sun: sun.map(n => +(n / Math.hypot(...sun)).toFixed(4)),
     parts,
     trees: findTrees(faces),
     spawns: entities.filter(e => /^info_player/.test(e.classname)).map(place),
-    lights: entities
-      .filter(e => /^light/.test(e.classname) && e !== lamp)
-      .map(e => ({ ...place(e), color: (e._light ?? '255 255 255 200').split(' ').map(Number) })),
+    lights: entities.filter(e => /^light/.test(e.classname) && e !== lamp).map(place),
     things: entities
-      .filter(
-        e => /^(weapon|ammo|hostage|func_tank$|env_sprite|env_glow)/.test(e.classname) && e.origin
-      )
+      .filter(e => /^(weapon|ammo|hostage)/.test(e.classname) && e.origin)
       .map(e => ({ kind: e.classname, ...place(e) })),
     arrays: Object.fromEntries(
       Object.entries(arrays).map(([key, { byteLength }]) => {

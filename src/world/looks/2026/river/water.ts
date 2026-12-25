@@ -1,19 +1,17 @@
 import type { Layer } from '../../../look';
-import { HIGH, LOW, river } from './course';
+import { CELL, HEIGHT, HIGH, LOW, NORTH, river, WEST, WIDTH } from './course';
 import type { Ripples } from './ripples';
 
 /** Squares of still water wherever there is some, a little way into the banks. */
 function sheet() {
-  const map = river();
+  const { edge } = river();
   const corners: number[] = [];
-  const size = map.cell * 2;
-  for (let j = 0; j < map.height / 2; j++)
-    for (let i = 0; i < map.width / 2; i++) {
-      const [x, z] = [map.west + i * size, map.north + j * size];
-      if (map.edge(x + map.cell, z + map.cell) > 24) continue;
+  const size = CELL * 2;
+  for (let j = 0; j < HEIGHT / 2; j++)
+    for (let i = 0; i < WIDTH / 2; i++) {
+      const [x, z] = [WEST + i * size, NORTH + j * size];
+      if (edge(x + CELL, z + CELL) > 24) continue;
       const up = x < 256 && z < -640;
-      // Below the edge the fall takes over.
-      if (!up && x < 256 && z < -640) continue;
       const y = up ? HIGH : LOW;
       const [e, s] = [up ? Math.min(x + size, 262) : x + size, z + size];
       corners.push(x, y, z, x, y, s, e, y, z, e, y, z, x, y, s, e, y, s);

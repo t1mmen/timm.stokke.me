@@ -4,7 +4,7 @@ import type { ImageMetadata } from 'astro';
 import Charge from '../components/Charge.astro';
 import Posts from '../components/Posts.astro';
 import Base from '../layouts/Base.astro';
-import { daysInPastYear, on, plot, yearTotals } from '../lib/axis';
+import { on, plot, yearTotals } from '../lib/axis';
 import { longDate } from '../lib/dates';
 
 const thisYear = new Date().getFullYear();
@@ -257,7 +257,7 @@ const skills = [
   </section>
 
   {/* The way in on this year's page. The others have a line of their own, up where the menu is. */}
-  <Charge hands={daysInPastYear} />
+  <Charge />
 
   <section class="about-line">
     <h2 data-act="line-up">About that line</h2>

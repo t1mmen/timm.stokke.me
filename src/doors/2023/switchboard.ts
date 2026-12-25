@@ -15,9 +15,9 @@ export interface Desk {
   /** Points at one option while it's being read out. */
   point(key?: string): void;
   show(element: Element): void;
-  display(text?: string): void;
+  display(text: string): void;
   /** What has been typed so far, when leaving a message. */
-  draft(text?: string): void;
+  draft(text: string): void;
   wiggle(figure: Element): void;
   scatter(): Promise<void>;
   hold(on: boolean): void;
@@ -366,7 +366,6 @@ export function switchboard(desk: Desk) {
   async function send() {
     const text = typing?.text.trim();
     typing = undefined;
-    desk.draft();
     if (!text) {
       await say('You said nothing. I will tell him.');
       return home();
@@ -579,4 +578,3 @@ export function switchboard(desk: Desk) {
     },
   };
 }
-export type Switchboard = ReturnType<typeof switchboard>;

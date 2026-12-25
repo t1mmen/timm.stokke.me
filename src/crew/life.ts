@@ -26,7 +26,7 @@ import {
 } from './cue';
 import { everyday, hats, type HatName } from './hats';
 import type { Word } from './read';
-import { TALL, type Timm } from './stage';
+import { TALL, UNIT, type Timm } from './stage';
 import {
   DARK,
   drawBadge,
@@ -171,7 +171,7 @@ export const floorUnder = ({ page, view }: Cue['stage'], x: number, y: number) =
   );
 
 /** The top of his head. */
-const CROWN = 20 * 1.5;
+const CROWN = 20 * UNIT;
 async function wearing(cue: Cue) {
   const { stage, scene, lead, el } = cue;
   const { words, y } = lineOf(stage, el);
@@ -261,7 +261,7 @@ async function wearing(cue: Cue) {
 
 // ── hate and/or suck at time tracking ──────────────────────────────────────
 
-const spell = (seconds: number) => {
+export const spell = (seconds: number) => {
   const minutes = Math.floor(seconds / 60);
   const rest = Math.floor(seconds % 60);
   return [minutes && `${minutes} min`, (rest || !minutes) && `${rest} s`].filter(Boolean).join(' ');
@@ -286,14 +286,13 @@ async function timing(cue: Cue) {
       on.save();
       on.translate(lead.x, lead.y - TALL - 5);
       on.scale(shown, shown);
-      drawEntry(on, 0, 0, entry, stamped);
+      drawEntry(on, entry, stamped);
       on.restore();
     },
     true
   );
   const where = () => ({ x: lead.x - 113, y: lead.y - TALL - 71, w: 226, h: 66 });
   stage.signs.add(where);
-  cue.undo(() => stage.signs.delete(where));
   const flick = async (to: Partial<typeof entry>) => {
     await over(scene, 0.1, t => (shown = 1 - t * 0.12));
     Object.assign(entry, to);
@@ -368,7 +367,7 @@ async function strike(cue: Cue) {
       const timm = stage.hire({ x: stage.view.line - i * 6, y: stage.view.bottom + 44, scene });
       await stage.go(timm, x, y);
       timm.pose = 'sit';
-      if (i % 3 === 1) timm.sign = ['no', 'NO', 'nope'][i % 2];
+      if (i % 3 === 1) timm.sign = i % 2 ? 'NO' : 'no';
       return timm;
     })
   );
@@ -757,7 +756,7 @@ async function places(cue: Cue) {
   ].slice(0, many);
   const links = [...section.querySelectorAll('a')];
   const row = stage.boxOf(links[0]).top + 12;
-  const tags: ReturnType<typeof label>[] = [];
+  const tags: (() => void)[] = [];
   const team = await Promise.all(
     found.map(async ([thing, name], i) => {
       await scene.wait(i * 0.28);
@@ -778,7 +777,7 @@ async function places(cue: Cue) {
   await say(cue, team[1], 'I think he means the links.', 2);
   await scene.wait(0.4);
   await say(cue, lead, 'oh.', 1);
-  for (const tag of tags) tag.away();
+  for (const away of tags) away();
   for (const timm of team) stage.leave(timm);
   const mail = stage.boxOf(links[0]);
   await stage.go(lead, (mail.left + mail.right) / 2, mail.top + 14);
@@ -852,7 +851,6 @@ async function writing(cue: Cue) {
   );
   const sign = () => ({ x, y: y - 22, w: wide, h: 32 });
   stage.signs.add(sign);
-  cue.undo(() => stage.signs.delete(sign));
   const writer = stage.hire({ x, y: y + 9, scene, hat: 'headset', facing: -1, busy: true });
   const slide = (timm: Timm, to: number, side: number, speed: number) =>
     scene.each(dt => {

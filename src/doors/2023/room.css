@@ -41,9 +41,6 @@ html[data-era='2023'] {
     width: 100%;
     background: #000;
   }
-  .stage > .jungle[hidden] {
-    display: none;
-  }
 
   /* While the recording reads one part of the page, the rest steps back. */
   main > section {
@@ -215,10 +212,6 @@ html[data-era='2023'] {
     border-radius: 8px;
     background: var(--ground);
     box-shadow: 0 8px 30px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.6));
-    transition: opacity 0.3s;
-  }
-  .captions[hidden] {
-    display: none;
   }
   .said {
     min-height: 60px;

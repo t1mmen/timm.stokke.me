@@ -4,7 +4,6 @@ import Base from '../../layouts/Base.astro';
 import Comments from '../../components/Comments.astro';
 import Heading from '../../components/Heading.astro';
 import Link from '../../components/Link.astro';
-import { at } from '../../lib/axis';
 import { ago, longDate } from '../../lib/dates';
 
 export async function getStaticPaths() {
@@ -13,7 +12,7 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { title, summary, publishedAt, image = '/opengraph-image.jpg' } = post.data;
+const { title, summary, publishedAt } = post.data;
 const { Content } = await render(post);
 
 const structuredData = {
@@ -23,20 +22,13 @@ const structuredData = {
   datePublished: publishedAt.toISOString(),
   dateModified: publishedAt.toISOString(),
   description: summary,
-  image: new URL(image, Astro.site).href,
+  image: new URL('/opengraph-image.jpg', Astro.site).href,
   url: new URL(`/blog/${post.id}`, Astro.site).href,
   author: { '@type': 'Person', name: 'Timm Stokke' },
 };
 ---
 
-<Base
-  page="post"
-  title={title}
-  description={summary}
-  image={image}
-  published={publishedAt}
-  mark={at(publishedAt)}
->
+<Base page="post" title={title} description={summary} published={publishedAt}>
   <script
     slot="head"
     type="application/ld+json"

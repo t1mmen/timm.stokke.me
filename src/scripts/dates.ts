@@ -1,10 +1,8 @@
 /** On the 2026 pages, point at a photo or a post and the time strip shows the day it is from. */
-import type { EraId } from '../data/eras';
+import { ERA } from './here';
 import { hush, say } from './time-machine';
 
 const root = document.documentElement;
-/** Belongs to this design, also when a newer one comes along. */
-const ERA = '2026' satisfies EraId;
 const day = { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' } as const;
 const items = 'main li[style*="--at"]';
 const shows = new Map<Element, () => void>();

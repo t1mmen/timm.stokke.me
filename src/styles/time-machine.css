@@ -61,7 +61,6 @@ body {
   display: grid;
   place-items: center;
   translate: -50%;
-  color: inherit;
   text-decoration: none;
 }
 .stops a:last-child {
@@ -73,12 +72,9 @@ body {
   left: calc(var(--at) * 100%);
 }
 
-/* A menu item the older menus never had. It goes with the newest year. */
-html:not([data-era='2026']) .hail {
-  display: none !important;
-}
-/* The way in to 2026, and that is where it stays. The other years have theirs in the header. */
-html:not([data-era='2026']) .charge {
+/* A menu item the older menus never had, and the way in to 2026: the other years have theirs in
+   the header. */
+html:not([data-era='2026']) :is(.hail, .charge) {
   display: none !important;
 }
 

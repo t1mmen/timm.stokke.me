@@ -4,8 +4,6 @@ import { rain } from './2002/rain';
 import { crowns } from './2000/crowns';
 
 /** The first pixel shaders: a wet grey night, bumps on everything, and a torch to show them off. */
-const lean = new Float32Array(3);
-
 export default {
   lines: 640,
   soft: true,
@@ -86,7 +84,7 @@ vec3 finish(vec2 uv, vec2 pixel) {
   return color * (1.0 - 0.75 * smoothstep(0.35, 0.95, edge)) * 1.12 + (hash(pixel + fract(uTime) * 91.0) - 0.5) * 0.035;
 }`,
   setup(kit) {
-    lean.fill(0);
+    const lean = new Float32Array(3);
     return {
       textures: { uTiles: kit.texture({ from: tiles(), mips: true }) },
       values: {

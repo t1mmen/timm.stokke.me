@@ -1,9 +1,11 @@
 /** A visit to jungle1: arriving, moving, hearing, finding, learning and leaving. */
-import { openWorld, type Arrival, type World } from '..';
+import { openWorld, type World } from '..';
 import type { Room } from '../../doors';
+import { add } from '../../lib/page';
 import { hush } from '../../scripts/time-machine';
 import { showKeys } from '../keys';
-import { farewell, type Way } from './arrive';
+import type { Vec3 } from '../map';
+import { farewell, throughTheLogo } from './arrive';
 import { computer } from './computer';
 import { credits } from './credits';
 import { body } from './feel';
@@ -87,13 +89,12 @@ html[data-room='world'] body .leave {
  * Everyone comes in on the same hill, whatever the year: the greeting on the rim, the hut,
  * and the river below, all the way up to the fall. It is the view that says the most when the marker crosses it.
  */
-const hill: Arrival = { at: [1062, 290, 792], yaw: -0.61, pitch: -0.25 };
+const hill = { at: [1062, 290, 792] as Vec3, yaw: -0.61, pitch: -0.25 };
 
-export async function play(room: Room, way: (room: Room) => Way) {
+/** jungle1, the way it looked when the .zip came down the modem. */
+export async function play(room: Room) {
   const { stage, signal, calm } = room;
-  const sheet = document.createElement('style');
-  sheet.textContent = style;
-  stage.append(sheet);
+  add(stage, 'style', '', style);
 
   // The page below listens for clicks too, and these are not for it.
   stage.addEventListener('click', event => event.stopPropagation());
@@ -106,7 +107,7 @@ export async function play(room: Room, way: (room: Room) => Way) {
 
   let world: World | undefined;
   farewell(room, () => world);
-  const { wait, open } = way(room);
+  const { wait, open } = throughTheLogo(room);
   const [stuff] = await Promise.all([things(), wait()]);
   signal.throwIfAborted();
   world = await openWorld(room, { ...hill, props: stuff.props, captions });
@@ -161,10 +162,8 @@ function mute({ stage, signal }: Room, sound: Sound) {
 
 /** Whoever can't see the signs hears them read out when they stand in front of one. */
 function reading({ stage }: Room, { player, onFrame }: World) {
-  const voice = document.createElement('p');
-  voice.className = 'spoken';
+  const voice = add(stage, 'p', 'spoken');
   voice.setAttribute('aria-live', 'polite');
-  stage.append(voice);
   let last = -1;
   onFrame(() => {
     const [x, , z] = player.point;

@@ -1,9 +1,10 @@
 import type { Layer } from '../../world/look';
 import { FIRES } from './look';
 
-const square = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
+const aCorner = { data: new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), size: 2 } as const;
+const sprite = { kind: 'glass', blend: 'add', mode: 'strip', both: true } as const;
 
-/** Two triangles that always face you, `aAt` in the middle and `aSize` wide and high. */
+/** A place on something flat that always faces you: `at` is its middle, `offset` how far from there. */
 const billboard = /* glsl */ `
 vec4 face(vec3 at, vec2 offset) {
   vec3 across = normalize(vec3(uEye.z - at.z, 0.0, at.x - uEye.x));
@@ -23,12 +24,9 @@ float seen(vec3 at) {
 }`;
 
 const fire: Layer = {
-  kind: 'glass',
-  blend: 'add',
-  mode: 'strip',
-  both: true,
+  ...sprite,
   attributes: {
-    aCorner: { data: square, size: 2 },
+    aCorner,
     aAt: { data: new Float32Array(FIRES.flat()), size: 3, each: 1 },
   },
   vertex: /* glsl */ `
@@ -64,12 +62,9 @@ const lamps = [
   ...FIRES.map(([x, y, z]) => [x, y + 14, z, 120, 0.4]),
 ];
 const halo: Layer = {
-  kind: 'glass',
-  blend: 'add',
-  mode: 'strip',
-  both: true,
+  ...sprite,
   attributes: {
-    aCorner: { data: square, size: 2 },
+    aCorner,
     aLamp: { data: new Float32Array(lamps.flatMap(l => l.slice(0, 4))), size: 4, each: 1 },
     aGlow: { data: new Float32Array(lamps.map(l => l[4])), size: 1, each: 1 },
   },
@@ -107,19 +102,16 @@ const flares = [
   [2.05, 0.3, 0.07],
 ];
 const flare: Layer = {
-  kind: 'glass',
-  blend: 'add',
-  mode: 'strip',
-  both: true,
+  ...sprite,
   attributes: {
-    aCorner: { data: square, size: 2 },
+    aCorner,
     aRing: { data: new Float32Array(flares.flat()), size: 3, each: 1 },
   },
   vertex: /* glsl */ `
 in vec2 aCorner;
 in vec3 aRing;
 out vec2 vAt;
-out vec3 vRing;
+out vec2 vRing;
 void main() {
   vAt = aCorner;
   vec4 clip = uViewProjection * vec4(uEye + uSun * 5000.0, 1.0);
@@ -130,13 +122,13 @@ void main() {
     open += step(0.99999, textureLod(uDepth, clamp(uv, 0.0, 1.0), 0.0).r) / 9.0;
   }
   open *= step(0.0, clip.w) * smoothstep(1.25, 0.8, max(abs(sun.x), abs(sun.y)));
-  vRing = vec3(aRing.x, open * aRing.z, 0.0);
+  vRing = vec2(aRing.x, open * aRing.z);
   vec2 at = mix(sun, vec2(0), aRing.x);
   gl_Position = vec4(at + aCorner * aRing.y * vec2(uSize.y * uSize.z, 1.0), open > 0.0 ? 0.0 : 2.0, 1.0);
 }`,
   fragment: /* glsl */ `
 in vec2 vAt;
-in vec3 vRing;
+in vec2 vRing;
 void main() {
   float r = length(vAt);
   float glow = vRing.x == 0.0 ? pow(max(0.0, 1.0 - r), 2.2) : smoothstep(1.0, 0.86, r) * (0.4 + 0.6 * r * r);
@@ -150,12 +142,9 @@ const dust = (small: boolean): Layer => {
   const count = small ? 150 : 420;
   const seeds = new Float32Array(count * 3).map(() => Math.random());
   return {
-    kind: 'glass',
-    blend: 'add',
-    mode: 'strip',
-    both: true,
+    ...sprite,
     attributes: {
-      aCorner: { data: square, size: 2 },
+      aCorner,
       aSeed: { data: seeds, size: 3, each: 1 },
     },
     vertex: /* glsl */ `
@@ -187,24 +176,18 @@ void main() { oColor = vec4(1.0, 0.76, 0.42, max(0.0, 1.0 - length(vAt)) * vLit)
 const smoke = (x: number, y: number, z: number, small: boolean): Layer => {
   const count = small ? 30 : 60;
   return {
-    kind: 'glass',
+    ...sprite,
     blend: 'mix',
-    mode: 'strip',
-    both: true,
-    attributes: {
-      aCorner: { data: square, size: 2 },
-      aAge: { data: new Float32Array(count).map((_, i) => 1 - i / count), size: 1, each: 1 },
-    },
+    instances: count,
+    attributes: { aCorner },
     vertex: /* glsl */ `
 in vec2 aCorner;
-in float aAge;
 out vec2 vAt;
 out vec2 vPuff;
 ${billboard}
 void main() {
-  // Oldest first, so the young ones lie on top.
+  // The youngest is drawn first, so the old ones lie on top.
   float age = (float(gl_InstanceID) + fract(uTime * 4.0 * max(uWind.z, 0.12))) / ${count}.0;
-  age = 1.0 - (1.0 - age);
   float born = floor(uTime * 4.0 * max(uWind.z, 0.12)) - float(gl_InstanceID);
   float seed = hash(vec2(mod(born, 997.0), 3.0));
   float up = pow(age, 0.72) * 460.0;

@@ -2,12 +2,10 @@
  * On the 2026 homepage the photos make room for the one you pick. Everything
  * here is taken down again when the page moves to another year.
  */
-import type { EraId } from '../data/eras';
+import { whileHere } from './here';
 import { hush } from './time-machine';
 
 const root = document.documentElement;
-/** Belongs to this design, also when a newer one comes along. */
-const ERA = '2026' satisfies EraId;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const wall = document.querySelector<HTMLElement>('.photos ul')!;
 const strip = document.querySelector<HTMLElement>('.strip')!;
@@ -163,10 +161,4 @@ function hang() {
   };
 }
 
-let undo: (() => void) | undefined;
-function dress() {
-  if (root.dataset.era === ERA) undo ??= hang();
-  else undo = void undo?.();
-}
-dress();
-root.addEventListener('erachange', dress);
+whileHere(hang);

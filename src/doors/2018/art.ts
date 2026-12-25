@@ -2,8 +2,7 @@
  * Everything a website thought it needed in 2018, as pictures of itself.
  * Nothing here is a real form, notice or request: it is all paint.
  */
-export const SANS =
-  "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif";
+const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif";
 
 /** What a part of a picture can do by itself. The shader knows them by number, from 1. */
 export const WAYS = ['spin', 'wait', 'play', 'count'] as const;
@@ -137,10 +136,6 @@ export function catalogue(wide: number): { arts: Art[]; replies: Art[]; plea: Ar
   const small = wide < 700;
   const p = 28;
   const inner = m - p * 2;
-  const white = (c: Pen, w = m, h = 600) => {
-    c.fillStyle = '#fff';
-    c.fillRect(-20, -20, w + 40, h + 40);
-  };
   const flood = (c: Pen, fill: string | CanvasGradient) => {
     c.fillStyle = fill;
     c.fillRect(-20, -20, bar + 40, 700);
@@ -196,7 +191,7 @@ export function catalogue(wide: number): { arts: Art[]; replies: Art[]; plea: Ar
     spot,
     edge: colour,
     paint(c) {
-      white(c);
+      flood(c, '#fff');
       dress?.(c);
       cross(c, m - 26, 26, top ? '#fff' : GREY);
       let y = top + p;
@@ -260,7 +255,7 @@ export function catalogue(wide: number): { arts: Art[]; replies: Art[]; plea: Ar
       spot: 'corner',
       edge: INDIGO,
       paint(c) {
-        white(c);
+        flood(c, '#fff');
         disc(c, 42, 42, 20, INDIGO);
         write(c, '?', 42, 34, { size: 20, bold: true, colour: '#fff', align: 'center' });
         write(c, 'nobody', 74, 24, { bold: true });
@@ -307,7 +302,7 @@ export function catalogue(wide: number): { arts: Art[]; replies: Art[]; plea: Ar
       spot: 'middle',
       edge: TEAL,
       paint(c) {
-        white(c);
+        flood(c, '#fff');
         write(c, 'Things, as percentages', p, p, { size: 24, bold: true });
         const rows: [string, number, string][] = [
           ['Percentages', 1, TEAL],
@@ -421,7 +416,7 @@ export function catalogue(wide: number): { arts: Art[]; replies: Art[]; plea: Ar
       spot: 'toast',
       edge: SUN,
       paint(c) {
-        white(c);
+        flood(c, '#fff');
         cross(c, this.w - 24, 24);
         write(c, 'Enjoying this pop-up?', this.w / 2, 30, {
           size: 19,
@@ -466,7 +461,7 @@ export function catalogue(wide: number): { arts: Art[]; replies: Art[]; plea: Ar
       spot: 'middle',
       edge: SKY,
       paint(c) {
-        white(c);
+        flood(c, '#fff');
         const w = this.w - 20;
         block(c, 10, 10, w, 74, 3, SKY);
         write(c, 'Select every square with', 26, 25, { size: 15, colour: '#fff' });
@@ -539,7 +534,7 @@ export function catalogue(wide: number): { arts: Art[]; replies: Art[]; plea: Ar
       spot: 'toast',
       edge: TEAL,
       paint(c) {
-        white(c);
+        flood(c, '#fff');
         disc(c, 41, 41, 25, TEAL);
         disc(c, 41, 34, 8, '#fff');
         c.beginPath();
@@ -557,7 +552,7 @@ export function catalogue(wide: number): { arts: Art[]; replies: Art[]; plea: Ar
       spot: 'middle',
       edge: INK,
       paint(c) {
-        white(c);
+        flood(c, '#fff');
         write(c, 'Log in to see less', p, p, { size: 24, bold: true });
         field(c, 'name', p, 78, inner);
         field(c, 'other name', p, 130, inner);

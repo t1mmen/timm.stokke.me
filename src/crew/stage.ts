@@ -8,18 +8,17 @@ import { drawWearing, PRINT, type Frame } from '../doors/2003/sprites';
 import { clamp, mix } from '../lib/math';
 import { hats, type HatName } from './hats';
 import { peek } from './peek';
-import { boxOf, readPage, type Word } from './read';
+import { boxOf } from '../lib/page';
+import { readPage, type Word } from './read';
 
 /** How large one of his pixels is on the page. He is a line and a half of text tall. */
-const UNIT = 1.5;
+export const UNIT = 1.5;
 /** He is printed this much finer, so he is sharp on most screens. */
 const FINE = 3;
 /** The canvas is this much taller than the window, both ways, so scrolling stays glued. */
 const SPARE = 260;
 const GRAVITY = 1700;
 export const TALL = 24 * UNIT;
-
-export type Pose = Exclude<Frame, `dog${string}`>;
 
 /** Of a bubble. The tail comes out at the bottom, or on the side he is on. */
 interface Spot {
@@ -50,7 +49,6 @@ export interface Timm {
   hop: { x0: number; y0: number; x1: number; y1: number; high: number; long: number; t: number };
   vx: number;
   vy: number;
-  load?: Word;
   /** Held up over his head, with this on it. */
   sign?: string;
   /** Only what is above this line is seen of him: he is behind the text. */
@@ -74,7 +72,7 @@ export interface Scene {
   calm?: boolean;
   wait(seconds: number): Promise<void>;
   /** Runs every frame for as long as the scene does, or until it says it is finished. */
-  each(step: (dt: number, clock: number) => boolean | void): Promise<void>;
+  each(step: (dt: number) => boolean | void): Promise<void>;
   stop(): void;
 }
 
@@ -110,7 +108,7 @@ export function makeStage(signal: AbortSignal, changed: (isOther: boolean) => vo
   const waits = new Set<{ scene: Scene; at: number; then: () => void }>();
   const steps = new Set<{
     scene: Scene;
-    step: (dt: number, clock: number) => boolean | void;
+    step: (dt: number) => boolean | void;
     then: () => void;
   }>();
   let clock = 0;
@@ -185,7 +183,7 @@ export function makeStage(signal: AbortSignal, changed: (isOther: boolean) => vo
 
   /** Whatever he was on his way to do, he isn't any more. */
   function halt(timm: Timm) {
-    timm.goal = timm.arrived = timm.load = timm.behind = timm.pose = undefined;
+    timm.goal = timm.arrived = timm.behind = timm.pose = undefined;
     timm.busy = false;
     if (timm.mode === 'run') timm.mode = 'stand';
   }
@@ -217,32 +215,26 @@ export function makeStage(signal: AbortSignal, changed: (isOther: boolean) => vo
     return self;
   }
 
-  const go = (timm: Timm, x: number, y: number) =>
+  const head = (timm: Timm, x: number, y: number) =>
     new Promise<void>(then => {
-      timm.goal = { x: clamp(x, 10, page.width - 10), y };
+      timm.goal = { x, y };
       timm.arrived = then;
       timm.pose = undefined;
       if (timm.mode === 'stand') timm.mode = 'run';
     });
+  const go = (timm: Timm, x: number, y: number) => head(timm, clamp(x, 10, page.width - 10), y);
   /** Off the page by the nearest way out, and gone. */
   async function leave(timm: Timm) {
-    timm.load = undefined;
     if (seen(timm.y, 60) && view.bottom - timm.y < 420) {
       await go(
         timm,
         clamp(timm.x + (timm.offset - 0.5) * 160, 20, page.width - 20),
         view.bottom + (timm.bears ? 70 : 30)
       );
-    } else {
-      const side = timm.x < page.width / 2 ? -30 : page.width + 30;
-      timm.goal = { x: side, y: timm.y };
-      timm.pose = undefined;
-      timm.mode = timm.mode === 'stand' ? 'run' : timm.mode;
-      await new Promise<void>(then => (timm.arrived = then));
-    }
+    } else await head(timm, timm.x < page.width / 2 ? -30 : page.width + 30, timm.y);
     fire(timm);
   }
-  function say(timm: Timm, text: string, seconds = 1.2 + text.length * 0.05, shout = false) {
+  function say(timm: Timm, text: string, seconds: number, shout = false) {
     timm.bubble = { text, until: clock + seconds, shout };
     return seconds;
   }
@@ -405,7 +397,7 @@ export function makeStage(signal: AbortSignal, changed: (isOther: boolean) => vo
   }
 
   function drawTimm(on: CanvasRenderingContext2D, timm: Timm) {
-    const { x, y, facing, load, bears, borrowed, behind } = timm;
+    const { x, y, facing, bears, borrowed, behind } = timm;
     const size = PRINT.size * UNIT;
     on.save();
     if (behind !== undefined) {
@@ -444,17 +436,13 @@ export function makeStage(signal: AbortSignal, changed: (isOther: boolean) => vo
       on.textBaseline = 'middle';
       on.fillText(timm.sign, x + 9.5, y - 59.5);
     }
-    if (load) {
-      load.dx = x - load.x - load.width / 2;
-      load.dy = y - TALL - 7 - load.baseline;
-    }
   }
 
   function drawWord(on: CanvasRenderingContext2D, word: Word) {
     const { x, width, baseline, dx, dy, turn, size, height, says } = word;
     on.save();
     on.font = word.font;
-    if ('letterSpacing' in on) on.letterSpacing = word.spacing;
+    on.letterSpacing = word.spacing;
     on.fillStyle = word.color;
     on.textBaseline = 'alphabetic';
     // It turns around its middle, not its baseline.
@@ -483,9 +471,9 @@ export function makeStage(signal: AbortSignal, changed: (isOther: boolean) => vo
       .map(boxOf);
   /** Over his head, or next to it if that leaves more of the page to read. */
   function placeBubble(timm: Timm, wide: number): Spot {
-    const { x, y, load, bears, mode } = timm;
+    const { x, y, bears, mode } = timm;
     const most = page.width - wide - 6;
-    const top = Math.max(view.top + 6, y - TALL - 34 - (load ? 24 : bears ? 34 : 0));
+    const top = Math.max(view.top + 6, y - TALL - 34 - (bears ? 34 : 0));
     const over = (left: number): Spot => ({ left: clamp(left, 6, most), top, tail: 'down' });
     const above = over(x - wide / 2);
     if (mode !== 'stand') return above;
@@ -529,7 +517,7 @@ export function makeStage(signal: AbortSignal, changed: (isOther: boolean) => vo
     if (!bubble) return;
     const { text, shout } = bubble;
     on.font = voice;
-    if ('letterSpacing' in on) on.letterSpacing = '0px';
+    on.letterSpacing = '0px';
     on.textAlign = 'left';
     on.textBaseline = 'middle';
     const wide = on.measureText(text).width + 18;
@@ -617,7 +605,7 @@ export function makeStage(signal: AbortSignal, changed: (isOther: boolean) => vo
         wait.then();
       }
     for (const step of steps)
-      if (step.step(dt, clock)) {
+      if (step.step(dt)) {
         steps.delete(step);
         step.then();
       }

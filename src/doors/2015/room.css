@@ -1,7 +1,5 @@
 /* Only fetched with the door. Nothing in here applies until the page has been taken apart. */
 html[data-apart] {
-  --teal-edge: #2eb8b8;
-
   .page {
     position: fixed;
     inset: 0;
@@ -399,20 +397,15 @@ html[data-apart] {
     display: flex;
     align-items: center;
     gap: 14px;
+    pointer-events: none;
     font: 700 18px/1.3 var(--head);
     font-variant-numeric: lining-nums;
     animation: amp-in 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
   }
-  .stage .amp {
-    pointer-events: none;
-  }
-  .amp > div,
-  .amp > button {
-    pointer-events: auto;
-  }
   .amp > div,
   .amp > button {
     flex: none;
+    pointer-events: auto;
   }
   .amp-plate {
     position: relative;
@@ -456,10 +449,9 @@ html[data-apart] {
     inset: 38px;
     border-radius: 50%;
     background: var(--teal);
-    border: 1px solid var(--teal-edge);
+    border: 1px solid #2eb8b8;
     border-bottom-width: 4px;
     overflow: hidden;
-    cursor: inherit;
   }
   .amp-knob::before {
     /* Every flat icon had one of these. */

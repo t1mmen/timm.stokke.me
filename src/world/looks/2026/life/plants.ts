@@ -12,8 +12,8 @@ const arch = (long: number, rise: number, fall: number) => (t: number) => {
 const sizes = { aPoint: 3, aNormal: 3, aTint: 2 } as const;
 
 /** A fern: fronds all around, each with a double row of leaflets. */
-function fern(pairs: number, seed: number) {
-  const roll = dice(seed);
+function fern(pairs: number) {
+  const roll = dice(3);
   const shape = new Shape(sizes);
   const fronds = 11;
   for (let f = 0; f < fronds; f++) {
@@ -64,8 +64,8 @@ function fern(pairs: number, seed: number) {
 }
 
 /** Something with leaves as big as an umbrella. */
-function bigLeaf(steps: number, seed: number) {
-  const roll = dice(seed);
+function bigLeaf(steps: number) {
+  const roll = dice(5);
   const shape = new Shape(sizes);
   const leaves = 9;
   for (let f = 0; f < leaves; f++) {
@@ -125,7 +125,7 @@ function bigLeaf(steps: number, seed: number) {
   return shape.layer;
 }
 
-const plant = (color: string) => ({
+const plant = (color: string, rib = '1.0') => ({
   both: true,
   vertex: /* glsl */ `
 ${alive}
@@ -165,17 +165,17 @@ void main() {
   fragment: /* glsl */ `
 in vec3 vColor;
 in float vAcross;
-void main() { oColor = vec4(vColor * RIB, 1.0); }`,
+void main() { oColor = vec4(vColor * ${rib}, 1.0); }`,
 });
 
-/** Flowers in one clump. aHead: where on the plant, 0 stem, 1 petal, 2 heart. */
+/** Flowers in one clump. aPart.w: where on the plant, 0 stem, 1 petal, 2 heart. */
 function clump(flowers: number, petals: number) {
   const roll = dice(flowers);
-  const shape = new Shape({ aFlower: 4, aPart: 4 });
+  const shape = new Shape({ aFlower: 3, aPart: 4 });
   for (let i = 0; i < flowers; i++) {
     const angle = roll() * Math.PI * 2;
     const out = Math.sqrt(roll()) * 46;
-    const flower = [Math.cos(angle) * out, Math.sin(angle) * out, roll(), i / flowers];
+    const flower = [Math.cos(angle) * out, Math.sin(angle) * out, roll()];
     const stem = [
       [-0.2, 0],
       [0.2, 0],
@@ -205,7 +205,8 @@ const flower: Pick<Layer, 'vertex' | 'fragment' | 'both'> = {
   both: true,
   vertex: /* glsl */ `
 ${alive}
-in vec4 aFlower, aPart;
+in vec3 aFlower;
+in vec4 aPart;
 uniform float uReach;
 out vec3 vColor;
 void main() {
@@ -319,12 +320,10 @@ export function plants(kit: Kit) {
   const green = plant(/* glsl */ `
   vec3 color = mix(vec3(0.045, 0.125, 0.018), vec3(0.13, 0.215, 0.028), aTint.x);
   color = mix(color, vec3(0.20, 0.27, 0.04), aTint.y * aTint.y * 0.5);`);
-  const waxy = plant(/* glsl */ `
+  const waxy = plant(
+    /* glsl */ `
   vec3 color = mix(vec3(0.018, 0.085, 0.024), vec3(0.050, 0.150, 0.028), aTint.x);
-  color *= 0.9 + 0.35 * aTint.y;`);
-  green.fragment = green.fragment.replace('RIB', '1.0');
-  waxy.fragment = waxy.fragment.replace(
-    'RIB',
+  color *= 0.9 + 0.35 * aTint.y;`,
     '(1.0 + 0.55 * smoothstep(0.24, 0.17, vAcross) + 0.10 * smoothstep(0.25, 0.75, vAcross))'
   );
   const fernery = new Crowd(gl, new Float32Array(ferns), 46);
@@ -334,10 +333,10 @@ export function plants(kit: Kit) {
     /** Where butterflies like to be. */
     drifts,
     layers: [
-      fernery.draw({ ...green, ...fern(small ? 9 : 17, 3), values }, 0, small ? 200 : 380),
-      fernery.draw({ ...green, ...fern(small ? 5 : 8, 3), values }, small ? 200 : 380, reach),
-      garden.draw({ ...waxy, ...bigLeaf(small ? 6 : 12, 5), values }, 0, 460),
-      garden.draw({ ...waxy, ...bigLeaf(5, 5), values }, 460, reach),
+      fernery.draw({ ...green, ...fern(small ? 9 : 17), values }, 0, small ? 200 : 380),
+      fernery.draw({ ...green, ...fern(small ? 5 : 8), values }, small ? 200 : 380, reach),
+      garden.draw({ ...waxy, ...bigLeaf(small ? 6 : 12), values }, 0, 460),
+      garden.draw({ ...waxy, ...bigLeaf(5), values }, 460, reach),
       meadow.draw({ ...flower, ...clump(small ? 9 : 17, 7), values }, 0, 330),
       meadow.draw({ ...flower, ...clump(small ? 7 : 17, 4), values }, 330, reach),
     ] as Layer[],

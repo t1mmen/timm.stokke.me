@@ -10,9 +10,7 @@ import '../styles/doors.css';
 interface Props {
   title?: string;
   description?: string;
-  image?: string;
   published?: Date;
-  mark?: number;
   page: 'home' | 'blog' | 'play' | 'post' | 'lost';
 }
 
@@ -24,14 +22,7 @@ const sheets = import.meta.glob<string>('../styles/[0-9]*.css', {
 
 const TAGLINE =
   'Passionately building apps, services and websites across desktop & mobile devices since 1997.';
-const {
-  title,
-  description = TAGLINE,
-  image = '/opengraph-image.jpg',
-  published,
-  mark,
-  page,
-} = Astro.props;
+const { title, description = TAGLINE, published, page } = Astro.props;
 const heading = title ?? 'Timm Stokke';
 const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ''), Astro.site);
 const here = (path: string) =>
@@ -90,7 +81,7 @@ const font = fontData['--font-now'][0].src[0].url;
     <meta property="og:locale" content="en_US" />
     <meta property="og:type" content={published ? 'article' : 'website'} />
     {published && <meta property="article:published_time" content={published.toISOString()} />}
-    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta property="og:image" content={new URL('/opengraph-image.jpg', Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <Font cssVariable="--font-now" />
@@ -160,7 +151,7 @@ const font = fontData['--font-now'][0].src[0].url;
         <Word of="note" />
       </footer>
     </div>
-    <TimeStrip mark={mark} />
+    <TimeStrip published={published} />
     <script>
       import '../scripts/time-machine';
     </script>

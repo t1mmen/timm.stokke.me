@@ -1,5 +1,5 @@
 /** Everything you spell in here ends in "me", so some of it turns out to be an order. */
-import { clamp, soft } from '../../lib/math';
+import { ease } from '../../lib/math';
 import type { Me } from './me';
 import { tileSize, type Logo, type Piece } from './page';
 import type { Rack } from './rack';
@@ -56,8 +56,6 @@ export function understand(text: string): Order | 'nothing' | undefined {
   const order = meanings.get(words.at(-1)!);
   return order && /^(not|dont|never)$/.test(words.at(-2) ?? '') ? 'nothing' : order;
 }
-
-const ease = (t: number) => soft(clamp(t));
 
 /** Quick in, slower out. */
 const beat = (t: number) =>
@@ -490,11 +488,9 @@ export function createOrders({
       return !!doing && t >= at[doing as keyof typeof at];
     },
     begin(order: Order) {
-      if (order === 'drop') down = 1;
-      else if (order === 'lift') down = 0;
-      else if (order === 'flip') down = down === -1 ? 1 : -1;
-      else if (order !== 'shake') down = 1;
       if (order === 'shake') return;
+      if (order === 'flip') down = down === -1 ? 1 : -1;
+      else down = order === 'lift' ? 0 : 1;
       rest();
       t = 0;
       rings = 0;
@@ -558,4 +554,3 @@ export function createOrders({
     state.gravityY = Math.cos(turn) * much;
   }
 }
-export type Orders = ReturnType<typeof createOrders>;

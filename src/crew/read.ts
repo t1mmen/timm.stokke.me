@@ -1,5 +1,6 @@
-/** The page as the crew sees it: words to carry, lines to walk on, and where each section is. */
+/** The page as the crew sees it: words to move, lines to walk on, and the photos. */
 import { NOT_THEIRS } from './peek';
+import { boxOf, type Box } from '../lib/page';
 import { PIECE, upright } from '../lib/type';
 
 export interface Word {
@@ -28,23 +29,13 @@ export interface Word {
   says?: string;
 }
 
-export interface Box {
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
-}
 export interface Ledge {
   left: number;
   right: number;
   y: number;
 }
-export interface Photo extends Box {
+interface Photo extends Box {
   el: HTMLImageElement;
-}
-export interface Section extends Box {
-  name: string;
-  el: HTMLElement;
 }
 
 export interface Page {
@@ -54,7 +45,6 @@ export interface Page {
   /** From the top down. */
   ledges: Ledge[];
   photos: Photo[];
-  sections: Section[];
   left: number;
   right: number;
 }
@@ -62,11 +52,6 @@ export interface Page {
 const page = document.querySelector<HTMLElement>('.page')!;
 /** A gap they stride over. Wider ones they jump. */
 const STRIDE = 26;
-
-export function boxOf(el: Element): Box {
-  const { left, right, top, bottom } = el.getBoundingClientRect();
-  return { left, right, top: top + scrollY, bottom: bottom + scrollY };
-}
 
 /**
  * Everything is in page coordinates, with the top left of the document at 0, 0. Words that were
@@ -142,11 +127,6 @@ export function readPage(old?: Page): Page {
       .filter(ledge => ledge.right - ledge.left > 12)
       .sort((a, b) => a.y - b.y),
     photos,
-    sections: [...page.querySelectorAll<HTMLElement>('main > section')].map(el => ({
-      ...boxOf(el),
-      name: el.className,
-      el,
-    })),
     left,
     right,
   };

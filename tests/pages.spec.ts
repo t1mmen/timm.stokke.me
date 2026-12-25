@@ -78,13 +78,10 @@ test('the line stops at the last whole month', () => {
 
 test.describe('without scripts', () => {
   test.use({ javaScriptEnabled: false });
-  test('it is a page to read, and nothing offers to open', async ({ browser, baseURL }) => {
-    const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
-    const page = await context.newPage();
+  test('it is a page to read, and nothing offers to open', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('main')).toContainText('Leadership');
     await expect(page.locator('.marker')).toBeHidden();
     await expect(page.locator('.door')).toBeHidden();
-    await context.close();
   });
 });

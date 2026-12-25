@@ -30,7 +30,7 @@ export interface Page {
     w: number,
     h: number,
     room: (frame: Rect) => void,
-    button?: number
+    button: number
   ): void;
 }
 
@@ -47,7 +47,7 @@ function reach(style: CSSStyleDeclaration) {
 }
 const isSeen = (color: string) => !/^transparent$|[,/] ?0\)$/.test(color);
 
-export const PICTURE = '.charge canvas';
+const PICTURE = '.charge canvas';
 
 /**
  * `up` is how far the page is scrolled, or 0 for what never moves. Returns how many marks come
@@ -260,12 +260,16 @@ export function readPage(): Page {
   const [x0, y0] = [snap(hangs.left), snap(hangs.top + up)];
   const frame = { x: x0, y: y0, w: snap(hangs.right) - x0, h: snap(hangs.bottom + up) - y0 };
   const ground = getComputedStyle(root).backgroundColor;
+  const isOnIt = (mark: Mark) => mark.bottom < frame.y + frame.h;
+  const under = page.slice(0, hung);
+  const onIt = page.slice(hung).filter(isOnIt);
+  const rest = page.slice(hung).filter(mark => !isOnIt(mark));
   return {
     ground,
     frame,
     round: px(getComputedStyle(picture).borderTopLeftRadius),
     height: root.scrollHeight,
-    paint(ctx, scroll, w, h, room, button = 1) {
+    paint(ctx, scroll, w, h, room, button) {
       ctx.fillStyle = ground;
       // A little over the edge: a screen may be a hair wider than the window.
       ctx.fillRect(-w * 0.05, -h * 0.05, w * 1.1, h * 1.1);
@@ -275,13 +279,12 @@ export function readPage(): Page {
         for (const mark of marks)
           if (mark.bottom > scroll && mark.top < scroll + h) mark.paint(ctx);
       };
-      show(page.slice(0, hung));
+      show(under);
       if (frame.y + frame.h > scroll && frame.y < scroll + h) room(frame);
-      const isOnIt = (mark: Mark) => mark.bottom < frame.y + frame.h;
       ctx.globalAlpha = button;
-      if (button) show(page.slice(hung).filter(isOnIt));
+      if (button) show(onIt);
       ctx.globalAlpha = 1;
-      show(page.slice(hung).filter(mark => !isOnIt(mark)));
+      show(rest);
       peek.draw?.(ctx);
       ctx.restore();
       ctx.letterSpacing = '0px';

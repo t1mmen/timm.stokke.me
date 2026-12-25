@@ -1,20 +1,21 @@
 /**
- * Makes desert.bin out of the world's cs_desert.bin: the same map in half the size.
- * unpack.ts turns it back.
+ * Packs the cs_desert.bin that compile.mjs just made into src/doors/2000/desert.bin: the
+ * same map in half the size. unpack.ts, next to that, turns it back.
  *
- *   node src/doors/2000/pack.mjs
+ *   node scripts/world/pack.mjs
  *
  * Every face is a fan, flat, and lit by one patch of light, so most of what the big
  * file says per corner only has to be said once per face. And his baked light is two
  * lights in one: the evening sky over everything, and the lamps and fires. Told apart,
  * both pack better, and the look can give each its own colour.
  */
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import sharp from 'sharp';
 
-const here = name => new URL(name, import.meta.url);
-const file = gunzipSync(await readFile(here('../../assets/world/cs_desert.bin')));
+const src = name => new URL(`../../src/${name}`, import.meta.url);
+const big = src('assets/world/cs_desert.bin');
+const file = gunzipSync(await readFile(big));
 const words = file.readUInt32LE(0);
 const { arrays, ...about } = JSON.parse(file.toString('utf8', 4, 4 + words));
 const span = (key, Type) => {
@@ -110,6 +111,7 @@ const head = Buffer.from(
 const start = Buffer.alloc(4);
 start.writeUInt32LE(head.length);
 const out = gzipSync(Buffer.concat([start, head, ...Object.values(packed)]), { level: 9 });
-await writeFile(here('desert.bin'), out);
+await writeFile(src('doors/2000/desert.bin'), out);
+await rm(big);
 for (const key in packed) console.log(key, gzipSync(packed[key], { level: 9 }).length);
 console.log(`desert.bin: ${Math.round(out.length / 1024)} KB`);

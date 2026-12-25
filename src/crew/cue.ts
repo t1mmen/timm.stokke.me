@@ -25,25 +25,22 @@ export interface Act {
 }
 
 export const pick = <T>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
-export const say = (cue: Cue, timm: Timm, text: string, seconds?: number, shout?: boolean) =>
+export const say = (cue: Cue, timm: Timm, text: string, seconds: number, shout?: boolean) =>
   cue.scene.wait(cue.stage.say(timm, text, seconds, shout) + 0.2);
 
 /** Puts something on the page, until the scene is over or the answer is called. */
-export function show({ stage, undo }: Cue, draw: Prop, isInFront = false) {
+export function show({ stage }: Cue, draw: Prop, isInFront = false) {
   const on = isInFront ? stage.fronts : stage.props;
   on.add(draw);
-  const away = () => void on.delete(draw);
-  undo(away);
-  return away;
+  return () => void on.delete(draw);
 }
-/** Puts a name on something, and how sure they are. */
+/** Puts a name on something, and how sure they are, until the answer is called. */
 export function label(cue: Cue, where: () => Spot, name: string) {
-  const { stage, undo } = cue;
-  let since = stage.clock;
-  let now = name;
+  const { stage } = cue;
+  const since = stage.clock;
   const away = show(
     cue,
-    (on, clock) => drawTag(on, where(), now, clamp((clock - since) * 4), stage.page.width),
+    (on, clock) => drawTag(on, where(), name, clamp((clock - since) * 4), stage.page.width),
     true
   );
   const sign = () => {
@@ -51,17 +48,9 @@ export function label(cue: Cue, where: () => Spot, name: string) {
     return { x, y: y - 17, w: Math.max(w, 80), h: h + 17 };
   };
   stage.signs.add(sign);
-  const forget = () => void stage.signs.delete(sign);
-  undo(forget);
-  return {
-    say(name: string) {
-      now = name;
-      since = stage.clock;
-    },
-    away() {
-      away();
-      forget();
-    },
+  return () => {
+    away();
+    stage.signs.delete(sign);
   };
 }
 /** `step` gets a number that goes from 0 to 1 in this many seconds. */
@@ -134,13 +123,13 @@ export async function bring({ stage, scene }: Cue, el: Element, margin = 60) {
 export async function enlist(
   { stage, scene }: Cue,
   i: number,
-  to: { x?: number; y: number },
+  to: { x: number; y: number },
   hat: HatName | undefined = pick(everyday)
 ) {
   const { view, page } = stage;
   const near = stage.seen(to.y, 40);
   await scene.wait(near ? i * 0.018 : Math.random() * 0.6);
-  const left = (to.x ?? i % 2) < page.width / 2;
+  const left = to.x < page.width / 2;
   return stage.hire(
     near
       ? { x: view.line - Math.random() * 70, y: view.bottom + TALL + 6, hat, scene, facing: -1 }
@@ -187,11 +176,11 @@ interface Load {
   middle: number;
   /** Its bottom, or its middle, at 0, 0. */
   draw(on: CanvasRenderingContext2D, clock: number, isThere: boolean): void;
-  speed?: number;
 }
 /** Something large comes in through the side, on as many shoulders as it takes. */
-export async function carry(cue: Cue, { wide, hands, y, middle, draw, speed = 230 }: Load) {
+export async function carry(cue: Cue, { wide, hands, y, middle, draw }: Load) {
   const { stage, scene } = cue;
+  const speed = 230;
   let x = stage.page.width + wide / 2 + 40;
   let isThere = false;
   const team = Array.from({ length: hands }, (_, i) => {

@@ -47,7 +47,7 @@ export class Pose {
     angles[bone * 3 + 2] = z;
     return this;
   }
-  /** Both arms, or both legs. `apart` leans them away from the body. */
+  /** One arm, or one leg. `apart` leans it away from the body. */
   arm(side: number, lift: number, apart: number, bend: number, twist = 0) {
     this.set(ARMS + side * 2, lift, twist, side ? apart : -apart);
     return this.set(ARMS + side * 2 + 1, bend);
@@ -94,11 +94,11 @@ const wardrobe: Look[] = [
   { skin: '#a8734f', hair: '#4d4038', shirt: '#c9766b', trim: '#e9dfc8', trousers: '#6e5a3f', bald: true, wide: 1.02, tall: 1.0 }, // prettier-ignore
   { skin: '#dba985', hair: '#33261d', shirt: '#8d8a84', trim: '#2b2a2c', trousers: '#3c4452', wide: 1, tall: 1.03 }, // prettier-ignore
 ];
-export const PEOPLE = wardrobe.length;
+const PEOPLE = wardrobe.length;
 /** Everybody's bones, and one for the zucchini. */
 const ALL = PEOPLE * BONES + 1;
 /** How long it is before anybody asks it to be a gun. */
-export const LONG = 38;
+const LONG = 38;
 const SHEET = 256;
 
 /**
@@ -317,9 +317,9 @@ function build() {
       [0, 6.7, 4.5 * belly, 0, belly > 1 ? -0.8 : 0],
     ], [128, 0, 256, 120]); // prettier-ignore
     tube(HEAD, [
-      [-3, 2.6, 2.6, 0, 0.6],
       [1.5, 2.8, 2.8, 0, 0.4],
-    ].reverse() as Ring[], [40, 118, 88, 126], 6); // prettier-ignore
+      [-3, 2.6, 2.6, 0, 0.6],
+    ], [40, 118, 88, 126], 6); // prettier-ignore
     tube(HEAD, [
       [12.6, 2.6, 2.8, 0, 0.6],
       [11.4, 4.3, 4.8, 0, 0.3],

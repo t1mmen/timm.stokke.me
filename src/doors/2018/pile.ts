@@ -65,7 +65,7 @@ const THICK = 9;
 const CELL = 24;
 const PANE = 36;
 const GRAVITY = 2300;
-const any = (spread: number) => (Math.random() - 0.5) * 2 * spread;
+export const any = (spread: number) => (Math.random() - 0.5) * 2 * spread;
 
 export function createPile(wide: number, tall: number, screen: number, most: number) {
   const slabs: Slab[] = [];
@@ -287,9 +287,8 @@ export function createPile(wide: number, tall: number, screen: number, most: num
       s.grip = grip;
       s.held = s.x > x ? 1 : -1;
     },
-    /** How many are still between the visitor and the page. */
-    left: () =>
-      slabs.reduce((n, s) => n + (s.state === 'peeling' || s.state === 'sliding' ? 1 : 0), 0),
+    /** Whether any are still between the visitor and the page. */
+    left: () => slabs.some(s => s.state === 'peeling' || s.state === 'sliding'),
     /** What is left of it, lying at the bottom of the page. */
     heap(count: number) {
       let n = 0;
@@ -594,4 +593,3 @@ export function createPile(wide: number, tall: number, screen: number, most: num
 
   return pile;
 }
-export type Pile = ReturnType<typeof createPile>;

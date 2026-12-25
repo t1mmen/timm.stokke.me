@@ -137,7 +137,7 @@ in vec3 p;
 uniform vec4 haze;
 uniform float reach;
 uniform vec4 floorBox;
-uniform vec3 sky;
+const vec3 sky = vec3(0.72, 0.74, 0.95);
 uniform float there;
 out vec4 colour;
 void main() {
@@ -169,7 +169,7 @@ function shelve(arts: Art[], scale: number, wide: number) {
         return place;
       });
     if (y + row <= wide && places.every(place => place.w + 16 <= wide))
-      return { places, scale, tall: Math.min(wide, Math.ceil(y + row)) };
+      return { places, scale, tall: y + row };
   }
 }
 
@@ -206,9 +206,6 @@ export function createWorld(canvas: HTMLCanvasElement, arts: Art[], most: number
     slabView: at(slabs, 'view'),
     slabHaze: at(slabs, 'haze'),
     slabReach: at(slabs, 'reach'),
-    back: at(slabs, 'back'),
-    alive: at(slabs, 'alive'),
-    digits: at(slabs, 'digits'),
     now: at(slabs, 'now'),
     floorReach: at(floor, 'reach'),
     shadowView: at(shadows, 'view'),
@@ -216,7 +213,6 @@ export function createWorld(canvas: HTMLCanvasElement, arts: Art[], most: number
     floorView: at(floor, 'view'),
     floorHaze: at(floor, 'haze'),
     floorBox: at(floor, 'floorBox'),
-    sky: at(floor, 'sky'),
     there: at(floor, 'there'),
   };
 
@@ -315,8 +311,11 @@ export function createWorld(canvas: HTMLCanvasElement, arts: Art[], most: number
   const pen = sketch.getContext('2d', { willReadFrequently: true })!;
   const left = new Set(arts);
 
-  function paint(art: Art) {
-    if (!left.delete(art)) return;
+  /** One picture per frame while the show has nothing heavier to do. True when all are done. */
+  function paintNext() {
+    const [art] = left;
+    if (!art) return true;
+    left.delete(art);
     const { x, y, w, h } = places.find(place => place.art === art)!;
     sketch.width = w + 16;
     sketch.height = h + 16;
@@ -324,11 +323,7 @@ export function createWorld(canvas: HTMLCanvasElement, arts: Art[], most: number
     art.paint(pen);
     gl!.activeTexture(gl!.TEXTURE0);
     gl!.texSubImage2D(gl!.TEXTURE_2D, 0, x - 8, y - 8, gl!.RGBA, gl!.UNSIGNED_BYTE, sketch);
-  }
-  /** One picture per frame while the show has nothing heavier to do. True when all are done. */
-  function paintNext() {
-    for (const art of left) return (paint(art), false);
-    return true;
+    return false;
   }
 
   // ── Looking ──────────────────────────────────────────────────────────────
@@ -515,7 +510,6 @@ export function createWorld(canvas: HTMLCanvasElement, arts: Art[], most: number
       gl!.uniformMatrix4fv(u.floorView, false, view);
       gl!.uniform4f(u.floorHaze, HAZE[0], HAZE[1], HAZE[2], depth);
       gl!.uniform1f(u.floorReach, camera.distance);
-      gl!.uniform3f(u.sky, 0.72, 0.74, 0.95);
       gl!.uniform1f(u.there, there);
       gl!.disable(gl!.DEPTH_TEST);
       gl!.disable(gl!.CULL_FACE);
@@ -535,9 +529,6 @@ export function createWorld(canvas: HTMLCanvasElement, arts: Art[], most: number
     gl!.bufferSubData(gl!.ARRAY_BUFFER, 0, cards, 0, count * FLOATS);
     gl!.uniformMatrix4fv(u.slabView, false, view);
     gl!.uniform4f(u.slabHaze, HAZE[0], HAZE[1], HAZE[2], glass ? 1 : depth);
-    gl!.uniform4f(u.back, ...printed);
-    gl!.uniform4f(u.digits, ...countdown);
-    gl!.uniform4fv(u.alive, alive);
     gl!.uniform1f(u.slabReach, camera.distance);
     gl!.enable(gl!.CULL_FACE);
     if (only === 'coming') gl!.disable(gl!.DEPTH_TEST);
@@ -643,10 +634,12 @@ export function createWorld(canvas: HTMLCanvasElement, arts: Art[], most: number
   }
 
   let photographed = false;
-  for (const [i, name] of ['atlas', 'site'].entries()) {
-    gl.useProgram(slabs);
-    gl.uniform1i(at(slabs, name), i);
-  }
+  gl.useProgram(slabs);
+  gl.uniform1i(at(slabs, 'atlas'), 0);
+  gl.uniform1i(at(slabs, 'site'), 1);
+  gl.uniform4f(at(slabs, 'back'), ...printed);
+  gl.uniform4f(at(slabs, 'digits'), ...countdown);
+  gl.uniform4fv(at(slabs, 'alive'), alive);
 
   return {
     /** The distance from which one unit is one pixel. */
@@ -673,4 +666,3 @@ export function createWorld(canvas: HTMLCanvasElement, arts: Art[], most: number
 type Layer = 'world' | 'coming' | 'stuck';
 const layerOf = (s: Slab): Layer => (s.state !== 'glass' ? 'world' : s.landed ? 'stuck' : 'coming');
 const BOARD = [0.86, 0.85, 0.93] as const;
-export type World = NonNullable<ReturnType<typeof createWorld>>;

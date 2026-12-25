@@ -29,7 +29,7 @@ function cover(
   y: number,
   w: number,
   h: number,
-  focus = 0.3,
+  focus: number,
   across = 0.5
 ) {
   const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight);
@@ -45,13 +45,6 @@ function cover(
     w,
     h
   );
-}
-
-/** The part of the page a `1` would be stuck to. */
-export interface Face {
-  x: number;
-  y: number;
-  r: number;
 }
 
 export function createSite(canvas: HTMLCanvasElement, wide: number, tall: number, ratio: number) {
@@ -316,6 +309,7 @@ export function createSite(canvas: HTMLCanvasElement, wide: number, tall: number
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, canvas.width, canvas.height);
   };
-  const portrait: Face = { x: fx, y: nav.h + fy, r: face / 2 };
+  /** The part of the page a `1` would be stuck to. */
+  const portrait = { x: fx, y: nav.h + fy, r: face / 2 };
   return { parts, portrait, draw, clear };
 }

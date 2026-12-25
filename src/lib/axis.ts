@@ -43,7 +43,7 @@ const place = (year: number) => {
 };
 
 /** Where a date falls on the axis: 0 is January 1997, 1 is now. */
-export const at = (date: Date | string) => place(yearOf(date));
+const at = (date: Date | string) => place(yearOf(date));
 
 /** Inline style that puts an element on the axis. */
 export const on = (date: Date | string) => `--at:${at(date).toFixed(4)}`;

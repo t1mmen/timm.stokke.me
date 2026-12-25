@@ -3,6 +3,7 @@
  * page and drawn again line by line, so the words, type and breaks are the page's own.
  */
 import { loadImage } from '../../lib/image';
+import { upright } from '../../lib/type';
 import type { Piece } from './pieces';
 
 type Pen = CanvasRenderingContext2D;
@@ -50,7 +51,6 @@ async function icon(from: string) {
 /** The words in an element, one run for each line of each stretch of text. */
 function words(el: Element, left: number, top: number) {
   const runs: { text: string; x: number; y: number; font: string; color: string }[] = [];
-  const measure = document.createElement('canvas').getContext('2d')!;
   const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   while (walk.nextNode()) {
@@ -59,9 +59,7 @@ function words(el: Element, left: number, top: number) {
     if (parent.closest('.tag, .spelled, .spoken')) continue;
     const style = getComputedStyle(parent);
     const font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    measure.font = font;
-    const size = measure.measureText('x');
-    const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = size;
+    const { above: up, below: down } = upright(font);
     let line: (typeof runs)[number] | undefined;
     let row = NaN;
     // A line can also break after a hyphen.
@@ -105,9 +103,9 @@ function boxes(el: HTMLElement, left: number, top: number) {
     const [t, r, b, l] = ['Top', 'Right', 'Bottom', 'Left'].map(side =>
       parseFloat(style[`border${side}Width` as 'borderTopWidth'])
     );
+    const fill = style.backgroundColor;
+    if (!seen(fill)) return [];
     const edge = seen(style.borderTopColor) && t + b > 0 ? style.borderBottomColor : '';
-    const fill = seen(style.backgroundColor) ? style.backgroundColor : '';
-    if (!edge && !fill) return [];
     const round = parseFloat(style.borderTopLeftRadius) || 0;
     return [
       {
@@ -127,7 +125,6 @@ function boxes(el: HTMLElement, left: number, top: number) {
   });
   return (pen: Pen) => {
     for (const { x, y, w, h, t, r, b, l, edge, fill, round } of list) {
-      if (!fill) continue;
       if (edge) box(pen, x, y, w, h, round, edge);
       box(pen, x + l, y + t, w - l - r, h - t - b, edge ? round - 1 : round, fill);
     }
@@ -267,7 +264,6 @@ export function shoot(p: Piece, loose: boolean): Shot {
 
 export function develop({ w, h, scale, paint }: Shot) {
   const sheet = document.createElement('canvas');
-  // A clear edge all round keeps the cut clean when it is seen from the side.
   sheet.width = Math.max(1, Math.ceil(w * scale));
   sheet.height = Math.max(1, Math.ceil(h * scale));
   // It is only going to be read, so it may as well be made where it can be.

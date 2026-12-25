@@ -57,7 +57,6 @@ html[data-era='2026'] {
   h3,
   b {
     color: var(--ink);
-    font-weight: 700;
   }
   h1 {
     font-size: var(--title);
@@ -209,7 +208,6 @@ html[data-era='2026'] {
   }
   .photos ul {
     position: relative;
-    display: grid;
     width: 100%;
     gap: var(--gap);
     aspect-ratio: 672 / 492;
@@ -247,8 +245,6 @@ html[data-era='2026'] {
     border-radius: var(--round);
   }
   .photos img {
-    object-fit: cover;
-    object-position: var(--focus);
     transform-origin: 0 0;
   }
   .photos button {
@@ -383,7 +379,7 @@ html[data-era='2026'] {
   .photos ul::before {
     transition: opacity 0.4s;
   }
-  &[data-bare] :is(main .emoji, .work img, .about-line details, .charge, .photos ul)::before,
+  &[data-bare] .photos ul::before,
   &[data-bare] :is(main .emoji, .work img, .about-line details, .charge) {
     opacity: 0;
   }
@@ -421,9 +417,6 @@ html[data-era='2026'] {
     margin-top: 1.5rem;
   }
   .everyone img {
-    display: block;
-    width: 100%;
-    height: auto;
     image-rendering: pixelated;
   }
   .photos .everyone figcaption {
@@ -436,6 +429,7 @@ html[data-era='2026'] {
   }
   .skills .emoji {
     display: inline-block;
+    margin-right: 0.15em;
   }
 
   /* Skills */
@@ -444,9 +438,6 @@ html[data-era='2026'] {
     grid-template-columns: 1fr 1fr;
     gap: 1.75rem 2rem;
     margin-top: 1.75rem;
-  }
-  .skills .emoji {
-    margin-right: 0.15em;
   }
   .tldr {
     margin-top: 2.25rem;
@@ -514,7 +505,6 @@ html[data-era='2026'] {
   summary {
     padding-block: 0.75rem;
     color: var(--ink);
-    cursor: pointer;
   }
   table {
     margin-bottom: 1rem;
@@ -524,7 +514,6 @@ html[data-era='2026'] {
   th,
   td {
     padding: 0.125rem 2rem 0.125rem 0;
-    text-align: left;
     font-weight: 400;
   }
 
@@ -549,7 +538,6 @@ html[data-era='2026'] {
     color: var(--ink);
   }
   .prose :is(ul, ol) {
-    list-style: revert;
     padding-left: 2em;
   }
   .prose li::marker {
@@ -594,7 +582,6 @@ html[data-era='2026'] {
     --astro-code-token-comment: light-dark(#6b6b6b, #a3a3a3);
     --astro-code-token-keyword: light-dark(#111, #fff);
     --astro-code-token-string: var(--text);
-    --astro-code-token-string-expression: var(--text);
     --astro-code-token-function: light-dark(#111, #fff);
     --astro-code-token-constant: var(--ink);
     --astro-code-token-parameter: var(--text);
@@ -604,9 +591,6 @@ html[data-era='2026'] {
   }
   .comments {
     margin-top: var(--between);
-  }
-  .note {
-    display: none;
   }
 
   /* Strip */

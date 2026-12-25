@@ -4,7 +4,8 @@
  * space, and the browser moves them. At 11 it is a canyon, drawn, with the page hung in it.
  */
 import type { Room } from '.';
-import { mix, smooth } from '../lib/math';
+import { mix, smooth, soft } from '../lib/math';
+import { add } from '../lib/page';
 import { digCanyon, survey, SCRAPS, type Canyon, type Shown } from './2015/canyon';
 import { WALLS } from './2015/cut';
 import { makeDial } from './2015/dial';
@@ -27,7 +28,7 @@ import { EDGE, EYE, FRUIT, PICTURE, STOP, WAY, frameAt, lay } from './2015/path'
 import { takeApart, type Piece } from './2015/pieces';
 import { buildHall, facing, pace, riding } from './2015/ride';
 import { tune, type Tune } from './2015/sound';
-import './2015/room.css';
+import css from './2015/room.css?inline';
 
 /** The canyon is longer than the page. */
 const LONG = 5600;
@@ -73,6 +74,7 @@ export async function enter({ stage, signal, calm }: Room) {
   await document.fonts.ready;
   await new Promise(resolve => setTimeout(resolve));
   if (signal.aborted) return;
+  add(stage, 'style', '', css);
   const root = document.documentElement;
   const { body } = document;
   const page = document.querySelector<HTMLElement>('.page')!;
@@ -111,7 +113,7 @@ export async function enter({ stage, signal, calm }: Room) {
     const green = pieces.find(p => p.kind === 'sheet' && p.row === 1)!;
     const brim = Math.min(green.y - green.h / 2, H * 0.62);
     const u = Math.min(1.15, Math.max(0.42, W / 1280));
-    room = { W, H, eye: EYE, u, length, brim, pieces };
+    room = { W, H, u, length, brim, pieces };
     text = lettering(pieces);
     fruit = pieces.find(isFruit);
     const card = pieces.find(p => p.about === 'photos' && p.kind === 'card' && p.i === p.n - 1);
@@ -282,7 +284,7 @@ export async function enter({ stage, signal, calm }: Room) {
       if (level === 10 && beat < 2 && left < 1000) {
         beat = 2;
         dial.strain(true);
-        sound?.strain(1);
+        sound?.strain();
       }
       return;
     }
@@ -322,7 +324,6 @@ export async function enter({ stage, signal, calm }: Room) {
     sound?.turnTo(next);
     if (!byHand) sound?.knock(next / TOP);
     ended = 0;
-    flying = next === TOP && !calm;
     body.style.height = `${next === TOP ? innerHeight + LONG : tall}px`;
     if (next === TOP) {
       seen = true;
@@ -378,7 +379,6 @@ export async function enter({ stage, signal, calm }: Room) {
   let hits = 0;
   function slam() {
     if (falling || level === 0) return;
-    flying = false;
     forget();
     if (level < TOP || calm) return drop();
     // From the bottom of the canyon it is a long way back, and you should feel all of it.
@@ -477,7 +477,6 @@ export async function enter({ stage, signal, calm }: Room) {
   let handX = 0;
   let handY = 0;
   let bank = 0;
-  let flying = false;
   let idleSince = 0;
   let ended = 0;
   let speed = 0;
@@ -574,7 +573,7 @@ export async function enter({ stage, signal, calm }: Room) {
     const k = falling ? t ** 3 : 1 - (1 - t) ** 4;
     for (const f of FIELDS) view[f] = t < 1 ? mix(left[f], goal[f], k) : goal[f];
 
-    main.style.transform = `translate(${W / 2}px,${H / 2}px) perspective(${room.eye}px) translateZ(${(-view.back).toFixed(2)}px) rotateX(${view.pitch.toFixed(3)}deg) rotateY(${view.yaw.toFixed(3)}deg) rotateZ(${view.roll.toFixed(3)}deg) matrix3d(1,0,0,0,0,1,0,0,${view.sx.toFixed(4)},${view.sy.toFixed(4)},1,0,0,0,0,1) translate3d(${(-view.x).toFixed(2)}px,${(-view.y).toFixed(2)}px,${(-view.z).toFixed(2)}px)`;
+    main.style.transform = `translate(${W / 2}px,${H / 2}px) perspective(${EYE}px) translateZ(${(-view.back).toFixed(2)}px) rotateX(${view.pitch.toFixed(3)}deg) rotateY(${view.yaw.toFixed(3)}deg) rotateZ(${view.roll.toFixed(3)}deg) matrix3d(1,0,0,0,0,1,0,0,${view.sx.toFixed(4)},${view.sy.toFixed(4)},1,0,0,0,0,1) translate3d(${(-view.x).toFixed(2)}px,${(-view.y).toFixed(2)}px,${(-view.z).toFixed(2)}px)`;
 
     const slide =
       level >= 5 && level < 8
@@ -624,7 +623,7 @@ export async function enter({ stage, signal, calm }: Room) {
     const { W, H, u } = room;
     if (mode === 'fly' || mode === 'rewind') {
       const was = at;
-      if (flying && clock > idleSince && !ended) {
+      if (mode === 'fly' && !calm && clock > idleSince && !ended) {
         carry += (pace((at / LONG) * WAY) * lapse * LONG) / WAY / 1000;
         const step = Math.floor(carry);
         carry -= step;
@@ -671,7 +670,7 @@ export async function enter({ stage, signal, calm }: Room) {
       const up = calm ? 1 : Math.min(1, t / 1500);
       if (mode === 'fly' && up < 1) {
         facing(leftView, left, room);
-        blend(eye, leftView, eye, up * up * (3 - 2 * up));
+        blend(eye, leftView, eye, soft(up));
       }
       for (let i = 0; i < WALLS; i++) rock[i] = calm ? 1 : buckle((t - 60 - i * 16) / 950);
       if (mode === 'rewind') rock.fill(1);
@@ -687,7 +686,7 @@ export async function enter({ stage, signal, calm }: Room) {
     if (mode === 'ease') {
       look(goal, level, room, 0, mx, my, clock / 1000);
       const k = Math.min(1, t / took);
-      const e = k * k * (3 - 2 * k);
+      const e = soft(k);
       blend(eye, leftView, facing(eye, goal, room), e);
       Object.assign(view, goal);
       flight.ease(e, level >= 9);
@@ -717,8 +716,7 @@ export async function enter({ stage, signal, calm }: Room) {
   function paint(lapse: number, canyon: Canyon) {
     const inHall = level === 10 && mode === 'page';
     if (inHall) facing(eye, view, room);
-    const walls =
-      mode === 'fall' ? (clock - since < 250 ? 1 : 0) : level >= 10 || mode === 'rewind' ? 1 : 0;
+    const walls = mode === 'fall' ? (clock - since < 250 ? 1 : 0) : level >= 10 ? 1 : 0;
     shown.alpha =
       mode === 'fall' || calm
         ? walls
@@ -865,9 +863,7 @@ export async function enter({ stage, signal, calm }: Room) {
     forget(true);
     unbuild();
     canvas.remove();
-    // It may still be on its way.
-    if (canyon) canyon.close();
-    else site?.gl.getExtension('WEBGL_lose_context')?.loseContext();
+    site?.gl.getExtension('WEBGL_lose_context')?.loseContext();
     for (const name of ['level', 'falling', 'flying']) delete root.dataset[name];
     for (const el of [page, strip]) el.getAnimations().forEach(animation => animation.cancel());
     const back = () => scrollTo(0, startedAt);
@@ -889,7 +885,6 @@ export async function enter({ stage, signal, calm }: Room) {
     hinted = true;
     if (level < TOP) later(6000, () => dial.show(level, 'It goes to 11.'));
   };
-  root.dataset.level = '0';
   arrange(0, 'linear', 0);
   look(view, 0, room, at, 0, 0, 0);
   handle = requestAnimationFrame(frame);

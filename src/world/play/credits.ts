@@ -1,5 +1,7 @@
 import type { World } from '..';
 import type { Room } from '../../doors';
+import { clamp } from '../../lib/math';
+import { add } from '../../lib/page';
 import { tower, type Things } from './things';
 
 /** What the licence asks for: "AS LONG AS YOU GIVE ME CREDITS". */
@@ -23,25 +25,22 @@ export function credits(
   let rolling = false;
   onFrame(({ lapse }) => {
     // Two lots of big letters across one sky is one too many.
-    greeting.shown = Math.min(1, Math.max(0, greeting.shown + (rolling ? -lapse : lapse) / 0.8));
+    greeting.shown = clamp(greeting.shown + (rolling ? -lapse : lapse) / 0.8);
     if (rolled || !player.grounded) return;
     const [x, y, z] = player.point;
     if (y < 180 || Math.hypot(x - tower.x, z - tower.z) > 120) return;
     rolled = rolling = true;
-    const box = document.createElement('div');
-    box.className = 'credits';
-    const list = document.createElement('div');
-    const add = (tag: string, text: string) => {
-      const el = document.createElement(tag);
-      el.textContent = text;
-      return el;
-    };
-    list.append(add('h2', 'jungle1'), add('p', 'Welcome to the Jungle'));
-    const table = document.createElement('dl');
-    for (const [what, who] of roll) table.append(add('dt', what), add('dd', who));
-    list.append(table, add('p', 'released August 23, 1998'), add('p', 'by timm'));
-    box.append(list);
-    stage.append(box);
+    const box = add(stage, 'div', 'credits');
+    const list = add(box, 'div');
+    add(list, 'h2', '', 'jungle1');
+    add(list, 'p', '', 'Welcome to the Jungle');
+    const table = add(list, 'dl');
+    for (const [what, who] of roll) {
+      add(table, 'dt', '', what);
+      add(table, 'dd', '', who);
+    }
+    add(list, 'p', '', 'released August 23, 1998');
+    add(list, 'p', '', 'by timm');
     const high = stage.clientHeight;
     const moves = calm
       ? { opacity: [0, 1, 1, 1, 0] }

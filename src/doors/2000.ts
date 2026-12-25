@@ -5,6 +5,7 @@ import { showKeys } from '../world/keys';
 import { halfAngle } from '../world/lens';
 import { Player, TALL } from '../world/player';
 import { makeBrain } from './2000/brain';
+import { soft } from '../lib/math';
 import { makeFinale, PANEL } from './2000/finale';
 import { FLIGHT, fly, shot } from './2000/flight';
 import { Follower, RUN, shorter, Trail } from './2000/follow';
@@ -66,21 +67,14 @@ export async function enter(room: Room) {
   const sound = createSound(signal);
   glass.mute(() => (sound.muted = !sound.muted));
   const brain = makeBrain(followers, you, trail, glass, sound);
-  sound.listen(brain.hear);
-  const finale = makeFinale(crowd, followers, you, sound, glass);
+  const finale = makeFinale(crowd, followers, you, sound, glass, brain.hear);
 
   let portrait = false;
   const fit = () => {
     portrait = stage.clientHeight > stage.clientWidth;
     const wide = stage.clientWidth / stage.clientHeight;
     brain.edge = Math.cos(Math.atan(Math.tan(halfAngle(wide)) * wide));
-    const sharp = Math.min(devicePixelRatio, 2);
-    canvas.width = Math.max(1, Math.round(stage.clientWidth * sharp));
-    canvas.height = Math.max(1, Math.round(stage.clientHeight * sharp));
   };
-  const sizes = new ResizeObserver(fit);
-  fit();
-  sizes.observe(stage);
   canvas.focus({ preventScroll: true });
 
   let keys: HTMLElement | undefined;
@@ -237,17 +231,6 @@ export async function enter(room: Room) {
 
   let beat = 0;
   const carry = [false, false, false];
-  let frame = 0;
-  let then = 0;
-  const tick = (now: number) => {
-    frame = requestAnimationFrame(tick);
-    // After a pause the evening goes on from where it was.
-    const lapse = Math.min(0.05, (now - (then || now)) / 1000);
-    then = now;
-    if (document.hidden || !lapse) return;
-    step(lapse);
-    engine.render(time, lapse);
-  };
   const step = (lapse: number) => {
     time += lapse;
     since += lapse;
@@ -273,7 +256,7 @@ export async function enter(room: Room) {
       // The first step is on the first beat.
       if (finale.muted) beat = 0;
       const aside = state !== 'end' ? 0 : calm ? 1 : Math.min(1, (since - PANEL) / 0.9);
-      finale.show(since, lapse, beat, portrait, aside * aside * (3 - 2 * aside), calm);
+      finale.show(since, lapse, beat, portrait, soft(aside), calm);
       sound.update(all, finale.muted, 0.3, 0);
       if (state === 'tank' && since > PANEL) finish();
       return;
@@ -370,12 +353,16 @@ export async function enter(room: Room) {
     glass.goal(text, turn - you.yaw);
   };
 
-  signal.addEventListener('abort', () => {
-    cancelAnimationFrame(frame);
-    sizes.disconnect();
-  });
   if (calm) land();
-  frame = requestAnimationFrame(tick);
+  engine.run(
+    stage,
+    lapse => {
+      if (!lapse) return;
+      step(lapse);
+      engine.render(time, lapse);
+    },
+    fit
+  );
   if (import.meta.env.DEV)
     Object.assign(window, {
       desert: {

@@ -63,7 +63,7 @@ export const look = (page: Page, what = '.page *') =>
     const parts = [...document.querySelectorAll(what)].filter(el => !el.matches('.hideout'));
     return {
       root: [...root.attributes]
-        .filter(({ name }) => !['data-travelled', 'data-over-timm'].includes(name))
+        .filter(({ name }) => name !== 'data-over-timm')
         .map(({ name, value }) => `${name}=${value}`)
         .sort(),
       address: location.pathname + location.search,

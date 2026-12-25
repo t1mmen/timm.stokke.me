@@ -10,6 +10,8 @@ export interface Build {
   length: number;
   ear: number;
   rows: number;
+  /** Where the little screen starts. The short one has less forehead. */
+  screen: number;
   gap: number;
   key: number;
 }
@@ -20,6 +22,7 @@ export const WHOLE: Build = {
   length: 640,
   ear: 128,
   rows: 308,
+  screen: 178,
   gap: 68,
   key: 29,
 };
@@ -30,6 +33,7 @@ export const HALF: Build = {
   length: 640,
   ear: -99,
   rows: 146,
+  screen: 72,
   gap: 58,
   key: 26.5,
 };
@@ -121,8 +125,7 @@ void main() {
     float dent = rib * (.10 + .24 * crown);
     dent += (noise(vec2(around * 9., p.y * .035)) - .5) * .16;
     float lean = turn + dent;
-    vec3 n = normalize(vec3(sin(lean), slope * -1., max(cos(lean), .02)));
-    n.y = -n.y;
+    vec3 n = normalize(vec3(sin(lean), slope, max(cos(lean), .02)));
     n = normalize(n + .035 * vec3(noise(p * .5) - .5, noise(p * .5 + 9.) - .5, 0));
 
     float grain = noise(vec2(around * 26., p.y * .05)) * .6 + noise(vec2(around * 60., p.y * .13)) * .4;
@@ -184,7 +187,7 @@ void main() {
         vec3 flesh = mix(vec3(.90, .89, .64), vec3(.86, .90, .60), rr);
         flesh = mix(flesh, vec3(.70, .80, .36), smoothstep(.74, .93, rr) * .85);
         flesh += (ripple - .5) * .05;
-        float chamber = smoothstep(.10, .0, abs(sin(a * 1.5)) - .0) * smoothstep(.72, .4, rr) * smoothstep(.05, .3, rr);
+        float chamber = smoothstep(.10, .0, abs(sin(a * 1.5))) * smoothstep(.72, .4, rr) * smoothstep(.05, .3, rr);
         flesh -= chamber * vec3(.05, .04, .09);
         float slot = a * 15. / 6.28318;
         float which = floor(slot);
@@ -262,7 +265,7 @@ export function handset(stage: HTMLElement, signal: AbortSignal, onKey: (key: st
   let build = WHOLE;
   /** x, y, pressed, size for each slice. */
   const keys = new Float32Array(48).fill(-1);
-  const light = [-0.45, 0.6];
+  let light = -0.45;
   let dots = 1;
   let roll = 0.4;
   let voice = 0;
@@ -292,7 +295,7 @@ export function handset(stage: HTMLElement, signal: AbortSignal, onKey: (key: st
     canvas.height = Math.round(build.height * dots);
     element.style.cssText += `;--u:${unit}px;--h:${build.height};--key:${build.key}`;
     tip.style.top = `calc(${build.top - 38} * var(--u))`;
-    display.style.top = `calc(${build === WHOLE ? 178 : 72} * var(--u))`;
+    display.style.top = `calc(${build.screen} * var(--u))`;
     buttons.forEach((button, i) => {
       const [x, y] = keyAt(build, i);
       keys[i * 4] = x;
@@ -315,7 +318,7 @@ export function handset(stage: HTMLElement, signal: AbortSignal, onKey: (key: st
     if (!program || !(stale || anyway)) return;
     stale = false;
     gl.uniform4fv(at.keys, keys);
-    gl.uniform2f(at.light, light[0], light[1]);
+    gl.uniform2f(at.light, light, 0.6);
     gl.uniform1f(at.roll, roll);
     gl.uniform1f(at.voice, voice);
     gl.uniform1f(at.dusk, dusk);
@@ -338,11 +341,10 @@ export function handset(stage: HTMLElement, signal: AbortSignal, onKey: (key: st
     get dots() {
       return dots;
     },
-    turn(to: number, x: number, y: number) {
-      if (Math.abs(to - roll) + Math.abs(x - light[0]) + Math.abs(y - light[1]) < 0.002) return;
+    turn(to: number, x: number) {
+      if (Math.abs(to - roll) + Math.abs(x - light) < 0.002) return;
       roll = to;
-      light[0] = x;
-      light[1] = y;
+      light = x;
       stale = true;
     },
     speak(level: number) {

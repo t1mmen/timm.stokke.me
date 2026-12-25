@@ -15,7 +15,6 @@ export async function enter({ stage, signal, calm, leave }: Room) {
 
   const solid = document.createElement('canvas');
   const flat = document.createElement('canvas');
-  solid.style.visibility = 'hidden';
   stage.append(solid, flat);
 
   const [{ photo, boast, sticker }, { set, family }] = await Promise.all([cutout(), typesetter()]);
@@ -28,8 +27,8 @@ export async function enter({ stage, signal, calm, leave }: Room) {
   const brand = page.querySelector('.brand')!;
   const strip = document.querySelector<HTMLElement>('.strip')!;
   const marker = document.querySelector('.marker')!;
-  const place = { x: 0, y: 0, w: 1, mark: 0 };
-  const film = show({ gl, ink, set, photo, boast, sticker, home: () => place, calm });
+  const home = { x: 0, y: 0, w: 1, mark: 0 };
+  const film = show({ gl, ink, solid, set, photo, boast, sticker, home, calm });
 
   function fit() {
     const w = innerWidth;
@@ -47,10 +46,10 @@ export async function enter({ stage, signal, calm, leave }: Room) {
     const { x, y } = brand.getBoundingClientRect();
     const { left, right } = marker.getBoundingClientRect();
     // Where the page starts, or the top of the screen if that is out of view.
-    place.x = x;
-    place.y = Math.max(y, 12);
-    place.w = Math.min(PHOTO.wide, page.clientWidth);
-    place.mark = (left + right) / 2;
+    home.x = x;
+    home.y = Math.max(y, 12);
+    home.w = Math.min(PHOTO.wide, page.clientWidth);
+    home.mark = (left + right) / 2;
   }
   fit();
   addEventListener('resize', fit, { signal });
@@ -77,13 +76,13 @@ export async function enter({ stage, signal, calm, leave }: Room) {
   // while the page is still standing there, a scene to a frame so that nothing stalls.
   stage.style.visibility = 'hidden';
   for (const beat of [16.5, 19, 30, 33, 41, 55, 60.5, 62.3, 76]) {
-    film.draw(beat, solid);
+    film.draw(beat);
     await new Promise(requestAnimationFrame);
     if (signal.aborted) return;
   }
   await tape.start();
   if (signal.aborted) return;
-  film.draw(0, solid);
+  film.draw(0);
   stage.style.visibility = '';
   // The letters land hard enough to be felt outside the intro.
   const graph = strip.querySelectorAll('svg, .stops');
@@ -145,7 +144,7 @@ export async function enter({ stage, signal, calm, leave }: Room) {
     if (heard !== tape.audible)
       sound.textContent = (heard = tape.audible) ? 'sound: on' : 'sound: off';
     press(beat);
-    film.draw(beat, solid);
+    film.draw(beat);
     if (beat >= CUE.ego - 2 && beat < CUE.ego && link.standing) {
       film.lockOn(link.link, beat);
       if (beat > CUE.ego - 0.3 && !aimed) {

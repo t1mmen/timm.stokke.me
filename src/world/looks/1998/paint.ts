@@ -207,8 +207,8 @@ export function treetop() {
   return picture;
 }
 
-/** GLSL for reading a tile. Rock that nobody painted gets the cliff. */
+/** GLSL for reading a tile. */
 export const tiled = /* glsl */ `
 uniform sampler2DArray uTiles;
-vec4 tile(Surface s) { return texture(uTiles, vec3(s.texel / 128.0, float(s.material > BEAM ? CLIFF : s.material))); }
+vec4 tile(Surface s) { return texture(uTiles, vec3(s.texel / 128.0, float(s.material))); }
 `;

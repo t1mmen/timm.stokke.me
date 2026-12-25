@@ -6,16 +6,16 @@
  */
 import type { Room } from '.';
 import { clamp, mix, soft } from '../lib/math';
+import { add } from '../lib/page';
 import { catalogue, print, seconds, straw, type Art, type Spot } from './2018/art';
 import { createList } from './2018/list';
-import { createPile, type Slab } from './2018/pile';
+import { any, createPile, type Slab } from './2018/pile';
 import { createSite, type Part } from './2018/site';
 import { createSound, type Sound } from './2018/sound';
 import { css } from './2018/style';
 import { createWorld, type Camera } from './2018/world';
 
 const swift = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (2 - 2 * t) ** 4 / 2);
-const any = (spread: number) => (Math.random() - 0.5) * 2 * spread;
 
 const INKS = ['#5a49f8', '#ff5470', '#12b89a', '#2f9bff', '#a63df0', '#e88a00', '#1f1d3d'];
 const SPEAKER = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="m17 9.5 5 5m0-5-5 5"/></svg>`;
@@ -47,13 +47,7 @@ interface Job {
 }
 
 export function enter({ stage, exit, signal, from, calm }: Room) {
-  const make = <K extends keyof HTMLElementTagNameMap>(tag: K, name: string) => {
-    const el = document.createElement(tag);
-    el.className = name;
-    stage.append(el);
-    return el;
-  };
-  make('style', '').textContent = css;
+  add(stage, 'style').textContent = css;
   const page = document.querySelector<HTMLElement>('.page')!;
   const door = document.querySelector<HTMLElement>('.door')!;
   const strip = document.querySelector<HTMLElement>('.strip')!.offsetHeight;
@@ -63,8 +57,8 @@ export function enter({ stage, exit, signal, from, calm }: Room) {
   const small = wide < 700;
   const most = small ? 190 : 330;
 
-  const paper = make('canvas', 'site-canvas');
-  const glass = make('canvas', '');
+  const paper = add(stage, 'canvas', 'site-canvas');
+  const glass = add(stage, 'canvas');
   const { arts, replies, plea } = catalogue(wide);
   const site = createSite(paper, wide, tall, Math.min(devicePixelRatio, 2, 2800 / wide));
   const world = createWorld(glass, [...arts, ...replies, straw, print, seconds], most + 10, small);
@@ -72,12 +66,12 @@ export function enter({ stage, exit, signal, from, calm }: Room) {
   const rows = small ? 1 : tall < 480 ? 3 : 8;
   stage.style.setProperty('--rows', String(rows));
   const list = createList(stage, from, rows);
-  const line = make('button', 'line');
+  const line = add(stage, 'button', 'line');
   line.type = 'button';
-  const spoken = make('p', 'spoken');
+  const spoken = add(stage, 'p', 'spoken');
   spoken.role = 'status';
   let sound: Sound | undefined;
-  const mute = make('button', 'mute');
+  const mute = add(stage, 'button', 'mute');
   mute.type = 'button';
   mute.ariaLabel = 'Mute';
   mute.ariaPressed = 'false';
@@ -88,7 +82,6 @@ export function enter({ stage, exit, signal, from, calm }: Room) {
   });
 
   const camera: Camera = { tilt: 0, yaw: 0, x: 0, y: 0, z: 0, distance: 0, lift: 0 };
-  camera.distance = world?.flat ?? 1;
   const hands: Hand[] = [];
   const jobs: Job[] = [];
   const middle = { x: 0, y: 0 };
@@ -121,7 +114,7 @@ export function enter({ stage, exit, signal, from, calm }: Room) {
   // ── Hands ────────────────────────────────────────────────────────────────
 
   function hire(x: number, y: number) {
-    const el = make('div', 'nobody');
+    const el = add(stage, 'div', 'nobody');
     el.style.setProperty('--ink', INKS[hands.length % INKS.length]);
     el.innerHTML = `<svg viewBox="0 0 22 24"><path d="M2 2v17l4.5-4.2L9.6 22l3.6-1.6-3.2-7H16.500z" fill="${INKS[hands.length % INKS.length]}" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg><span>nobody</span>`;
     const hand: Hand = { el, x, y, led: -1, toX: x, toY: y, pace: 0.12 };
@@ -253,14 +246,7 @@ export function enter({ stage, exit, signal, from, calm }: Room) {
       }
     }
   }
-  const entry = {
-    foot: 'rise',
-    corner: 'pop',
-    toast: 'pop',
-    top: 'sink',
-    side: 'pop',
-    middle: 'pop',
-  } as const;
+  const entry: Partial<Record<Spot, Slab['entry']>> = { foot: 'rise', top: 'sink' };
 
   function* bury(): Show {
     if (!world) return;
@@ -289,7 +275,7 @@ export function enter({ stage, exit, signal, from, calm }: Room) {
       const grip = Math.min(wide - 14, x + wide / 2 + art.w / 2 - 6);
       send(hand, grip, screen / 2 - y + art.h / 2 - 6, Math.min(0.12, pause * 0.3));
       yield Math.min(0.32, pause * 0.4);
-      pile.add(art, x, y, 0, entry[art.spot], art.spot === 'middle' ? 0.2 : 0.3);
+      pile.add(art, x, y, 0, entry[art.spot] ?? 'pop', art.spot === 'middle' ? 0.2 : 0.3);
       sound?.pop();
       yield 0.03;
       retire(hand);

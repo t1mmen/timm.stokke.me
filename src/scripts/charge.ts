@@ -1,10 +1,8 @@
 /** Keeps the picture at the end of the 2026 front page alive, and puts the way in on it. */
-import type { EraId } from '../data/eras';
+import { whileHere } from './here';
 import type { View } from '../doors/2026/view';
 
 const root = document.documentElement;
-/** Belongs to this design, also when a newer one comes along. */
-const ERA = '2026' satisfies EraId;
 /** Frames per second. It is drawn in large pixels, and a finer motion would not fit them. */
 const PACE = 12;
 const picture = document.querySelector<HTMLCanvasElement>('.charge canvas')!;
@@ -68,10 +66,4 @@ function hang() {
   };
 }
 
-let undo: (() => void) | undefined;
-function dress() {
-  if (root.dataset.era === ERA) undo ??= hang();
-  else undo = void undo?.();
-}
-dress();
-root.addEventListener('erachange', dress);
+whileHere(hang);

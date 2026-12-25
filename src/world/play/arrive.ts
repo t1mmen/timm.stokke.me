@@ -4,6 +4,7 @@
  */
 import type { World } from '..';
 import type { Room } from '../../doors';
+import { loadImage } from '../../lib/image';
 import { clamp } from '../../lib/math';
 import logo from '../../assets/eras/1998/logo.jpg?url';
 
@@ -100,9 +101,7 @@ export function throughTheLogo(room: Room): Way {
 
   return {
     async wait() {
-      paint = new Image();
-      paint.src = logo;
-      await paint.decode();
+      paint = await loadImage(logo);
       cover = document.createElement('canvas');
       cover.width = 336 * 4;
       cover.height = 77 * 4;

@@ -2,6 +2,7 @@
  * The page, read as ground. Every word is measured where it really is, so any
  * text at any width is a level.
  */
+import { boxOf, type Box } from '../../lib/page';
 import { PIECE, upright } from '../../lib/type';
 
 export interface Word {
@@ -46,13 +47,6 @@ export interface Dot {
   place: number;
   /** When it woke, then when it was fetched. */
   since: number;
-}
-
-export interface Box {
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
 }
 
 /** A photo hangs on a nail, so it can be knocked. */
@@ -196,10 +190,6 @@ export function readLevel(old?: Level): Level {
   };
 }
 
-function boxOf(el: Element): Box {
-  const { left, right, top, bottom } = el.getBoundingClientRect();
-  return { left, right, top: top + scrollY, bottom: bottom + scrollY };
-}
 const shelf = ({ left, right, top }: Box): Ledge => ({ left, right, y: top, words: [] });
 
 /** Between a line and the side of the window there may be too little room to fall, but enough to miss it. */

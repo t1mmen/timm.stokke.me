@@ -12,11 +12,11 @@ const TURN = Math.PI * 2;
 type Point = { x: number; y: number };
 
 /** Draws once into its own little canvas, so a frame only has to copy it. */
-function sprite(size: number, paint: (ink: CanvasRenderingContext2D) => void, dots = 2) {
+function sprite(size: number, paint: (ink: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size * dots;
+  canvas.width = canvas.height = size * 2;
   const ink = canvas.getContext('2d')!;
-  ink.scale(dots, dots);
+  ink.scale(2, 2);
   ink.translate(size / 2, size / 2);
   paint(ink);
   return canvas;
@@ -74,48 +74,44 @@ const blossom = () =>
   });
 
 /** Points up from its stalk at the middle of the sprite. */
-const leaf = (dots = 2) =>
-  sprite(
-    120,
-    ink => {
-      const fill = ink.createLinearGradient(-30, -50, 30, 0);
-      fill.addColorStop(0, '#5d9a3c');
-      fill.addColorStop(0.55, '#3c7a2f');
-      fill.addColorStop(1, '#275a26');
-      ink.fillStyle = fill;
-      ink.beginPath();
-      ink.moveTo(0, -6);
-      for (const [cx, cy, x, y] of [
-        [-10, 6, -24, 0],
-        [-34, -8, -28, -18],
-        [-38, -26, -30, -36],
-        [-22, -34, -19, -38],
-        [-16, -50, 0, -58],
-        [16, -50, 19, -38],
-        [22, -34, 30, -36],
-        [38, -26, 28, -18],
-        [34, -8, 24, 0],
-        [10, 6, 0, -6],
-      ])
-        ink.quadraticCurveTo(cx, cy, x, y);
-      ink.fill();
-      ink.strokeStyle = 'rgb(205 225 150 / .6)';
-      ink.lineWidth = 1.1;
-      ink.beginPath();
-      for (const [x, y] of [
-        [0, -52],
-        [-24, -32],
-        [24, -32],
-        [-21, -6],
-        [21, -6],
-      ]) {
-        ink.moveTo(0, -7);
-        ink.quadraticCurveTo(x * 0.3, y * 0.7, x, y);
-      }
-      ink.stroke();
-    },
-    dots
-  );
+const leaf = () =>
+  sprite(120, ink => {
+    const fill = ink.createLinearGradient(-30, -50, 30, 0);
+    fill.addColorStop(0, '#5d9a3c');
+    fill.addColorStop(0.55, '#3c7a2f');
+    fill.addColorStop(1, '#275a26');
+    ink.fillStyle = fill;
+    ink.beginPath();
+    ink.moveTo(0, -6);
+    for (const [cx, cy, x, y] of [
+      [-10, 6, -24, 0],
+      [-34, -8, -28, -18],
+      [-38, -26, -30, -36],
+      [-22, -34, -19, -38],
+      [-16, -50, 0, -58],
+      [16, -50, 19, -38],
+      [22, -34, 30, -36],
+      [38, -26, 28, -18],
+      [34, -8, 24, 0],
+      [10, 6, 0, -6],
+    ])
+      ink.quadraticCurveTo(cx, cy, x, y);
+    ink.fill();
+    ink.strokeStyle = 'rgb(205 225 150 / .6)';
+    ink.lineWidth = 1.1;
+    ink.beginPath();
+    for (const [x, y] of [
+      [0, -52],
+      [-24, -32],
+      [24, -32],
+      [-21, -6],
+      [21, -6],
+    ]) {
+      ink.moveTo(0, -7);
+      ink.quadraticCurveTo(x * 0.3, y * 0.7, x, y);
+    }
+    ink.stroke();
+  });
 
 /** A leaf off the page's edge, with the shadow it throws on the page. */
 function overhang(kind: number, dark: [number, number, number], bright: [number, number, number]) {
@@ -705,4 +701,3 @@ export function inkwell(canvas: HTMLCanvasElement, calm: boolean) {
     },
   };
 }
-export type Inkwell = ReturnType<typeof inkwell>;

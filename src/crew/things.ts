@@ -2,12 +2,10 @@
 import logo from '../assets/eras/1998/logo.jpg?url';
 import { clamp, dice, mix } from '../lib/math';
 import { hats, type HatName } from './hats';
-import { TALL } from './stage';
+import { TALL, UNIT } from './stage';
 
 type On = CanvasRenderingContext2D;
 export const DARK = '#17131a';
-/** The same size of pixel as they are made of. */
-const UNIT = 1.5;
 
 let family = '';
 /** The page's own type, for what is written on things. */
@@ -43,7 +41,7 @@ function sticker(name: string, art: readonly string[], inks: Record<string, stri
   return print;
 }
 /** Its middle at `x`, and its bottom at `y`. */
-function put(on: On, print: HTMLCanvasElement, x: number, y: number, unit = UNIT, turn = 0) {
+function put(on: On, print: HTMLCanvasElement, x: number, y: number, unit: number, turn = 0) {
   const [w, h] = [print.width * unit, print.height * unit];
   on.save();
   on.imageSmoothingEnabled = false;
@@ -55,8 +53,8 @@ function put(on: On, print: HTMLCanvasElement, x: number, y: number, unit = UNIT
 
 // ── Hats, with nobody under them ───────────────────────────────────────────
 
-export function drawHat(on: On, name: HatName, x: number, y: number, turn = 0, unit = UNIT) {
-  put(on, sticker(name, hats[name].art, hats[name].inks), x, y, unit, turn);
+export function drawHat(on: On, name: HatName, x: number, y: number, turn = 0) {
+  put(on, sticker(name, hats[name].art, hats[name].inks), x, y, UNIT, turn);
 }
 /** What it adds to a pile. The next one goes a little over it. */
 export const hatTall = (name: HatName) => (hats[name].art.length - 1.5) * UNIT;
@@ -117,7 +115,7 @@ export function drawMonitor(on: On, wide: number, screen: Screen, clock: number)
   const [sw, sh] = [w * u, h * u];
   on.textBaseline = 'alphabetic';
   on.textAlign = 'left';
-  if ('letterSpacing' in on) on.letterSpacing = '0px';
+  on.letterSpacing = '0px';
   const size = clamp(wide / 24, 9, 13);
   const verdana = (weight: number, px = size) => `${weight} ${px}px Verdana, Geneva, sans-serif`;
   if (screen.isLost) {
@@ -147,9 +145,9 @@ export function drawMonitor(on: On, wide: number, screen: Screen, clock: number)
   on.fillStyle = '#e19800';
   on.font = verdana(700);
   on.textAlign = 'right';
-  if ('letterSpacing' in on) on.letterSpacing = `${size * 0.3}px`;
+  on.letterSpacing = `${size * 0.3}px`;
   on.fillText("Hi, I'm Timm", sw * 0.94, at);
-  if ('letterSpacing' in on) on.letterSpacing = '0px';
+  on.letterSpacing = '0px';
   on.fillRect(sw * 0.35, at + size * 0.6, sw * 0.59, 1);
   on.textAlign = 'left';
   on.fillStyle = '#fff';
@@ -286,7 +284,7 @@ export function drawHorse(
 // ── Paper ──────────────────────────────────────────────────────────────────
 
 /** HELLO, my title is. Its middle at `x`, `y`. */
-export function drawBadge(on: On, x: number, y: number, text: string, turn: number, size = 1) {
+export function drawBadge(on: On, x: number, y: number, text: string, turn: number, size: number) {
   on.save();
   on.translate(x, y);
   on.rotate(turn);
@@ -303,10 +301,10 @@ export function drawBadge(on: On, x: number, y: number, text: string, turn: numb
   on.fillRect(-67, -10, 134, 30);
   on.textAlign = 'center';
   on.textBaseline = 'middle';
-  if ('letterSpacing' in on) on.letterSpacing = '0px';
+  on.letterSpacing = '0px';
   on.font = type(11, 700);
   on.fillText('HELLO, my title is', 0, -19.5);
-  on.fillStyle = '#17131a';
+  on.fillStyle = DARK;
   on.font = type(16, 700);
   const wide = on.measureText(text).width;
   if (wide > 122) on.scale(122 / wide, 1);
@@ -314,17 +312,15 @@ export function drawBadge(on: On, x: number, y: number, text: string, turn: numb
   on.restore();
 }
 
-/** What they think you spent your time on. Its bottom middle at `x`, `y`. */
+/** What they think you spent your time on. Its bottom middle at 0, 0. */
 export function drawEntry(
   on: On,
-  x: number,
-  y: number,
   entry: { what: string; on: string; time: string; color: string },
   stamped: number
 ) {
   const [w, h] = [226, 66];
   on.save();
-  on.translate(x - w / 2, y - h);
+  on.translate(-w / 2, -h);
   on.fillStyle = 'rgb(0 0 0 / 0.16)';
   on.beginPath();
   on.roundRect(2, 4, w, h, 9);
@@ -341,7 +337,7 @@ export function drawEntry(
   on.roundRect(9, 11, 6, h - 22, 3);
   on.fill();
   on.textBaseline = 'alphabetic';
-  if ('letterSpacing' in on) on.letterSpacing = '0px';
+  on.letterSpacing = '0px';
   const fit = (text: string, left: number, base: number, most: number) => {
     const wide = on.measureText(text).width;
     on.save();
@@ -351,13 +347,13 @@ export function drawEntry(
     on.restore();
   };
   on.textAlign = 'left';
-  on.fillStyle = '#17131a';
+  on.fillStyle = DARK;
   on.font = type(15, 700);
   fit(entry.what, 24, 29, 122);
   on.fillStyle = '#6b6b6b';
   on.font = type(12.5, 500);
   fit(entry.on, 24, 48, 122);
-  on.fillStyle = '#17131a';
+  on.fillStyle = DARK;
   on.font = type(17, 800);
   on.textAlign = 'right';
   on.fillText(entry.time, w - 13, 38);

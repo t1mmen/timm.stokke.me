@@ -70,12 +70,12 @@ class Sheet {
     });
   }
   /** Every pixel a little off, as when 256 colours had to do. */
-  grain(amount: number, warm = 1) {
+  grain(amount: number) {
     const { ink, roll } = this;
     const image = ink.getImageData(0, 0, SIZE, SIZE);
     for (let i = 0; i < image.data.length; i += 4) {
       const off = (roll() + roll() - 1) * amount;
-      image.data[i] += off * warm;
+      image.data[i] += off;
       image.data[i + 1] += off;
       image.data[i + 2] += off * 0.8;
     }

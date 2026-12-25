@@ -182,22 +182,14 @@ export function createRack({
   }
 
   /** Puts a box in the word. False when there is no such letter left. */
-  function add(char: string, at = slots.length) {
+  function add(char: string) {
     if (char === ' ') {
-      if (at && slots[at - 1].char !== ' ')
-        slots.splice(at, 0, {
-          char,
-          tile: 0,
-          letter: 0,
-          age: 0,
-          x: 0,
-          y: 0,
-          landed: true,
-        });
+      if (slots.length && slots.at(-1)!.char !== ' ')
+        slots.push({ char, tile: 0, letter: 0, age: 0, x: 0, y: 0, landed: true });
       return { id: 0, turn: 0 };
     }
     const found = find(char, pick);
-    if (found) insert(char, found.id, found.turn, at);
+    if (found) insert(char, found.id, found.turn, slots.length);
     return found;
   }
 

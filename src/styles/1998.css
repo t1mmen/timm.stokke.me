@@ -21,7 +21,6 @@ html[data-era='1998'] {
     padding: 20px 24px 40px;
     display: grid;
     grid-template-columns: minmax(150px, 28%) 1fr;
-    grid-auto-rows: auto;
     column-gap: 32px;
     place-content: start stretch;
     align-items: start;
@@ -36,12 +35,6 @@ html[data-era='1998'] {
   }
   a:hover {
     text-decoration: underline;
-  }
-  .emoji {
-    display: none;
-  }
-  em {
-    font-style: italic;
   }
 
   .brand {
@@ -81,6 +74,7 @@ html[data-era='1998'] {
   }
   .menu {
     grid-row: 1 / span 2;
+    margin-bottom: 36px;
     padding-top: 22px;
   }
   .menu::before {
@@ -104,9 +98,6 @@ html[data-era='1998'] {
     display: block;
     padding-left: 27px;
     background: url('../assets/eras/1998/bullet.gif') 18px 3px no-repeat;
-  }
-  .menu {
-    margin-bottom: 36px;
   }
   .skills {
     grid-row: 3 / span 2;
@@ -191,7 +182,6 @@ html[data-era='1998'] {
 
   /* 160×120, 216 colours */
   .photos ul {
-    display: grid;
     grid-template-columns: repeat(3, 160px);
     justify-content: space-between;
     gap: 24px 16px;
@@ -247,7 +237,6 @@ html[data-era='1998'] {
     color: #e19800;
   }
   .prose :is(ul, ol) {
-    list-style: revert;
     padding-left: 24px;
   }
   .prose hr {
@@ -265,38 +254,32 @@ html[data-era='1998'] {
   }
   pre {
     --astro-code-background: #000;
-    color: #fff;
     --astro-code-foreground: #fff;
     --astro-code-token-comment: #a3a3a3;
     --astro-code-token-keyword: #e19800;
     --astro-code-token-string: #a3a3a3;
-    --astro-code-token-string-expression: #a3a3a3;
-    --astro-code-token-function: #fff;
     --astro-code-token-constant: #e19800;
-    --astro-code-token-parameter: #fff;
     --astro-code-token-punctuation: #a3a3a3;
     --astro-code-token-inserted: #e19800;
     --astro-code-token-deleted: #a3a3a3;
   }
 
   .note {
+    display: block;
     grid-column: 1 / -1;
     margin-top: 24px;
     font:
       10px/13px Arial,
       Helvetica,
       sans-serif;
-    color: #fff;
   }
   summary {
     color: #a3a3a3;
-    cursor: pointer;
     padding-block: 6px;
   }
   th,
   td {
     padding: 0 24px 0 0;
-    text-align: left;
     font-weight: 400;
   }
 
@@ -306,18 +289,15 @@ html[data-era='1998'] {
       10px/1 Verdana,
       Geneva,
       sans-serif;
-    color: #fff;
   }
   .plot {
     border-bottom: 1px solid #e19800;
   }
   .trace {
     stroke: #e19800;
-    stroke-width: 1;
     shape-rendering: crispEdges;
   }
   .stops a {
-    color: #a3a3a3;
     letter-spacing: 0.2em;
   }
   .stops [aria-current] {
@@ -367,9 +347,7 @@ html[data-era='1998'] {
       font-size: 13px;
       line-height: 18px;
     }
-    .tldr {
-      order: -1;
-    }
+    .tldr,
     .menu {
       order: -1;
     }

@@ -2,7 +2,8 @@
  * The other end picks up. The zucchini is still in your hand in the year you
  * dialled, only made the way things were made then. It says one line and hangs up.
  */
-import { NOW, type EraId } from '../../data/eras';
+import type { EraId } from '../../data/eras';
+import { add } from '../../lib/page';
 import { bend, keyAt, WIDTH, type Build, type Handset } from './handset';
 import { operator } from './operator';
 import css from './elsewhere.css?inline';
@@ -40,15 +41,13 @@ export function portrait(phone: Handset, year: string) {
   const pen = canvas.getContext('2d')!;
   pen.drawImage(phone.canvas, 0, 0);
   pen.scale(dots, dots);
-  const { stamp } = LOOKS[year as Year] ?? {};
+  const { stamp } = LOOKS[year as Year];
   screen(pen, build, stamp ? '' : year);
   if (!stamp) label(pen, build, '#1d3315');
   return canvas;
 }
-/** Where the little screen starts. The short handset has less forehead. */
-const screenTop = (build: Build) => (build.ear > 0 ? 178 : 72);
 function screen(pen: Pen, build: Build, text: string) {
-  const top = screenTop(build);
+  const top = build.screen;
   const x = WIDTH / 2 + bend(build, top);
   pen.fillStyle = '#0c1c0d';
   pen.fillRect(x - 82, top - 4, 164, 52);
@@ -156,7 +155,7 @@ function byHand(pen: Pen, build: Build, spot: Spot, year: string) {
     );
   };
   [...KEYS].forEach((key, i) => put(key, ...spot(...keyAt(build, i)), '#003300'));
-  const top = screenTop(build);
+  const top = build.screen;
   const [x, y] = spot(WIDTH / 2 + bend(build, top), top + 22);
   [...year].forEach((key, i) => put(key, x - 6 + i * 4, y, '#003300'));
 }
@@ -189,7 +188,7 @@ function tiled(pen: Pen, build: Build, spot: Spot, year: string) {
       if (data[i + 3]) tile(x, y, `rgb(${data[i]} ${data[i + 1]} ${data[i + 2]})`);
     }
   [...KEYS].forEach((key, i) => tile(...spot(...keyAt(build, i)), '#ffe3ae', key));
-  const top = screenTop(build);
+  const top = build.screen;
   const [x, y] = spot(WIDTH / 2 + bend(build, top), top + 22);
   [...year].forEach((key, i) => tile(x - 2 + i, y, '#ff9400', key));
 }
@@ -268,7 +267,7 @@ const LOOKS: Record<Year, Look> = {
       outline(pen, build, -1, -0.25);
       pen.fillStyle = '#c60';
       pen.fill();
-      keys(pen, build, '#fff', 25);
+      keys(pen, build, 25);
       label(pen, build, '#000', 38);
     },
   },
@@ -285,8 +284,8 @@ const LOOKS: Record<Year, Look> = {
       pen.fillStyle = '#338461';
       pen.fill();
       pen.fillStyle = '#fff';
-      pen.fillRect(72, screenTop(build), 166, 40);
-      keys(pen, build, '#fff');
+      pen.fillRect(72, build.screen, 166, 40);
+      keys(pen, build);
       label(pen, build, '#3d9970');
     },
   },
@@ -321,8 +320,8 @@ const LOOKS: Record<Year, Look> = {
   },
   '2026': { line: 'You have reached today. Nobody calls any more. Send him an email.' },
 };
-function keys(pen: Pen, build: Build, fill: string, radius = build.key) {
-  pen.fillStyle = fill;
+function keys(pen: Pen, build: Build, radius = build.key) {
+  pen.fillStyle = '#fff';
   [...KEYS].forEach((_, i) => {
     pen.beginPath();
     pen.arc(...keyAt(build, i), radius, 0, 7);
@@ -337,25 +336,21 @@ function keys(pen: Pen, build: Build, fill: string, radius = build.key) {
 export function pickUpIn(call: Call) {
   const { year, sound, picture, build, unit, calm, floor } = call;
   const root = document.documentElement;
-  const look = LOOKS[year as Year] ?? LOOKS[NOW];
+  const look = LOOKS[year as Year];
   const over = new AbortController();
   const { signal } = over;
   const box = document.createElement('div');
   box.className = 'other-end';
   box.dataset.year = year;
-  const style = document.createElement('style');
-  style.textContent = css;
-  const canvas = document.createElement('canvas');
+  add(box, 'style', '', css);
+  const canvas = add(box, 'canvas');
   canvas.ariaHidden = 'true';
-  const card = document.createElement('div');
-  card.className = 'card';
+  const card = add(box, 'div', 'card');
   card.ariaHidden = 'true';
-  const aloud = document.createElement('p');
-  aloud.className = 'spoken';
+  const aloud = add(box, 'p', 'spoken');
   aloud.role = 'status';
   // Next to the short handset there is no room for words, so there they go above it.
   if (build.ear < 0) card.style.bottom = `${floor - call.y + 6}px`;
-  box.append(style, canvas, card, aloud);
   document.body.append(box);
 
   const grain = look.grain ?? 1 / Math.min(devicePixelRatio, 2);

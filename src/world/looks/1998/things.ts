@@ -1,4 +1,5 @@
 import type { Kit, Layer } from '../../look';
+import { cube } from '../cube';
 
 /** Size and middle of each box, and what it is made of: 0 dark metal, 1 bright metal, 2 paint. */
 type Box = [number, number, number, number, number, number, number];
@@ -21,37 +22,21 @@ const ammo: Box[] = [
 export function things({ map, calm }: Kit, fragment: string): Layer[] {
   return [gun, ammo].map((boxes, i) => {
     const spots = map.things.filter(({ kind }) => kind.startsWith('weapon') !== Boolean(i));
-    const [corners, normals, index] = [[] as number[], [] as number[], [] as number[]];
-    for (const [w, h, d, x, y, z, made] of boxes)
-      for (let side = 0; side < 6; side++) {
-        const axis = side >> 1;
-        const out = side & 1 ? 1 : -1;
-        const first = corners.length / 4;
-        for (let k = 0; k < 4; k++) {
-          const spot = [0, 0, 0];
-          spot[axis] = out;
-          spot[(axis + 1) % 3] = (k & 1 ? 1 : -1) * out;
-          spot[(axis + 2) % 3] = k & 2 ? 1 : -1;
-          corners.push(x + (spot[0] * w) / 2, y + (spot[1] * h) / 2, z + (spot[2] * d) / 2, made);
-          normals.push(
-            Number(axis === 0) * out,
-            Number(axis === 1) * out,
-            Number(axis === 2) * out
-          );
-        }
-        index.push(first, first + 1, first + 3, first, first + 3, first + 2);
-      }
+    const { corners, sides, index } = cube();
+    const parts = boxes.flatMap(([w, h, d, x, y, z, made]) =>
+      corners.flatMap(([a, b, c]) => [x + (a * w) / 2, y + (b * h) / 2, z + (c * d) / 2, made])
+    );
     return {
       attributes: {
-        aPart: { data: new Float32Array(corners), size: 4 },
-        aSide: { data: new Float32Array(normals), size: 3 },
+        aPart: { data: new Float32Array(parts), size: 4 },
+        aSide: { data: new Float32Array(boxes.flatMap(() => sides.flat())), size: 3 },
         aSpot: {
           data: new Float32Array(spots.flatMap(({ at }, k) => [...at, k])),
           size: 4,
           each: 1,
         },
       },
-      index: new Uint16Array(index),
+      index: new Uint16Array(boxes.flatMap((_, n) => index.map(i => n * 24 + i))),
       vertex: /* glsl */ `
 in vec4 aPart, aSpot;
 in vec3 aSide;

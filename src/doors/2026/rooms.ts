@@ -12,7 +12,7 @@ export interface Rect {
   h: number;
 }
 /** What is going on: seconds since someone came to look, or -1, and the seconds of the clock. */
-export interface Moment {
+interface Moment {
   seen: number;
   time: number;
 }
@@ -92,7 +92,7 @@ function zucchini(p: Pen, x: number, y: number) {
   p.limb('#7fae5a', x - 8, y - 5, x + 6, y - 6, 0.6);
   p.box('#8c9a55', x + 13, y - 6, 4, 3);
 }
-function plant(p: Pen, x: number, y: number, tall = 16) {
+function plant(p: Pen, x: number, y: number, tall: number) {
   for (const [dx, dy] of [
     [-9, -0.7],
     [-5, -1],
@@ -295,7 +295,7 @@ export function desk(size: Size, light: number): Scene {
   );
 }
 
-/** The front pages of nine years, in 36 by 22. The first colour is the paper. */
+/** The front pages of the eight years before this one, in 36 by 22. The first colour is the paper. */
 const PAGES: [string, ...[color: string, x: number, y: number, w: number, h: number][]][] = [
   [
     '#000',

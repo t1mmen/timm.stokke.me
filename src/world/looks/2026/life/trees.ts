@@ -131,14 +131,13 @@ out vec3 vColor;
 out vec2 vLeaf;
 void main() {
   vec4 tree = place();
-  if (uKind > 0.5 && !uShadowPass) { gl_Position = AWAY; return; }
   float size = tree.w, turn = hash(tree.xz) * 6.283;
   float crease = length(aBush);
   vec3 at = aAt, corner = aCorner, n = aNormal, bush = aBush / crease;
   at.xz = turned(at.xz, turn); corner.xz = turned(corner.xz, turn);
   n.xz = turned(n.xz, turn); bush.xz = turned(bush.xz, turn);
   vec3 p = tree.xyz + at * size;
-  if (uKind < 0.5) {
+  if (!uShadowPass) {
     // The whole tree leans, each bough on its own, and every leaf trembles.
     vec3 gust = wind(p);
     float shiver = uTime * (5.0 + aLeaf.y * 4.0) * uPace + aLeaf.x * 40.0 + aLeaf.y * 9.0;
@@ -428,18 +427,16 @@ void main() {
 
 export function trees(kit: Kit, places: Crowd): Layer[] {
   const { small } = kit;
-  const looks = { vertex: leaves, fragment: leaf, both: true, values: { uKind: 0 } };
-  const kind = 'uniform float uKind;\n';
-  const vertex = kind + leaves;
+  const looks = { vertex: leaves, fragment: leaf, both: true };
   const near = crown(small ? 950 : 1700, 8, small ? 0.15 : 0.125, true);
   const middle = crown(small ? 650 : 1250, 7, small ? 0.185 : 0.145, false);
   const distant = crown(small ? 320 : 560, 5, small ? 0.3 : 0.24, false);
   return [
     places.all({ ...trunk(), ...wood, casts: true }),
-    places.draw({ ...looks, vertex, ...near }, 0, small ? 260 : 380),
-    places.draw({ ...looks, vertex, ...middle }, small ? 260 : 380, 1000),
-    places.draw({ ...looks, vertex, ...distant }, 1000),
-    places.all({ ...looks, vertex, ...distant, casts: true, values: { uKind: 1 } }),
+    places.draw({ ...looks, ...near }, 0, small ? 260 : 380),
+    places.draw({ ...looks, ...middle }, small ? 260 : 380, 1000),
+    places.draw({ ...looks, ...distant }, 1000),
+    places.all({ ...looks, ...distant, kind: 'shadow', casts: true }),
     falling(kit, places),
   ];
 }

@@ -4,7 +4,8 @@
  * All its full stops wake up. He fetches them, and at the bottom there is a use for them.
  */
 import type { Room } from '.';
-import { clamp, soft } from '../lib/math';
+import { clamp, ease, soft } from '../lib/math';
+import { add } from '../lib/page';
 import { company } from './2003/company';
 import { evening } from './2003/evening';
 import { readHands } from './2003/hands';
@@ -16,7 +17,6 @@ import { makeSound } from './2003/sound';
 import { crown, drawSprite, drawSprites, type Frame } from './2003/sprites';
 
 const root = document.documentElement;
-const ease = (n: number) => soft(clamp(n));
 
 /** The canvas is this much taller than the window, both ways, so scrolling by hand stays glued. */
 const SPARE = 180;
@@ -32,20 +32,14 @@ const ENOUGH = 20;
 
 export function enter({ stage, signal, calm }: Room) {
   const thumbs = matchMedia('(pointer: coarse)').matches;
-  const make = <K extends keyof HTMLElementTagNameMap>(tag: K, name: string) => {
-    const el = document.createElement(tag);
-    el.className = name;
-    stage.append(el);
-    return el;
-  };
-  const sunset = make('div', 'sunset');
-  const nightfall = make('div', 'nightfall');
-  const pad = thumbs ? make('div', 'pad') : undefined;
-  const plotted = sketch(make('canvas', 'sketch'), calm);
-  const canvas = make('canvas', 'timm');
-  const bubble = make('p', 'bubble');
-  const fin = make('p', 'fin');
-  const mute = make('button', 'mute');
+  const sunset = add(stage, 'div', 'sunset');
+  const nightfall = add(stage, 'div', 'nightfall');
+  const pad = thumbs ? add(stage, 'div', 'pad') : undefined;
+  const plotted = sketch(add(stage, 'canvas', 'sketch'), calm);
+  const canvas = add(stage, 'canvas', 'timm');
+  const bubble = add(stage, 'p', 'bubble');
+  const fin = add(stage, 'p', 'fin');
+  const mute = add(stage, 'button', 'mute');
   bubble.setAttribute('role', 'status');
   bubble.hidden = fin.hidden = true;
   canvas.tabIndex = -1;
@@ -428,7 +422,6 @@ export function enter({ stage, signal, calm }: Room) {
     crowd.seated = true;
     lines.length = 0;
     root.toggleAttribute('data-night', true);
-    fin.hidden = true;
     const place = { x: 0, y: 0 };
     dusk.begin(dots, level.dots.length, {
       calm,
@@ -703,13 +696,13 @@ export function enter({ stage, signal, calm }: Room) {
     if (act === 'end') {
       const { time, throwAt, since, backAt, caughtAt, homeAt } = dusk;
       if (hero.facing > 0) return `run${(Math.floor(hero.stride / 11) % 8) as 0}`;
-      if (time > throwAt - 0.35 && time < throwAt + 0.45) return 'reach';
-      if (time > homeAt + 14) return 'nap';
+      if (time > throwAt() - 0.35 && time < throwAt() + 0.45) return 'reach';
+      if (time > homeAt() + 14) return 'nap';
       // Off she goes, home.
-      if (!calm && time < backAt && time > backAt - 2.3)
+      if (!calm && time < backAt() && time > backAt() - 2.3)
         return Math.floor(clock * 5) % 2 ? 'wave1' : 'wave';
-      if (!calm && time > caughtAt - 1.1 && time < caughtAt + 0.1) return 'reach';
-      if (!calm && since > 7 && time < backAt) return 'sit';
+      if (!calm && time > caughtAt() - 1.1 && time < caughtAt() + 0.1) return 'reach';
+      if (!calm && since > 7 && time < backAt()) return 'sit';
       return time > 2.2 ? 'gaze' : 'sit';
     }
     if (hero.mode === 'climb') return Math.floor(hero.stride / 13) % 2 ? 'climb1' : 'climb0';
@@ -740,7 +733,7 @@ export function enter({ stage, signal, calm }: Room) {
 
   /** From where her star was to the end of the sentence. */
   function drawFall(dot: Dot, i: number, t: number, top: number) {
-    const eased = t * t * (3 - 2 * t);
+    const eased = soft(t);
     const [x, y] = [stars[i * 2], stars[i * 2 + 1] + top];
     ctx.globalAlpha = ease((clock - woke) / 0.6);
     ball(x + (dot.x - x) * eased, y + (dot.y - 2 - y) * t * t, 3 - t, RED);
@@ -821,7 +814,7 @@ export function enter({ stage, signal, calm }: Room) {
       frame = 'dog';
       y -= Math.abs(Math.sin(hop * Math.PI * 2)) * 7;
     } else if (act === 'end')
-      frame = dusk.time > dusk.homeAt + 11 ? 'dogNap' : dusk.time > 3 ? 'dogGaze' : 'dogSit';
+      frame = dusk.time > dusk.homeAt() + 11 ? 'dogNap' : dusk.time > 3 ? 'dogGaze' : 'dogSit';
     else frame = hero.still > 9 ? 'dogNap' : 'dogSit';
     const facing = act === 'end' && indy.speed < 24 ? (dusk.running ? 1 : -1) : indy.facing;
     drawSprite(ctx, art[frame], indy.x, y + 1, facing);
@@ -950,7 +943,7 @@ export function enter({ stage, signal, calm }: Room) {
       ctx.imageSmoothingEnabled = true;
     }
     ctx.restore();
-    dusk.draw(ctx, top, level.width, view, pom);
+    dusk.draw(ctx, top, pom);
     if (act !== 'end') drawTail();
     if (act === 'play') drawPlotted(top);
     plotted.draw(clock);
@@ -994,20 +987,9 @@ export function enter({ stage, signal, calm }: Room) {
     canvas.focus({ preventScroll: true });
   });
   wording();
-  addEventListener('keydown', () => sound.wake(), { signal });
-  addEventListener('pointerdown', () => sound.wake(), { signal });
-  addEventListener('pointerup', () => sound.wake(), { signal });
   // Opened with a click, he may make a noise at once.
   if (navigator.userActivation?.hasBeenActive) sound.wake();
-  document.addEventListener(
-    'visibilitychange',
-    () => {
-      last = performance.now();
-      if (document.hidden) sound.hush();
-      else sound.wake();
-    },
-    { signal }
-  );
+  document.addEventListener('visibilitychange', () => (last = performance.now()), { signal });
   addEventListener('wheel', () => void (looking = true), { signal, passive: true });
 
   signal.addEventListener('abort', () => {

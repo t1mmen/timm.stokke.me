@@ -1,5 +1,4 @@
 import { isSmall, type Extras, type Kit, type Look } from '../look';
-import type { Part } from './2026/light/part';
 import { bake } from './2026/light/bake';
 import { grade } from './2026/light/grade';
 import { shapeLand } from './2026/light/land';
@@ -10,7 +9,6 @@ import river from './2026/river';
 import life from './2026/life';
 import { straw } from './2026/light/straw';
 
-const parts: Part[] = [river, life];
 const small = isSmall();
 
 /** The same place, 28 years on: a low sun, wind, grass and the river. */
@@ -20,7 +18,7 @@ export default {
   hdr: true,
   blurs: true,
   shadow: 2048,
-  hide: ['grass', 'cliff', ...parts.flatMap(part => part.hide ?? [])],
+  hide: ['grass', 'cliff', 'trunk', 'leaves'],
   shared: [small ? '#define SMALL' : '', river.river, sky, light].join('\n'),
   sky: '',
   surface: matter,
@@ -31,12 +29,12 @@ export default {
     await kit.rest();
     const land = await shapeLand(kit, small ? 44 : 24, river.dig);
     const baked = await bake(kit, land);
+    // From here on `map.ground`, like `ground()` in GLSL, is the 2026 ground, dug and rounded.
     const here = { ...kit, map: { ...kit.map, ground: land.ground } };
-    const extras: Extras[] = [];
-    for (const part of parts) {
-      await kit.rest();
-      extras.push((await part.setup?.(here)) ?? {});
-    }
+    await kit.rest();
+    const water = await river.setup(here);
+    await kit.rest();
+    const alive = await life(here);
     await kit.rest();
     return {
       layers: [
@@ -52,7 +50,8 @@ export default {
           fragment: `${matter}${landscape.fragment}`,
         },
         straw(kit.map, small ? 90 : 26),
-        ...extras.flatMap(({ layers = [] }) => layers),
+        ...water.layers,
+        ...alive,
         {
           kind: 'glass',
           blend: 'add',
@@ -60,8 +59,8 @@ export default {
           ...shafts,
         },
       ],
-      textures: Object.assign(baked.textures, ...extras.map(({ textures }) => textures)),
-      values: Object.assign(baked.values, ...extras.map(({ values }) => values)),
+      textures: { ...baked.textures, ...water.textures },
+      values: baked.values,
     };
   },
 } satisfies Look;

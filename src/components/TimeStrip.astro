@@ -1,12 +1,12 @@
 ---
 import { NOW } from '../data/eras';
-import { knots, plot, stops, years } from '../lib/axis';
+import { knots, on, plot, stops, years } from '../lib/axis';
 
 interface Props {
-  /** Publication date of the page being read, as a fraction of the axis. */
-  mark?: number;
+  /** When the page being read was published. */
+  published?: Date;
 }
-const { mark } = Astro.props;
+const { published } = Astro.props;
 const now = stops.at(-1)!;
 const place = (at: number) => `--at:${at.toFixed(4)}`;
 const pace = JSON.stringify(knots.map(pair => pair.map(n => Number(n.toFixed(4)))));
@@ -20,7 +20,7 @@ const pace = JSON.stringify(knots.map(pair => pair.map(n => Number(n.toFixed(4))
         <path class="area" d={plot.area}></path>
         <path class="trace" d={plot.trace}></path>
       </svg>
-      {mark !== undefined && <i class="published" style={place(mark)} />}
+      {published && <i class="published" style={on(published)} />}
     </div>
     <div class="years" aria-hidden="true">
       {years.map(({ year, at }) => (

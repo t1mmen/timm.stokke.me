@@ -2,12 +2,10 @@
  * The end, second by second. He sits down on today, the dots go up, and they are
  * somebody. He throws the one off his hat, and she does with it what she always did.
  */
-import { clamp, mix, soft } from '../../lib/math';
+import { clamp, ease, mix } from '../../lib/math';
 import { marley, STILL, type Dog } from './marley';
 import { ballAt, drawLines, farStars, glow, NOSE, ORDER, starAt, STARS } from './sky';
 import type { Sound } from './sound';
-
-const ease = (n: number) => soft(clamp(n));
 
 const LIFTOFF = 2.1;
 const EACH = 0.1;
@@ -77,7 +75,6 @@ export function evening(sound: Sound) {
   const picture = marley();
   /** Her legs, in between the steps that pixels can show. */
   let legs = 0;
-  let sharp = 1;
   const from: Flyer[] = [];
   const rest: Flyer[] = [];
   const next: Flyer = { x: 0, y: 0 };
@@ -180,22 +177,14 @@ export function evening(sound: Sound) {
       return night;
     },
     /** Seconds in which he does something, for whoever draws him. */
-    get throwAt() {
-      return throwAt();
-    },
+    throwAt,
     /** Seconds since she was whole. */
     get since() {
       return time < 0 ? -1 : time - whole();
     },
-    get backAt() {
-      return backAt();
-    },
-    get caughtAt() {
-      return caughtAt();
-    },
-    get homeAt() {
-      return homeAt();
-    },
+    backAt,
+    caughtAt,
+    homeAt,
     get done() {
       return time > homeAt() + 0.6;
     },
@@ -241,7 +230,6 @@ export function evening(sound: Sound) {
       seat.unit = Math.min((width * 0.74) / 92, (view * 0.62) / 114, 4.4);
       seat.x = width * (width < 700 ? 0.5 : 0.6);
       seat.y = view * 0.43;
-      sharp = scale;
       picture.fit(seat.unit, scale);
       backdrop = farStars(width, view, scale);
     },
@@ -293,16 +281,16 @@ export function evening(sound: Sound) {
     },
 
     /** Everything above the hills. `top` is how far down the page the window is. */
-    draw(ctx: CanvasRenderingContext2D, top: number, width: number, view: number, hand: Flyer) {
+    draw(ctx: CanvasRenderingContext2D, top: number, hand: Flyer) {
       if (!night) return;
       const dark = ease((night - 0.45) / 0.55);
       ctx.save();
       ctx.translate(0, top);
       ctx.globalAlpha = dark;
-      if (backdrop) ctx.drawImage(backdrop, 0, 0, width, view);
+      if (backdrop) ctx.drawImage(backdrop, 0, 0, wide, tall);
       if (time < 0) {
         // She goes with the night, not before it.
-        picture.draw(ctx, dog, sharp, dark * 0.86, inPixels());
+        picture.draw(ctx, dog, dark * 0.86, inPixels());
         return ctx.restore();
       }
 
@@ -328,7 +316,7 @@ export function evening(sound: Sound) {
         const halo = dog.unit * 190;
         ctx.drawImage(warm, dog.x - halo / 2, dog.y - dog.unit * 62 - halo / 2, halo, halo);
         // Up there the night shows through her. Down here she is as real as he is.
-        picture.draw(ctx, dog, sharp, dark * shown * (0.86 + 0.14 * near), inPixels());
+        picture.draw(ctx, dog, dark * shown * (0.86 + 0.14 * near), inPixels());
       }
       ctx.strokeStyle = '#ffe2b0';
       ctx.lineWidth = 1;
@@ -389,7 +377,7 @@ export function evening(sound: Sound) {
         let r = Math.max(2.9, dog.unit * 2.6);
         if (t < 1) {
           x = mix(hand.x, x, t);
-          y = mix(hand.y - top, y, t) - Math.sin(t * Math.PI) * view * 0.12;
+          y = mix(hand.y - top, y, t) - Math.sin(t * Math.PI) * tall * 0.12;
           r = mix(2.9, r, t);
         } else if (drop) {
           x = mix(x, hand.x, stage!.calm ? drop : ease(drop));
@@ -422,8 +410,8 @@ export function evening(sound: Sound) {
         const nth = Math.floor(since / 2.7);
         const t = (since - nth * 2.7) / 0.7;
         if (since > 0 && t < 1) {
-          const x = width * (((nth * 0.618) % 0.7) + 0.05) + t * 190;
-          const y = view * (((nth * 0.37) % 0.25) + 0.05) + t * 70;
+          const x = wide * (((nth * 0.618) % 0.7) + 0.05) + t * 190;
+          const y = tall * (((nth * 0.37) % 0.25) + 0.05) + t * 70;
           ctx.globalAlpha = Math.sin(t * Math.PI) * 0.9;
           ctx.strokeStyle = '#fff';
           ctx.lineWidth = 1;

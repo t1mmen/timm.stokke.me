@@ -28,11 +28,34 @@ img {
   max-width: 100%;
   height: auto;
 }
+/* A kind of code without a colour of its own gets that of the code around it. */
 pre {
-  overflow-x: auto;
+  --astro-code-token-string-expression: var(--astro-code-token-string);
 }
 .work img {
   display: inline;
+}
+summary {
+  cursor: pointer;
+}
+th,
+td {
+  text-align: left;
+}
+.prose :is(ul, ol) {
+  list-style: revert;
+}
+.photos ul {
+  display: grid;
+}
+.photos img {
+  object-fit: cover;
+  object-position: var(--focus);
+}
+/* Only some years have these. */
+.emoji,
+.note {
+  display: none;
 }
 :focus-visible {
   outline: 2px solid var(--ring, currentColor);

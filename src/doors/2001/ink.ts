@@ -118,7 +118,7 @@ export function inkwell(canvas: HTMLCanvasElement, family: string) {
       ctx.clearRect(-50, -50, size.w + 100, size.h + 100);
     },
     /** Four corners round something, and hairlines that run off the screen. */
-    sight(x: number, y: number, w: number, h: number, hair: string, mark: string) {
+    sight(x: number, y: number, w: number, h: number, hair: string) {
       const midX = x + w / 2;
       const midY = y + h / 2;
       line(0, midY, x, midY, hair);
@@ -129,8 +129,8 @@ export function inkwell(canvas: HTMLCanvasElement, family: string) {
       for (let i = 0; i < 4; i++) {
         const cx = i % 2 ? x + w : x;
         const cy = i > 1 ? y + h : y;
-        line(cx, cy, cx + (i % 2 ? -arm : arm), cy, mark, 2);
-        line(cx, cy, cx, cy + (i > 1 ? -arm : arm), mark, 2);
+        line(cx, cy, cx + (i % 2 ? -arm : arm), cy, '#f00', 2);
+        line(cx, cy, cx, cy + (i > 1 ? -arm : arm), '#f00', 2);
       }
     },
     /** `age` runs from 0 to 1. */

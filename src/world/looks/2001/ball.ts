@@ -1,6 +1,6 @@
 import type { Kit, Layer } from '../../look';
 
-/** A perfectly round treetop on every trunk. The fragment gets vAt, vNormal and vMiddle. */
+/** A perfectly round treetop on every trunk. The fragment gets vAt and vNormal. */
 export function balls({ map }: Kit, size: number, fragment: string): Layer {
   const [across, down] = [40, 20];
   const corners: number[] = [];
@@ -28,14 +28,12 @@ export function balls({ map }: Kit, size: number, fragment: string): Layer {
 in vec3 aCorner;
 in vec4 aTree;
 out vec3 vAt, vNormal;
-flat out vec4 vMiddle;
 void main() {
   vNormal = aCorner;
-  vMiddle = aTree;
   vAt = aTree.xyz + aCorner * aTree.w;
   gl_Position = uViewProjection * vec4(vAt, 1.0);
 }`,
-    fragment: `in vec3 vAt, vNormal;\nflat in vec4 vMiddle;\n${fragment}`,
+    fragment: `in vec3 vAt, vNormal;\n${fragment}`,
   };
 }
 

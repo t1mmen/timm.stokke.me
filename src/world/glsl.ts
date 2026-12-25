@@ -25,7 +25,6 @@ layout(std140) uniform Now {
 
 uniform sampler2D uBaked;          // The light he waited 46 hours for.
 uniform sampler2DShadow uSunMap;
-uniform sampler2D uGround;         // r: height, g: 1 where grass can grow
 uniform sampler2D uScene;          // In glass layers and finish: the picture so far
 uniform sampler2D uDepth;          // and its depth.
 uniform sampler2D uSunDepth;       // uSunMap as plain depth, unfiltered.
@@ -57,9 +56,6 @@ float fbm(vec2 p) {
   for (int i = 0; i < 4; i++) { sum += noise(p) * part; p = p * 2.03 + 17.0; part *= 0.5; }
   return sum;
 }
-
-/** Height of the ground, and whether grass grows there. */
-vec2 ground(vec2 xz) { return textureLod(uGround, (xz - uPlan.xy) * uPlan.zw, 0.0).rg; }
 
 /** How far the wind pushes a loose thing here, in units. Gusts roll across the map. */
 vec3 wind(vec3 p) {

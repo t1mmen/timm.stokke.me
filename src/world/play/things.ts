@@ -104,7 +104,6 @@ class Shapes {
     tone: V3 = [1, 1, 1],
     tip = 0
   ) {
-    // prettier-ignore
     const [fx, fz] = [Math.sin(yaw), -Math.cos(yaw)];
     const across = [fz, 0, -fx];
     const up = [-fx * Math.sin(tip), Math.cos(tip), -fz * Math.sin(tip)];
@@ -131,7 +130,6 @@ class Shapes {
     tone?: V3,
     front: Patch = [0, 0, 0, 0]
   ) {
-    // prettier-ignore
     const [fx, fz] = [Math.sin(yaw), -Math.cos(yaw)];
     const move = (x: number, y: number, z: number): V3 => [
       at[0] + fz * x + fx * z,

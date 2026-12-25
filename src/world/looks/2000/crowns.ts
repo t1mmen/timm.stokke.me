@@ -8,13 +8,13 @@ export function crowns(kit: Kit, panes: number, fragment: string): Layer {
   const index: number[] = [];
   for (let i = 0; i < panes; i++) {
     const turn = (i / panes) * Math.PI;
-    const first = corners.length / 4;
-    for (let k = 0; k < 4; k++) corners.push(k & 1 ? 1 : -1, k & 2 ? 1 : -1, turn, i);
+    const first = corners.length / 3;
+    for (let k = 0; k < 4; k++) corners.push(k & 1 ? 1 : -1, k & 2 ? 1 : -1, turn);
     index.push(first, first + 1, first + 3, first, first + 3, first + 2);
   }
   return {
     attributes: {
-      aCorner: { data: new Float32Array(corners), size: 4 },
+      aCorner: { data: new Float32Array(corners), size: 3 },
       aTree: {
         data: new Float32Array(
           trees.flatMap(({ x, z, crown, radius }) => [x, (crown[0] + crown[1]) / 2, z, radius])
@@ -27,7 +27,8 @@ export function crowns(kit: Kit, panes: number, fragment: string): Layer {
     both: true,
     textures: { uTreetop: kit.texture({ from: treetop(), mips: true, clamp: true }) },
     vertex: /* glsl */ `
-in vec4 aCorner, aTree;
+in vec3 aCorner;
+in vec4 aTree;
 out vec3 vAt, vMiddle;
 out vec2 vUv;
 void main() {

@@ -16,8 +16,8 @@ export interface Paint {
   /** Only for numbers. */
   width?: number;
   height?: number;
-  /** For numbers: bytes as `rgba8` or `r8`, floats as `rg16f` or `rgba16f`. */
-  format?: 'rgba8' | 'r8' | 'rg16f' | 'rgba16f';
+  /** For numbers: bytes as `rgba8`, floats as `rg16f`, `rgba16f` or `rgba32f`. */
+  format?: 'rgba8' | 'rg16f' | 'rgba16f' | 'rgba32f';
   /** Hard-edged texels. */
   nearest?: boolean;
   /** Smaller copies for the distance. */
@@ -26,7 +26,7 @@ export interface Paint {
   clamp?: boolean;
 }
 
-export interface Attribute {
+interface Attribute {
   data: Float32Array | Int16Array | Uint16Array | Int8Array | Uint8Array;
   size: 1 | 2 | 3 | 4;
   /** 1 moves on once per instance instead of once per corner. */
@@ -54,7 +54,7 @@ export interface Shape {
 }
 
 /** Sampler units the engine keeps for itself. A look's own textures come after them. */
-export const units = ['uBaked', 'uSunMap', 'uGround', 'uScene', 'uDepth', 'uSunDepth'];
+export const units = ['uBaked', 'uSunMap', 'uScene', 'uDepth', 'uSunDepth'];
 
 export class Program {
   readonly id: WebGLProgram;
@@ -67,7 +67,7 @@ export class Program {
     private gl: WebGL2RenderingContext,
     vertex: string,
     fragment: string,
-    names: string[] = []
+    names: string[]
   ) {
     this.id = gl.createProgram()!;
     this.pieces = [
@@ -107,7 +107,7 @@ export class Program {
       gl.SAMPLER_3D,
     ];
     for (let i = 0; i < gl.getProgramParameter(id, gl.ACTIVE_UNIFORMS); i++) {
-      const { name: full, type, size } = gl.getActiveUniform(id, i)!;
+      const { name: full, type } = gl.getActiveUniform(id, i)!;
       const at = gl.getUniformLocation(id, full);
       if (!at) continue;
       const name = full.replace('[0]', '');
@@ -119,24 +119,20 @@ export class Program {
         continue;
       }
       this.setters.set(name, value => {
-        if (typeof value === 'number')
-          return type === gl.INT || type === gl.BOOL
-            ? gl.uniform1i(at, value)
-            : gl.uniform1f(at, value);
+        if (typeof value === 'number') return gl.uniform1f(at, value);
         const list = value as Float32List;
         if (type === gl.FLOAT_VEC2) gl.uniform2fv(at, list);
         else if (type === gl.FLOAT_VEC3) gl.uniform3fv(at, list);
         else if (type === gl.FLOAT_VEC4) gl.uniform4fv(at, list);
-        else if (type === gl.FLOAT_MAT4) gl.uniformMatrix4fv(at, false, list);
-        else if (size > 1) gl.uniform1fv(at, list);
+        else gl.uniformMatrix4fv(at, false, list);
       });
     }
   }
 
-  use(frame?: Frame, values?: Values, textures?: Record<string, Texture>) {
+  use(frame: Frame, values?: Values, textures?: Record<string, Texture>) {
     const { gl } = this;
     gl.useProgram(this.id);
-    if (values && frame)
+    if (values)
       for (const name in values) {
         const value = values[name];
         this.setters!.get(name)?.(typeof value === 'function' ? value(frame) : value);
@@ -267,9 +263,9 @@ export function texture(gl: WebGL2RenderingContext, paint: Paint): Texture {
   } else if (ArrayBuffer.isView(from)) {
     const [inside, format, type] = {
       rgba8: [gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE],
-      r8: [gl.R8, gl.RED, gl.UNSIGNED_BYTE],
       rg16f: [gl.RG16F, gl.RG, gl.FLOAT],
       rgba16f: [gl.RGBA16F, gl.RGBA, gl.FLOAT],
+      rgba32f: [gl.RGBA32F, gl.RGBA, gl.FLOAT],
     }[paint.format ?? 'rgba8'];
     gl.texImage2D(target, 0, inside, paint.width!, paint.height!, 0, format, type, from);
   } else gl.texImage2D(target, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, from);
