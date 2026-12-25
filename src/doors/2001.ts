@@ -1,5 +1,5 @@
 import type { Room } from '.';
-import { cutout } from './2001/cutout';
+import { cutout, PHOTO } from './2001/cutout';
 import { deck } from './2001/deck';
 import { studio } from './2001/gl';
 import { inkwell } from './2001/ink';
@@ -24,7 +24,8 @@ export async function enter({ stage, signal, calm, leave }: Room) {
   signal.addEventListener('abort', gl.close);
   gl.pictures(boast, sticker);
   const ink = inkwell(flat, family);
-  const brand = document.querySelector('.brand')!;
+  const page = document.querySelector('.page')!;
+  const brand = page.querySelector('.brand')!;
   const strip = document.querySelector<HTMLElement>('.strip')!;
   const marker = document.querySelector('.marker')!;
   const place = { x: 0, y: 0, w: 1, mark: 0 };
@@ -43,9 +44,13 @@ export async function enter({ stage, signal, calm, leave }: Room) {
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
     }
-    const { x, y, width } = brand.getBoundingClientRect();
+    const { x, y } = brand.getBoundingClientRect();
     const { left, right } = marker.getBoundingClientRect();
-    Object.assign(place, { x, y, w: width, mark: (left + right) / 2 });
+    // Where the page starts, or the top of the screen if that is out of view.
+    place.x = x;
+    place.y = Math.max(y, 12);
+    place.w = Math.min(PHOTO.wide, page.clientWidth);
+    place.mark = (left + right) / 2;
   }
   fit();
   addEventListener('resize', fit, { signal });

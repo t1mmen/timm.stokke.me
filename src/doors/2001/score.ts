@@ -30,6 +30,8 @@ export const CUE = {
   home: 93,
   end: 97,
 } as const;
+/** How long the picture takes to load over the page. It has to be there when the backspacing starts. */
+export const LOAD = 0.8;
 
 /** Backspacing over the last words of the caption, a key to a sixteenth. */
 export const ERASE = { from: 0.5, every: 0.25, keys: 9 };

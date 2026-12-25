@@ -3,10 +3,10 @@ import { PHOTO } from './cutout';
 import { BLACK, RED, WHITE, type Studio } from './gl';
 import type { Ink } from './ink';
 import { ROW, WHOLE, type typesetter, type Word } from './letters';
-import { CUE, ERASE, SHOTS } from './score';
+import { CUE, ERASE, LOAD, SHOTS } from './score';
 import { CROWD, VICTIMS } from './shaders';
 
-/** Where the photo was on the page when the door opened, or is now: left, top, width. */
+/** Where the photo lies before and after the show, on top of the page it leads to: left, top, width. */
 export interface Home {
   x: number;
   y: number;
@@ -97,9 +97,7 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
   const py = (y: number) => size.h / 2 + (y - over.y) * over.scale;
 
   function aim(beat: number) {
-    const { x, w } = home();
-    // Opened with the page scrolled? His head comes down into view first.
-    const y = mix(home().y, Math.max(home().y, 12), land(beat, 0, 1.5));
+    const { x, y, w } = home();
     const s0 = w / PHOTO.wide;
     const s1 = tall()
       ? Math.min(size.w / 285, (size.h * 0.52) / PHOTO.ground)
@@ -667,22 +665,13 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     const t = clamp((stepped(beat, 0.35) - DEPARTS) / (CUE.hush - DEPARTS));
     return Math.min(4.99999, 5 * t ** 1.8);
   };
-  /** The big photo of the climax: left, top, width. At the end it is the one on the page. */
+  /** The big photo of the climax: left, top, width. At the end it is where it was at the start. */
   const frame = { x: 0, y: 0, w: 0 };
-  /** The photo's place on the page. If that is half out of sight he stays in view until the page is back. */
-  const place = { x: 0, y: 0, w: 1 };
-  function rest(beat: number) {
-    const { x, y, w } = home();
-    place.x = x;
-    place.w = w;
-    place.y = mix(Math.max(y, 12), y, soft(clamp(beat - (CUE.home - 1))));
-    return place;
-  }
   function framed(beat: number) {
     const w = tall() ? size.w * 1.5 : Math.min(size.w * 0.96, (size.h * 0.94 * 573) / 334);
     const x = tall() ? size.w * 0.52 - (47 / 63) * w : (size.w - w) / 2;
     const y = (size.h - (w * PHOTO.tall) / PHOTO.wide) / 2;
-    rest(beat);
+    const place = home();
     const t = soft(clamp(beat - (CUE.hush - 1)));
     frame.x = mix(x, place.x, t);
     frame.y = mix(y, place.y, t);
@@ -814,7 +803,14 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
     shake(beat);
     ink.clear();
     if (beat < CUE.drop) {
+      // It loads over the page from the top, the way the page comes back at the end.
+      const { ctx } = ink;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, size.w, (Math.floor(clamp(beat / LOAD) * 12) / 12) * size.h);
+      ctx.clip();
       sheet(beat);
+      ctx.restore();
       return bangs(real);
     }
     if (beat < CUE.globe) tunnel(beat);
@@ -855,10 +851,10 @@ export function show({ gl, ink, set, photo, boast, sticker, home, calm }: Props)
 
   const COUNT = '1 TIMM';
   const LAST = '.. FOR ME.';
-  /** Silence, and the photo exactly where it is on the page. Then the page, at the speed pages had. */
+  /** Silence, and the photo where it started. Then the page it led to, at the speed pages had. */
   function after(beat: number) {
     const { ctx } = ink;
-    const { x, y, w } = rest(beat);
+    const { x, y, w } = home();
     const s = w / PHOTO.wide;
     const chunk = beat < CUE.home ? 0 : Math.floor(land(beat, CUE.home, CUE.end) ** 1.6 * 26) / 26;
     ctx.save();

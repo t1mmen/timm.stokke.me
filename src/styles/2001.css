@@ -1,7 +1,7 @@
 /*
  * 2001: timmstokke.com, "the millenniums biggest ego boost.. for me".
- * The intro is the original. The pages behind it survived only as text, so their
- * look is drawn from it: hairlines, grid paper, pixel capitals, one blue link list.
+ * The header is his own, respelled, and the picture you clicked to get here is in
+ * the intro. The rest is drawn from those two: hairlines, grid paper, pixel capitals.
  */
 html[data-era='2001'] {
   color-scheme: light;
@@ -34,24 +34,18 @@ html[data-era='2001'] {
   }
   .brand {
     display: block;
-    width: 573px;
+    width: 432px;
     max-width: 100%;
-    aspect-ratio: 573 / 334;
-    background: url('../assets/eras/2001/intro.jpg') center / contain no-repeat;
+    aspect-ratio: 432 / 61;
+    background: url('../assets/eras/2001/logo.png') center / contain no-repeat;
     text-indent: -999em;
     overflow: hidden;
   }
 
-  /* "Click to continue", says the picture. So all of it is the way in, and under it stands where to. */
   .door {
-    position: absolute;
-    top: 24px;
-    left: 0;
-    width: 573px;
-    height: 366px;
-    padding: 0 0 2px 70px;
+    margin-top: 18px;
+    padding: 4px 0;
     display: flex;
-    align-items: end;
     color: #069;
     font: 16px/20px var(--pixel);
   }
@@ -124,12 +118,12 @@ html[data-era='2001'] {
     left: 12px;
   }
 
-  /* "> hovedsiden", top right, over the grid's edge */
+  /* "> hovedsiden", beside the header and in line with the right column */
   .menu {
     position: absolute;
     right: 0;
-    top: 74px;
-    width: 128px;
+    top: 21px;
+    width: 180px;
   }
   .menu a,
   .contact li {
@@ -376,9 +370,7 @@ html[data-era='2001'] {
       padding-top: 12px;
     }
     .door {
-      position: static;
-      width: auto;
-      height: auto;
+      margin-top: 8px;
       padding: 8px 0;
       line-height: 28px;
     }
@@ -394,16 +386,6 @@ html[data-era='2001'] {
     .leave::before {
       content: '< back' / '';
       font-size: 16px;
-    }
-    /* The picture opens it here too. */
-    .door::after {
-      content: '';
-      position: absolute;
-      top: 12px;
-      left: 0;
-      width: 100%;
-      max-width: 573px;
-      aspect-ratio: 573 / 334;
     }
     .menu {
       position: static;
